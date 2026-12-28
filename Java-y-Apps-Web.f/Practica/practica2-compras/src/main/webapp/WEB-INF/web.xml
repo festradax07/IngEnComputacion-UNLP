@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Aplicación web "compras". Este proyecto acumula tres prácticas, porque los enunciados
+  piden modificar SIEMPRE la misma aplicación:
+    - P2: LoginUsr, Productos, Facturar, TerminarSesion (sesiones)
+    - P3 ej. 2: stock.txt + <context-param> + listener InicializaStock (ServletContext)
+    - P5: filtros FiltroLogDeAccesos, FiltroLenguajeDelCliente, FiltroControlaSesion
+          y el servlet LoginMultilenguaje
+
+  Todo se declara acá (y no con anotaciones) porque el ORDEN de los filtros importa:
+  con @WebFilter el orden no está especificado. El esquema exige este orden de tags:
+  context-param, filter, filter-mapping, listener, servlet, servlet-mapping.
+-->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+                             https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+  <display-name>compras</display-name>
+
+  <!-- P3 ej. 2.b: parámetro de inicialización de la APLICACIÓN (lo ven todas las componentes) -->
+  <context-param>
+    <param-name>stock</param-name>
+    <param-value>/WEB-INF/recursos/stock.txt</param-value>
+  </context-param>
+
+  <!-- ===================== FILTROS (P5) ===================== -->
+  <!-- 1° Log: registra TODO, incluso lo que después rechaza el control de sesión -->
+  <filter>
+    <filter-name>FiltroLogDeAccesos</filter-name>
+    <filter-class>misservlets.practica5.FiltroLogDeAccesos</filter-class>
+  </filter>
+  <!-- 2° Idioma: solo hace falta antes del login multilenguaje -->
+  <filter>
+    <filter-name>FiltroLenguajeDelCliente</filter-name>
+    <filter-class>misservlets.practica5.FiltroLenguajeDelCliente</filter-class>
+  </filter>
+  <!-- 3° Control de sesión -->
+  <filter>
+    <filter-name>FiltroControlaSesion</filter-name>
+    <filter-class>misservlets.practica5.FiltroControlaSesion</filter-class>
+    <init-param>
+      <param-name>excluidos</param-name>
+      <param-value>/LoginUsr, /login.html, /loginMultilenguaje</param-value>
+    </init-param>
+  </filter>
+
+  <!-- El orden de los <filter-mapping> define el orden de la cadena (FilterChain) -->
+  <filter-mapping>
+    <filter-name>FiltroLogDeAccesos</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>FiltroLenguajeDelCliente</filter-name>
+    <url-pattern>/loginMultilenguaje</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>FiltroControlaSesion</filter-name>
+    <url-pattern>/*</url-pattern>
+    <!-- Por defecto un filtro solo se aplica a pedidos del cliente (REQUEST). Si otra app hace
+         forward a /productos (P3, acceso cross-context) el control se saltearía: con FORWARD
+         también se aplica en ese caso. -->
+    <dispatcher>REQUEST</dispatcher>
+    <dispatcher>FORWARD</dispatcher>
+  </filter-mapping>
+
+  <!-- ===================== LISTENER (P3 ej. 2.c) ===================== -->
+  <!-- Este es el tag que aparece al crear el listener con el asistente del IDE -->
+  <listener>
+    <listener-class>misservlets.practica3.InicializaStock</listener-class>
+  </listener>
+
+  <!-- ===================== SERVLETS (P2) ===================== -->
+  <servlet>
+    <servlet-name>LoginUsr</servlet-name>
+    <servlet-class>misservlets.practica2.LoginUsr</servlet-class>
+    <!-- Cada init-param es un usuario: param-name = usuario, param-value = contraseña -->
+    <init-param>
+      <param-name>admin</param-name>
+      <param-value>admin</param-value>
+    </init-param>
+    <init-param>
+      <param-name>usuario1</param-name>
+      <param-value>clave123</param-value>
+    </init-param>
+  </servlet>
+  <servlet>
+    <servlet-name>Productos</servlet-name>
+    <servlet-class>misservlets.practica2.Productos</servlet-class>
+    <!--
+      Versión P2 (antes de la P3) - las golosinas eran init-param de este servlet:
+      <init-param><param-name>Alfajor</param-name><param-value>800</param-value></init-param>
+      <init-param><param-name>Chicle</param-name><param-value>500</param-value></init-param>
+      En la P3 se reemplazan por stock.txt + InicializaStock.
+    -->
+  </servlet>
+  <servlet>
+    <servlet-name>Facturar</servlet-name>
+    <servlet-class>misservlets.practica2.Facturar</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>TerminarSesion</servlet-name>
+    <servlet-class>misservlets.practica2.TerminarSesion</servlet-class>
+  </servlet>
+
+  <!-- P5 -->
+  <servlet>
+    <servlet-name>LoginMultilenguaje</servlet-name>
+    <servlet-class>misservlets.practica5.LoginMultilenguaje</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>VerAccesos</servlet-name>
+    <servlet-class>misservlets.practica5.VerAccesos</servlet-class>
+  </servlet>
+
+  <servlet-mapping>
+    <servlet-name>LoginUsr</servlet-name>
+    <url-pattern>/LoginUsr</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>Productos</servlet-name>
+    <url-pattern>/productos</url-pattern>   <!-- la URL que usa la P3: /compras/productos -->
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>Facturar</servlet-name>
+    <url-pattern>/facturar</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>TerminarSesion</servlet-name>
+    <url-pattern>/terminarSesion</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>LoginMultilenguaje</servlet-name>
+    <url-pattern>/loginMultilenguaje</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>VerAccesos</servlet-name>
+    <url-pattern>/accesos</url-pattern>
+  </servlet-mapping>
+
+  <!-- La sesión expira tras 30 MINUTOS de inactividad -->
+  <session-config>
+    <session-timeout>30</session-timeout>
+  </session-config>
+
+  <welcome-file-list>
+    <welcome-file>login.html</welcome-file>
+  </welcome-file-list>
+
+  <!-- P5 ej. 2: la app declara que usa un DataSource con este nombre lógico (JNDI).
+       Cómo se conecta (URL, usuario) lo define el servidor en META-INF/context.xml -->
+  <resource-ref>
+    <res-ref-name>jdbc/compras</res-ref-name>
+    <res-type>javax.sql.DataSource</res-type>
+    <res-auth>Container</res-auth>
+  </resource-ref>
+</web-app>

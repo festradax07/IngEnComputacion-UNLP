@@ -1,0 +1,7 @@
+target/
+node_modules/
+.angular/
+dist/
+deploy/
+*.war
+!*.zip

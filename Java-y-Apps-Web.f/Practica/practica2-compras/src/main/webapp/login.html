@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Compras - Ingreso</title>
+</head>
+<body>
+<h1>Kiosco de golosinas</h1>
+<h2>Ingreso al sistema</h2>
+<!-- Punto de entrada de la aplicación (P2). Envía los 4 datos al servlet LoginUsr. -->
+<form action="LoginUsr" method="post">
+  <label for="usuario">Nombre de usuario:</label>
+  <input type="text" id="usuario" name="usuario" required><br><br>
+
+  <label for="clave">Contraseña:</label>
+  <input type="password" id="clave" name="clave" required><br><br>
+
+  <label for="apellidoNombres">Apellido y nombres:</label>
+  <input type="text" id="apellidoNombres" name="apellidoNombres" required><br><br>
+
+  <label for="direccion">Dirección postal:</label>
+  <input type="text" id="direccion" name="direccion" required><br><br>
+
+  <input type="submit" value="Ingresar">
+</form>
+<p><small>Usuarios de prueba (init-param de LoginUsr): admin/admin, usuario1/clave123.</small></p>
+<p><a href="loginMultilenguaje">Login multilenguaje (P5 ej. 3)</a></p>
+</body>
+</html>

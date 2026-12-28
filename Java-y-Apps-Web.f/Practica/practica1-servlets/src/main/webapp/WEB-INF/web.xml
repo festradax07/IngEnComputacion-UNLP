@@ -1,30 +1,59 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Descriptor de la aplicación web "misServlets" (Práctica 1).
+  En esta práctica los servlets se declaran en el web.xml (y no con @WebServlet)
+  para analizar los tags <servlet> y <servlet-mapping>, como pide el ejercicio 1.
+-->
 <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
                              https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
 
+  <display-name>misServlets</display-name>
+
+  <!-- Ejercicio 2 -->
   <servlet>
-    <servlet-name>HolaServlet</servlet-name>
-    <servlet-class>com.miempresa.HolaServlet</servlet-class>
+    <servlet-name>Bienvenida</servlet-name>
+    <servlet-class>misservlets.Bienvenida</servlet-class>
+  </servlet>
+
+  <!-- Ejercicio 3 -->
+  <servlet>
+    <servlet-name>ContadorVisitas</servlet-name>
+    <servlet-class>misservlets.ContadorVisitas</servlet-class>
+  </servlet>
+
+  <!-- Ejercicio 4 -->
+  <servlet>
+    <servlet-name>LoginUsr</servlet-name>
+    <servlet-class>misservlets.LoginUsr</servlet-class>
+  </servlet>
+
+  <!-- Ejercicio 5 -->
+  <servlet>
+    <servlet-name>Encuesta</servlet-name>
+    <servlet-class>misservlets.Encuesta</servlet-class>
   </servlet>
 
   <servlet-mapping>
-    <servlet-name>HolaServlet</servlet-name>
-    <url-pattern>/hola</url-pattern>
+    <servlet-name>Bienvenida</servlet-name>
+    <url-pattern>/bienvenida</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>ContadorVisitas</servlet-name>
+    <url-pattern>/contadorVisitas</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>LoginUsr</servlet-name>
+    <url-pattern>/loginUsr</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>Encuesta</servlet-name>
+    <url-pattern>/encuesta</url-pattern>
   </servlet-mapping>
 
-    <servlet>
-        <servlet-name>Bienvenida</servlet-name>
-        <servlet-class>com.miempresa.Bienvenida</servlet-class>
-    </servlet>
-
-    <servlet-mapping>
-        <servlet-name>Bienvenida</servlet-name>
-        <url-pattern>/Bienvenida</url-pattern>
-    </servlet-mapping>
-
+  <welcome-file-list>
+    <welcome-file>index.html</welcome-file>
+  </welcome-file-list>
 </web-app>
-
-

@@ -1,0 +1,20 @@
+<div class="card p-3">
+  <div class="row g-2">
+    <div class="col">
+      <!-- two-way binding: el input actualiza operando1 y operando1 actualiza el input -->
+      <input type="number" class="form-control" placeholder="Operando 1" [(ngModel)]="operando1" name="op1">
+    </div>
+    <div class="col">
+      <input type="number" class="form-control" placeholder="Operando 2" [(ngModel)]="operando2" name="op2">
+    </div>
+  </div>
+  <div class="mt-3">
+    <!-- event binding: (click) ejecuta un método del componente -->
+    <button class="btn btn-primary me-2" (click)="calcular('+')">+</button>
+    <button class="btn btn-primary me-2" (click)="calcular('-')">-</button>
+    <button class="btn btn-primary me-2" (click)="calcular('*')">*</button>
+    <button class="btn btn-primary" (click)="calcular('/')">/</button>
+  </div>
+  <!-- property binding con [hidden] + interpolación -->
+  <p class="mt-3 fs-4" [hidden]="!resultado">Resultado: <b>{{ resultado }}</b></p>
+</div>

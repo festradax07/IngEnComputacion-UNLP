@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- crossContext="true": permite que esta app obtenga el ServletContext de otras apps del
+     mismo Tomcat con getServletContext().getContext("/compras"). Por defecto es false (seguridad). -->
+<Context crossContext="true"/>

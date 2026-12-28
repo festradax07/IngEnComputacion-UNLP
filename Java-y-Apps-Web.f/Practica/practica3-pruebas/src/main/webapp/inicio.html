@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><title>Práctica 3 - Redirecciones</title></head>
+<body>
+<h1>¿A dónde querés ir?</h1>
+<form action="controla" method="post">
+  <label><input type="radio" name="destino" value="hola" checked> Servlet Hola</label><br>
+  <label><input type="radio" name="destino" value="productos"> Productos</label><br>
+  <label><input type="radio" name="destino" value="google"> Google</label><br>
+  <label><input type="radio" name="destino" value="productosCrossContext"> Productos con forward cross-context (extra)</label><br><br>
+  <label for="nombre">Ingrese su nombre:</label>
+  <input type="text" id="nombre" name="nombre"><br><br>
+  <input type="submit" value="Enviar">
+</form>
+</body>
+</html>

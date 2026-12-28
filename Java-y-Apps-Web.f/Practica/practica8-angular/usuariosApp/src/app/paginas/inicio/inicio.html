@@ -1,0 +1,25 @@
+<h1 class="mb-4">Análisis de Situación Integral de Salud</h1>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title">¿Primera vez?</h5>
+    <p>Registrate y esperá que un administrador habilite tu usuario.</p>
+    <a class="btn btn-success" routerLink="/registro">Nuevo usuario</a>
+  </div>
+</div>
+
+<h4>Ingresar como</h4>
+<div class="row">
+  @for (p of perfiles; track p.ruta) {
+    <div class="col-md-4 mb-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">{{ p.nombre }}</h5>
+          <p class="card-text">{{ p.descripcion }}</p>
+          <!-- property binding: la ruta sale de una variable -->
+          <a class="btn btn-outline-primary" [routerLink]="p.ruta">Ir a la home</a>
+        </div>
+      </div>
+    </div>
+  }
+</div>

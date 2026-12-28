@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><title>Encuesta de mascotas</title></head>
+<body>
+<h1>¿Qué mascotas te gustan?</h1>
+<!-- Inciso b): lista de selección múltiple con el mismo name. El servlet no cambia. -->
+<form action="encuesta" method="post">
+  <select name="mascotas" multiple size="6">
+    <option value="perro">Perro</option>
+    <option value="gato">Gato</option>
+    <option value="hamster">Hámster</option>
+    <option value="tortuga">Tortuga</option>
+    <option value="conejo">Conejo</option>
+    <option value="pez">Pez</option>
+  </select>
+  <p><small>Ctrl + clic para elegir varias.</small></p>
+  <input type="submit" value="Votar">
+</form>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OJO: antes este archivo usaba el DTD de Servlet 2.3. Con un descriptor anterior a la 2.5,
+  Tomcat considera la app "metadata-complete" e IGNORA las anotaciones (@WebServlet,
+  @WebListener): los servlets no se registraban. Con la versión 6.0 se procesan.
+-->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+                             https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+  <display-name>presupuestos</display-name>
+  <welcome-file-list>
+    <welcome-file>index.html</welcome-file>
+  </welcome-file-list>
+</web-app>

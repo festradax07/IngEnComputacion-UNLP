@@ -1,0 +1,32 @@
+# Entorno para correr TODAS las prácticas:  ./deploy.sh  y luego  docker compose up
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports: ["${MYSQL_PORT:-3306}:3306"]
+    volumes:
+      - ./mysql-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-proot"]
+      interval: 5s
+      retries: 20
+
+  tomcat:
+    build:
+      context: .
+      dockerfile: Dockerfile.tomcat
+    ports: ["${TOMCAT_PORT:-8080}:8080"]
+    environment:
+      # Dentro de la red de Docker la base se llama "mysql", no "localhost".
+      # Lo leen el context.xml de Tomcat (P5) y el EntityManagerFactory (P4).
+      CATALINA_OPTS: "-Ddb.host=mysql"
+    volumes:
+      - ../deploy:/usr/local/tomcat/webapps     # cada .war copiado acá se despliega solo
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql-data:

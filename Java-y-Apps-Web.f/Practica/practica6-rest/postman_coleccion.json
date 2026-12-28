@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "JyAA - Práctica 6 - Usuarios REST",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080/usuarios-rest/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Listar usuarios",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/usuarios",
+        "header": []
+      }
+    },
+    {
+      "name": "Listar por perfil",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/usuarios?perfil=PERSONAL_SALUD",
+        "header": []
+      }
+    },
+    {
+      "name": "Consultar usuario 1",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/usuarios/1",
+        "header": []
+      }
+    },
+    {
+      "name": "Alta de usuario",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dni\": \"35123456\",\n  \"apellido\": \"Estrada\",\n  \"nombres\": \"Francisco\",\n  \"domicilio\": \"Calle 1 N° 100, La Plata\",\n  \"genero\": \"Masculino\",\n  \"email\": \"fran@mail.com\",\n  \"perfil\": \"PERSONAL_SALUD\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Modificar usuario 4",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/usuarios/4",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dni\": \"35123456\",\n  \"apellido\": \"Estrada\",\n  \"nombres\": \"Francisco J.\",\n  \"domicilio\": \"Calle 2 N° 200, Berisso\",\n  \"genero\": \"Masculino\",\n  \"email\": \"fran@mail.com\",\n  \"perfil\": \"PERSONAL_SALUD\",\n  \"habilitado\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "Habilitar usuario 4",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/usuarios/4",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"habilitado\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Baja de usuario 4",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/usuarios/4",
+        "header": []
+      }
+    }
+  ]
+}

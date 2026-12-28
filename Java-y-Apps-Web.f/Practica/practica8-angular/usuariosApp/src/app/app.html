@@ -1,0 +1,17 @@
+<nav class="navbar navbar-expand navbar-dark bg-primary mb-4">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/">ASIS - CSU</a>
+    <div class="navbar-nav">
+      <!-- routerLinkActive agrega la clase "active" al link de la ruta actual -->
+      <a class="nav-link" routerLink="/registro" routerLinkActive="active">Nuevo usuario</a>
+      <a class="nav-link" routerLink="/admin" routerLinkActive="active">Administrador</a>
+      <a class="nav-link" routerLink="/salud" routerLinkActive="active">Personal de Salud</a>
+      <a class="nav-link" routerLink="/referente" routerLinkActive="active">Referente</a>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <!-- Acá el router dibuja el componente de la ruta actual -->
+  <router-outlet />
+</main>

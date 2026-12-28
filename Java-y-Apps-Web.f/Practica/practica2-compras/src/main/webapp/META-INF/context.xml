@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Configuración de Tomcat para ESTA aplicación (P5 ej. 2).
+  Declara el DataSource "jdbc/compras": Tomcat crea un pool de conexiones (DBCP) a MySQL.
+  ${db.host:-localhost} toma la propiedad de sistema db.host (en Docker vale "mysql") y si no está, localhost.
+  El driver (mysql-connector-j) tiene que estar en tomcat/lib porque lo carga el servidor.
+-->
+<Context>
+  <Resource name="jdbc/compras" auth="Container" type="javax.sql.DataSource"
+            driverClassName="com.mysql.cj.jdbc.Driver"
+            url="jdbc:mysql://${db.host:-localhost}:3306/compras?serverTimezone=America/Argentina/Buenos_Aires"
+            username="compras" password="compras"
+            maxTotal="10" maxIdle="5" maxWaitMillis="5000"/>
+</Context>

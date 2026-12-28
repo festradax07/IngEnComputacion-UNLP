@@ -1,0 +1,23 @@
+<!-- 3.f) Tabla con las clases de Bootstrap. Los datos se muestran con INTERPOLACIÓN {{ }} -->
+<table class="table table-striped table-dark">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Nombre</th>
+      <th>Lugar</th>
+      <th>Fecha</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- @for es el control flow de Angular 17+ (equivale a *ngFor="let evento of eventos; let i = index") -->
+    @for (evento of eventos; track evento.nombre; let i = $index) {
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td>{{ evento.nombre }}</td>
+        <td>{{ evento.lugar }}</td>
+        <!-- 3.h) pipe de formato: transforma el valor solo para mostrarlo -->
+        <td>{{ evento.fecha | date: 'dd/MM/yyyy' }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

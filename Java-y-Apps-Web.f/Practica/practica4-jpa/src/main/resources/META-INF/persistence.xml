@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Unidad de persistencia de la Práctica 4.
+  Va en src/main/resources/META-INF -> dentro del WAR queda en WEB-INF/classes/META-INF.
+  RESOURCE_LOCAL: las transacciones las maneja la aplicación (em.getTransaction()),
+  porque Tomcat no es un servidor JEE completo (no tiene JTA).
+-->
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+                                 https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+  <persistence-unit name="presupuestos" transaction-type="RESOURCE_LOCAL">
+    <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+    <!-- Cada entidad tiene que estar declarada -->
+    <class>presupuestos.modelo.Item</class>
+    <class>presupuestos.modelo.Visitante</class>
+    <class>presupuestos.modelo.Presupuesto</class>
+    <properties>
+      <!-- La URL real se arma en InicializaJPA con la propiedad db.host (localhost o "mysql" en Docker) -->
+      <property name="jakarta.persistence.jdbc.url"
+                value="jdbc:mysql://localhost:3306/bodas_servicio?serverTimezone=America/Argentina/Buenos_Aires"/>
+      <property name="jakarta.persistence.jdbc.user" value="bodas_dba"/>
+      <property name="jakarta.persistence.jdbc.password" value="321"/>
+      <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+
+      <!-- update: crea/actualiza las tablas a partir de las entidades sin borrar los datos.
+           (import.sql solo se ejecuta con create o create-drop; por eso los ítems iniciales
+           los carga InicializaJPA si la tabla está vacía) -->
+      <property name="hibernate.hbm2ddl.auto" value="update"/>
+      <property name="hibernate.show_sql" value="true"/>
+      <property name="hibernate.format_sql" value="true"/>
+    </properties>
+  </persistence-unit>
+</persistence>

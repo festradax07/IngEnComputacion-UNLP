@@ -1,0 +1,50 @@
+<div class="d-flex justify-content-between align-items-center">
+  <h2>Usuarios</h2>
+  <a class="btn btn-success" routerLink="/registro">Nuevo usuario</a>
+</div>
+
+<div class="btn-group my-3">
+  <button class="btn" [class.btn-primary]="filtro() === 'todos'" [class.btn-outline-primary]="filtro() !== 'todos'"
+          (click)="filtro.set('todos')">Todos</button>
+  <button class="btn" [class.btn-primary]="filtro() === 'pendientes'" [class.btn-outline-primary]="filtro() !== 'pendientes'"
+          (click)="filtro.set('pendientes')">Pendientes de habilitación ({{ pendientes() }})</button>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+
+@if (cargando()) {
+  <p>Cargando usuarios…</p>
+} @else {
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr><th>DNI</th><th>Apellido y nombres</th><th>Email</th><th>Perfil</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (u of visibles(); track u.id) {
+        <tr>
+          <td>{{ u.dni }}</td>
+          <td>{{ u.apellido | uppercase }}, {{ u.nombres }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ nombrePerfil(u.perfil) }}</td>
+          <td>
+            <span class="badge" [class.text-bg-success]="u.habilitado" [class.text-bg-warning]="!u.habilitado">
+              {{ u.habilitado ? 'Habilitado' : 'Inhabilitado' }}
+            </span>
+          </td>
+          <td class="text-end">
+            <!-- routerLink con un arreglo de segmentos: /admin/usuarios/7 -->
+            <a class="btn btn-sm btn-outline-secondary me-2" [routerLink]="['/admin/usuarios', u.id]">Detalle</a>
+            <button class="btn btn-sm" [class.btn-outline-danger]="u.habilitado" [class.btn-outline-success]="!u.habilitado"
+                    (click)="cambiarHabilitacion(u)">
+              {{ u.habilitado ? 'Inhabilitar' : 'Habilitar' }}
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="text-center text-muted">No hay usuarios para mostrar</td></tr>
+      }
+    </tbody>
+  </table>
+}

@@ -1,0 +1,38 @@
+<a routerLink="/admin/usuarios">&larr; Volver al listado</a>
+
+@if (error()) {
+  <div class="alert alert-danger mt-3">{{ error() }}</div>
+}
+@if (mensaje()) {
+  <div class="alert alert-info mt-3">{{ mensaje() }}</div>
+}
+
+<!-- "as u": guarda el valor del signal en una variable local del bloque -->
+@if (usuario(); as u) {
+  <div class="card mt-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h4 class="mb-0">{{ u.apellido }}, {{ u.nombres }}</h4>
+      <span class="badge fs-6" [class.text-bg-success]="u.habilitado" [class.text-bg-warning]="!u.habilitado">
+        {{ u.habilitado ? 'Habilitado' : 'Inhabilitado' }}
+      </span>
+    </div>
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Id</dt><dd class="col-sm-9">{{ u.id }}</dd>
+        <dt class="col-sm-3">DNI</dt><dd class="col-sm-9">{{ u.dni }}</dd>
+        <dt class="col-sm-3">Domicilio</dt><dd class="col-sm-9">{{ u.domicilio || '—' }}</dd>
+        <dt class="col-sm-3">Género</dt><dd class="col-sm-9">{{ u.genero || '—' }}</dd>
+        <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ u.email }}</dd>
+        <dt class="col-sm-3">Perfil</dt><dd class="col-sm-9">{{ nombrePerfil(u.perfil) }}</dd>
+      </dl>
+    </div>
+    <div class="card-footer">
+      <button class="btn" [class.btn-danger]="u.habilitado" [class.btn-success]="!u.habilitado"
+              (click)="cambiarHabilitacion()">
+        {{ u.habilitado ? 'Inhabilitar usuario' : 'Habilitar usuario' }}
+      </button>
+    </div>
+  </div>
+} @else if (!error()) {
+  <p class="mt-3">Cargando…</p>
+}

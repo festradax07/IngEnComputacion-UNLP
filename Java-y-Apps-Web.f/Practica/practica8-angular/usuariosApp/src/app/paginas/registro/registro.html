@@ -1,0 +1,58 @@
+<h2>Nuevo usuario</h2>
+
+@if (creado(); as u) {
+  <div class="alert alert-success">
+    Usuario <b>{{ u.apellido }}, {{ u.nombres }}</b> registrado con el id {{ u.id }}.
+    Queda pendiente de habilitación por un administrador.
+  </div>
+}
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+
+<!-- #f="ngForm": variable de referencia a la directiva NgForm (sabe si el form es válido) -->
+<form #f="ngForm" (ngSubmit)="registrar(f)" novalidate class="card card-body">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label" for="dni">DNI</label>
+      <!-- #dni="ngModel": referencia al control para mostrar sus errores -->
+      <input id="dni" name="dni" class="form-control" [(ngModel)]="usuario.dni" #dni="ngModel"
+             required pattern="\d{7,8}" [class.is-invalid]="dni.invalid && dni.touched">
+      <div class="invalid-feedback">7 u 8 dígitos, sin puntos.</div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="apellido">Apellido</label>
+      <input id="apellido" name="apellido" class="form-control" [(ngModel)]="usuario.apellido" #ape="ngModel"
+             required [class.is-invalid]="ape.invalid && ape.touched">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="nombres">Nombres</label>
+      <input id="nombres" name="nombres" class="form-control" [(ngModel)]="usuario.nombres" #nom="ngModel"
+             required [class.is-invalid]="nom.invalid && nom.touched">
+    </div>
+    <div class="col-md-8">
+      <label class="form-label" for="domicilio">Domicilio</label>
+      <input id="domicilio" name="domicilio" class="form-control" [(ngModel)]="usuario.domicilio">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="genero">Género</label>
+      <select id="genero" name="genero" class="form-select" [(ngModel)]="usuario.genero">
+        <option value="">Seleccionar…</option>
+        @for (g of generos; track g) {
+          <option [value]="g">{{ g }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-8">
+      <label class="form-label" for="email">Email</label>
+      <input id="email" name="email" type="email" class="form-control" [(ngModel)]="usuario.email" #mail="ngModel"
+             required email [class.is-invalid]="mail.invalid && mail.touched">
+      <div class="invalid-feedback">Ingresá un email válido.</div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <button type="submit" class="btn btn-primary" [disabled]="f.invalid || enviando()">Registrarme</button>
+    <a class="btn btn-link" routerLink="/">Cancelar</a>
+  </div>
+</form>

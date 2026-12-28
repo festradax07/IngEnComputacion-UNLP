@@ -1,0 +1,5 @@
+# Tomcat 10.1 = Jakarta EE 10 (Servlet 6.0), el mismo que se usa en la cursada.
+FROM tomcat:10.1-jdk21
+# El DataSource de la Práctica 5 lo crea TOMCAT (no la aplicación), por eso el driver JDBC
+# tiene que estar en el classpath del servidor: $CATALINA_HOME/lib
+ADD https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.4.0/mysql-connector-j-8.4.0.jar /usr/local/tomcat/lib/

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><title>Encuesta de mascotas</title></head>
+<body>
+<h1>¿Qué mascotas te gustan?</h1>
+<!-- Todos los checkbox tienen el MISMO name: llegan como un arreglo de valores -->
+<form action="encuesta" method="post">
+  <label><input type="checkbox" name="mascotas" value="perro"> Perro</label><br>
+  <label><input type="checkbox" name="mascotas" value="gato"> Gato</label><br>
+  <label><input type="checkbox" name="mascotas" value="hamster"> Hámster</label><br>
+  <label><input type="checkbox" name="mascotas" value="tortuga"> Tortuga</label><br>
+  <label><input type="checkbox" name="mascotas" value="conejo"> Conejo</label><br>
+  <label><input type="checkbox" name="mascotas" value="pez"> Pez</label><br><br>
+  <input type="submit" value="Votar">
+</form>
+</body>
+</html>
