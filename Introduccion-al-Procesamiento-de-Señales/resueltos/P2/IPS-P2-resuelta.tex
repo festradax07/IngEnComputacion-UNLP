@@ -1,0 +1,377 @@
+\documentclass[11pt]{article}
+\usepackage{../../../Plantilla-LaTeX/resueltos}
+\usepackage{../../../Plantilla-LaTeX/areas/ciencias}
+\encabezado{Introducción al Procesamiento de Señales}{Práctica 2 resuelta}
+\newcommand{\HH}[1]{\mathcal H\{#1\}}
+% \lab{seccion}{texto}: qué probar en el interactivo
+\newtcolorbox{labcaja}{enhanced,colback=ocre!7,colframe=ocre!50,boxrule=.5pt,arc=2pt,top=3pt,bottom=3pt,before skip=7pt,after skip=7pt}
+\newcommand{\lab}[2]{\begin{labcaja}\textbf{\textcolor{ocre}{Probalo en el laboratorio, sección «#1».}} #2\end{labcaja}}
+\newcommand{\si}{\textcolor{verde}{Sí}}
+\newcommand{\no}{\textcolor{rojo}{No}}
+\tikzset{caja/.style={draw=azul,thick,minimum size=6.5mm,fill=azul!7},hilo/.style={thick,azul},
+  gana/.style={draw=azul,thick,fill=azul!7,isosceles triangle,isosceles triangle apex angle=60,inner sep=1pt,minimum height=6mm}}
+\usetikzlibrary{shapes.geometric}
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries\textcolor{azul}{Práctica 2 resuelta}}\\[4pt]
+  {\large Caracterización de sistemas}\\[2pt]
+  {\small Introducción al Procesamiento de Señales, UNLP. Guía 2026.}
+\end{center}
+
+\textbf{Cómo usar esta guía.} Intentá cada ejercicio con la práctica al lado. Si te trabás, leé solo su pista (sección~1). Recién después compará con la resolución (sección~2). Las cajas ocres dicen qué mover en \texttt{interactivo.html}, en esta misma carpeta, para \emph{ver} lo que se está demostrando. Es material de estudio hecho por alumnos, no por la cátedra.
+
+\textbf{De qué se trata.} Un sistema es una regla que recibe una señal \emph{entera} y devuelve otra. Esta práctica no pide calcular mucho: pide \textbf{contestar cinco preguntas} sobre esa regla, y justificarlas. Importa porque los sistemas lineales e invariantes quedan descriptos por una sola señal, su respuesta impulsional. Eso es la práctica 3, y solo vale si antes sabés reconocerlos.
+
+\subsection*{Lo que hay que saber}
+\begin{center}\small\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}p{2.2cm}p{5cm}p{4.4cm}p{3.5cm}@{}}
+\toprule
+\textbf{Propiedad} & \textbf{Qué pregunta} & \textbf{Cómo se demuestra que sí} & \textbf{Cómo se demuestra que no}\\ \midrule
+Memoria & ¿$y$ en un instante necesita la entrada en \emph{otro} instante? & Señalar el otro instante & Ver que solo aparece $x[n]$\\
+Causalidad & ¿$y$ en $n$ usa solo $x$ en instantes $\le n$? & Para \emph{todo} $n$ & \textbf{Un} $n$ que use el futuro\\
+Invarianza & ¿Da lo mismo aplicar la señal hoy o más tarde? & $\HH{x[n-k]}=y[n-k]$ para toda $x$ y todo $k$ & \textbf{Una} señal y \textbf{un} corrimiento\\
+Linealidad & ¿La respuesta a una combinación es la combinación de las respuestas? & $\HH{\alpha x_1+\beta x_2}=\alpha y_1+\beta y_2$ siempre & \textbf{Un} caso donde falle\\
+Estabilidad EA/SA & ¿Toda entrada acotada da salida acotada? & Hallar una cota de $\abs y$ a partir de la de $\abs x$ & \textbf{Una} entrada acotada con salida que crece sin límite\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{ojo}Las dos columnas no son parejas. Para el «no» alcanza \textbf{un contraejemplo}. Para el «sí» no alcanzan ni mil ejemplos: hay que razonar con una señal cualquiera, en letras. En el examen, un «sí» justificado con un ejemplo está mal justificado.\end{ojo}
+
+\textbf{Atajos para saber qué sospechar} (después hay que justificarlo):
+\begin{itemize}
+\item $\cos(t)$, $n$, $t^3$ \textbf{multiplicando} a $x$: variante. El sistema mira el reloj.
+\item $x[-n]$, $x[n^2]$, $x(t/2)$, es decir, el tiempo \textbf{transformado adentro} de $x$: variante, y casi siempre no causal.
+\item $x^2$, $\abs x$, recortes, productos de $x$ con $x$, constantes \textbf{sumadas}: no lineal.
+\item Sumas o integrales desde $-\infty$: con memoria y, muchas veces, inestable.
+\end{itemize}
+
+\newpage
+\section{Pistas}
+\begin{description}[leftmargin=1.3cm,itemsep=5pt,style=nextline,font=\normalfont\bfseries\color{azul}]
+\item[1a] $R$ es un retardo de una muestra: si entra $x[n]$, sale $x[n-1]$. Escribí primero la ecuación de cada diagrama. En S3, ojo: lo que pasa por $R$ es la salida.
+\item[1a, S3] Armá una tabla: calculá $y[0]$, después $y[1]$ usando $y[0]$, y así hasta ver el patrón.
+\item[1b] La entrada iii es suma de $\delta[n]$ y $2\delta[n-1]$. ¿La salida es la suma de las salidas?
+\item[1c, S3] No demuestres nada con la fórmula recursiva: escribí la salida como una suma de entradas pasadas.
+\item[2] En las integrales, hacé $\tau'=\tau-t_0$ y compará los \textbf{límites} que quedan.
+\item[2, S4] Integrá la ecuación diferencial desde $-\infty$. Ahí se ve todo.
+\item[2, S6] ¿Qué límite tiene la integral si $t=-2$? ¿Es anterior o posterior a $t$?
+\item[3] Para los falsos, buscá un sistema y su inverso: algo que el segundo deshace.
+\item[4b] Hacé una tabla con la ventana de tres muestras para $n=-1,0,1,2,3$.
+\item[4c] La entrada de 4b es suma de tres deltas. ¿Cuánto da cada una por separado, según 4a?
+\end{description}
+
+\newpage
+\section{Resoluciones paso a paso}
+
+%=====================================================================
+\ejercicio{1}{Sistemas discretos}{diagramas en bloques, clasificación}{2}
+
+\inciso{a} \textbf{Primero, las ecuaciones.} En los diagramas, $R$ retarda una muestra, el triángulo multiplica por una constante, $\oplus$ suma y $\otimes$ multiplica.
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\foreach \dx/\op/\nom in {0/+/S1,5.6/\times/S2}{\begin{scope}[xshift=\dx cm]
+ \node at (-.2,.75){\textbf{\nom}};
+ \node[circle,draw=azul,thick,inner sep=.5pt] (s) at (2.7,0){$\op$};
+ \draw[hilo,-stealth](0,0)node[left]{$x[n]$}--(s);\draw[hilo,-stealth](s)--(3.5,0)node[right]{$y[n]$};
+ \node[caja](r) at (.8,-.9){$R$};\node[gana](a) at (1.8,-1.7){$a$};
+ \draw[hilo](.8,0)--(r);\draw[hilo](r)|-(a);\draw[hilo,-stealth](a)-|(s);\fill[azul](.8,0)circle(1.5pt);
+ \node[rojo,font=\scriptsize,anchor=east] at (.75,-1.75){$x[n-1]$};
+\end{scope}}
+\begin{scope}[xshift=11.2cm]
+ \node at (-.2,.75){\textbf{S3}};
+ \node[circle,draw=azul,thick,inner sep=.5pt] (s) at (.8,0){$+$};
+ \draw[hilo,-stealth](0,0)node[left]{$x[n]$}--(s);\draw[hilo,-stealth](s)--(3.3,0)node[right]{$y[n]$};
+ \node[caja](r) at (2.7,-.9){$R$};\node[gana,shape border rotate=180](a) at (1.7,-1.7){$b$};
+ \draw[hilo](2.7,0)--(r);\draw[hilo](r)|-(a);\draw[hilo,-stealth](a)-|(s);\fill[azul](2.7,0)circle(1.5pt);
+ \node[rojo,font=\scriptsize,anchor=west] at (2.65,-1.75){$y[n-1]$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\[\text{S1: }y[n]=x[n]+a\,x[n-1]\qquad \text{S2: }y[n]=x[n]\cdot a\,x[n-1]\qquad \text{S3: }y[n]=x[n]+b\,y[n-1]\]
+\begin{error}Escribir S3 como si fuera S1. En S3 el retardo toma la señal \emph{después} del sumador: guarda la salida anterior. Es una \textbf{realimentación}, y por eso una sola delta puede dejar al sistema respondiendo para siempre.\end{error}
+
+\begin{idea}Cada entrada es una o dos deltas: la señal vale 0 salvo en $n=0$ y $n=1$. Así que alcanza con preguntarse \textbf{en qué valores de $n$ el sistema llega a leer una muestra no nula}, y qué hace con ella.\end{idea}
+
+\textbf{S1}, con $a=\frac12$: cada muestra aparece dos veces, una en su lugar y otra un paso después, a la mitad.
+\begin{pasos}
+\item Se reemplaza $x$ en la fórmula, incluso dentro de $x[n-1]$. Para i, $x[n-1]=5\delta[n-1]$:
+\[\text{i. }\resultado{5\delta[n]+\tfrac52\delta[n-1]}\qquad\text{ii. }\resultado{3\delta[n-1]+\tfrac32\delta[n-2]}\]
+\item Para iii: $\delta[n]+2\delta[n-1]+\frac12\big(\delta[n-1]+2\delta[n-2]\big)$. En $n=1$ se juntan dos aportes, $2+\frac12$:
+\[\text{iii. }\resultado{\delta[n]+\tfrac52\delta[n-1]+\delta[n-2]}\]
+\end{pasos}
+
+\textbf{S2}, con $a=\frac12$: multiplica cada muestra por la anterior. Para que no dé cero hacen falta \textbf{dos muestras no nulas seguidas}.
+\begin{pasos}
+\item En i y en ii hay una sola: su vecina siempre es 0. \quad i. $\resultado{0}$\qquad ii. $\resultado{0}$
+\item En iii están $x[0]=1$ y $x[1]=2$. Solo en $n=1$ se encuentran: $y[1]=2\cdot\frac12\cdot1=1$. \quad iii. $\resultado{\delta[n-1]}$
+\end{pasos}
+
+\textbf{S3}: hay que avanzar en orden, porque cada salida necesita la anterior. Se parte del reposo: $y[n]=0$ antes de que llegue la entrada.
+\begin{pasos}
+\item Con $x[n]=5\delta[n]$:
+\begin{center}\small\begin{tabular}{lccccc}\toprule
+$n$ & $-1$ & 0 & 1 & 2 & 3\\\midrule
+$x[n]$ & 0 & 5 & 0 & 0 & 0\\
+$b\,y[n-1]$ & 0 & 0 & $5b$ & $5b^2$ & $5b^3$\\
+$y[n]$ & 0 & $5$ & $5b$ & $5b^2$ & $5b^3$\\\bottomrule\end{tabular}\end{center}
+La entrada ya se apagó, pero la salida sigue: cada vuelta por el lazo la multiplica por $b$. \quad i. $\resultado{5\,b^n\,u[n]}$
+\item Con $3\delta[n-1]$ pasa lo mismo, un paso después y con altura 3. \quad ii. $\resultado{3\,b^{n-1}\,u[n-1]}$
+\item iii es la suma de una delta en 0 y otra de altura 2 en 1. \quad iii. $\resultado{b^n\,u[n]+2\,b^{n-1}\,u[n-1]}$
+\end{pasos}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[senal,width=7.4cm,height=3.9cm,xmin=-1.8,xmax=7.6,ymin=0,ymax=5.9,title={$b=\frac12$: se apaga},xlabel=$n$]
+\addplot+[vid] coordinates {(-1,0)(0,5)(1,2.5)(2,1.25)(3,.625)(4,.3125)(5,.156)(6,.078)};\end{axis}
+\begin{axis}[senal,at={(8.6cm,0)},width=7.4cm,height=3.9cm,xmin=-1.8,xmax=7.6,ymin=0,ymax=360,title={$b=2$: explota},xlabel=$n$]
+\addplot+[vid,rojo,mark options={rojo}] coordinates {(-1,0)(0,5)(1,10)(2,20)(3,40)(4,80)(5,160)(6,320)};\end{axis}
+\end{tikzpicture}
+
+{\small Respuesta de S3 a $5\delta[n]$. Es la misma fórmula, $5b^nu[n]$, y dos comportamientos opuestos.}
+\end{center}
+
+\textbf{S4}: suma $2n_0+1$ muestras, desde $n-n_0$ hasta $n+n_0$. La delta en 0 entra en esa ventana cuando $n-n_0\le0\le n+n_0$, o sea $-n_0\le n\le n_0$. En todos esos $n$ la suma da la altura de la delta. Con $\cajon_{2n_0+1}[n]$, el cajón de $2n_0+1$ muestras centrado en 0:
+\[\text{i. }\resultado{5\cajon_{2n_0+1}[n]}\quad\text{ii. }\resultado{3\cajon_{2n_0+1}[n-1]}\quad\text{iii. }\resultado{\cajon_{2n_0+1}[n]+2\cajon_{2n_0+1}[n-1]}\]
+
+\textbf{S5}: multiplica cada muestra por su posición. La que está en $n=0$ se multiplica por 0 y desaparece; la de $n=1$ queda igual.
+\[\text{i. }\resultado{0}\qquad\text{ii. }\resultado{3\delta[n-1]}\qquad\text{iii. }\resultado{2\delta[n-1]}\]
+
+\textbf{S6}: en el instante $n$ lee la muestra $n^2$. Para leer la 0 hace falta $n=0$. Para leer la 1, $n^2=1$: la leen \textbf{dos} instantes, $n=1$ y $n=-1$.
+\[\text{i. }\resultado{5\delta[n]}\quad\text{ii. }\resultado{3\delta[n+1]+3\delta[n-1]}\quad\text{iii. }\resultado{2\delta[n+1]+\delta[n]+2\delta[n-1]}\]
+
+\textbf{S7}: refleja. Lo que estaba en 1 pasa a $-1$.
+\[\text{i. }\resultado{5\delta[n]}\qquad\text{ii. }\resultado{3\delta[n+1]}\qquad\text{iii. }\resultado{\delta[n]+2\delta[n+1]}\]
+
+\textbf{S8}, con $c=3$: es un \textbf{saturador}. Lo que pasa de 3 queda en 3; el resto no se toca.
+\[\text{i. }\resultado{3\delta[n]}\qquad\text{ii. }\resultado{3\delta[n-1]}\qquad\text{iii. }\resultado{\delta[n]+2\delta[n-1]}\]
+\lab{Respuesta}{Elegí un sistema y una de las tres entradas, y movés $n$: te muestra qué muestras lee y la cuenta de ese instante. Mirá S6 en $n=-1$ y S3 con $b=2$.}
+
+%---------------------------------------------------------------------
+\inciso{b} \textbf{Qué se puede inferir mirando las salidas.} Los ejemplos sirven para \textbf{descartar}:
+\begin{itemize}
+\item \textbf{S2 no es lineal}: la entrada iii es $\delta[n]+2\delta[n-1]$. Cada parte sola da 0, pero juntas dan $\delta[n-1]\neq0+0$.
+\item \textbf{S8 no es lineal}: $\delta[n]$ sale igual, así que $5\delta[n]$ debería dar $5\delta[n]$, y da $3\delta[n]$.
+\item \textbf{S5, S6 y S7 no son invariantes}: ii es i corrida un paso (y con otra altura). En S5 una da 0 y la otra no. En S6 una da una delta y la otra, dos. En S7 la entrada se corre a la derecha y la salida a la izquierda.
+\item \textbf{S4 (con $n_0>0$), S6 y S7 no son causales}: hay salida en $n=-1$ para una entrada que recién aparece en 0 o en 1. Responden antes del estímulo.
+\item \textbf{S1, S3, S4, S6 y S7 tienen memoria}: hay salida no nula en instantes donde la entrada vale 0. S2 también: iii da $y[1]=1$, mientras que $2\delta[n-1]$, que en $n=1$ vale lo mismo, da 0. La diferencia está en $x[0]$.
+\item \textbf{S3 con $b=2$ no es estable}: la entrada nunca pasa de 5 y la salida crece sin límite.
+\end{itemize}
+Todo lo demás es sospecha: hay que demostrarlo.
+
+\inciso{c} \textbf{Resumen y justificaciones.}
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llccccc}\toprule
+ & & Lineal & Invariante & Causal & Memoria & Estable\\\midrule
+S1 & $x[n]+a\,x[n-1]$ & \si & \si & \si & \si & \si\\
+S2 & $a\,x[n]\,x[n-1]$ & \no & \si & \si & \si & \si\\
+S3 & $x[n]+b\,y[n-1]$ & \si & \si & \si & \si & solo si $\abs b<1$\\
+S4 & $\sum_{n-n_0}^{n+n_0}x[k]$ & \si & \si & \no & \si & \si\\
+S5 & $n\,x[n]$ & \si & \no & \si & \no & \no\\
+S6 & $x[n^2]$ & \si & \no & \no & \si & \si\\
+S7 & $x[-n]$ & \si & \no & \no & \si & \si\\
+S8 & saturador & \no & \si & \si & \no & \si\\\bottomrule
+\end{tabular}\end{center}
+{\small S1 y S2 con $a\neq0$; S3 con $b\neq0$; S4 con $n_0>0$. Si $n_0=0$, S4 es $y[n]=x[n]$: causal y sin memoria.}
+
+\textbf{Linealidad.} El método es siempre el mismo: poner $\alpha x_1+\beta x_2$ donde dice $x$ y tratar de llegar a $\alpha y_1+\beta y_2$.
+\begin{pasos}
+\item \textbf{S1.} $\alpha x_1[n]+\beta x_2[n]+a\big(\alpha x_1[n-1]+\beta x_2[n-1]\big)$. Se agrupa lo que tiene $\alpha$ y lo que tiene $\beta$:
+\[\alpha\big(x_1[n]+a\,x_1[n-1]\big)+\beta\big(x_2[n]+a\,x_2[n-1]\big)=\alpha y_1[n]+\beta y_2[n].\]
+\item \textbf{S4.} Igual, porque una suma finita se puede separar: $\sum(\alpha x_1+\beta x_2)=\alpha\sum x_1+\beta\sum x_2$.
+\item \textbf{S5, S6 y S7.} $n\big(\alpha x_1[n]+\beta x_2[n]\big)=\alpha\,n x_1[n]+\beta\,n x_2[n]$. En S6 y S7 ni siquiera hay cuentas: leer otra posición no altera la combinación. Por ejemplo, $\alpha x_1[-n]+\beta x_2[-n]$.
+\item \textbf{S3.} La recursión molesta, así que se despliega. Reemplazando $y[n-1]$, después $y[n-2]$, etc., y partiendo del reposo:
+\[y[n]=x[n]+b\,x[n-1]+b^2x[n-2]+\dots=\sum_{k=0}^{\infty}b^k\,x[n-k]\]
+En una entrada que arranca en algún momento, esa suma tiene finitos términos no nulos, y se separa como en S4.
+\end{pasos}
+\begin{ojo}S5 es lineal aunque tenga una $n$ multiplicando. Lo que rompe la linealidad es operar mal \emph{con $x$}, no con el tiempo. Y S3 es lineal porque parte del reposo: con una condición inicial no nula, tendría salida sin entrada y dejaría de serlo.\end{ojo}
+
+\textbf{Invarianza al desplazamiento.} Hay que comparar \textbf{dos caminos}, y conviene escribirlos por separado:
+\begin{center}
+\begin{tikzpicture}[font=\small,>=stealth]
+\node (x) at (0,0){$x[n]$};
+\node[caja] (r1) at (2.6,.65){correr $k$};\node[caja] (h1) at (6,.65){sistema};\node (y1) at (9.6,.65){A: $\HH{x[n-k]}$};
+\node[caja] (h2) at (2.6,-.65){sistema};\node[caja] (r2) at (6,-.65){correr $k$};\node (y2) at (9.6,-.65){B: $y[n-k]$};
+\draw[hilo,->](x)|-(r1);\draw[hilo,->](r1)--(h1);\draw[hilo,->](h1)--(y1);
+\draw[hilo,->](x)|-(h2);\draw[hilo,->](h2)--(r2);\draw[hilo,->](r2)--(y2);
+\node[rojo] at (12.2,0){¿A $=$ B?};
+\end{tikzpicture}
+\end{center}
+\begin{pasos}
+\item \textbf{Camino A}: se cambia \emph{cada} $x[\cdot]$ por $x[\cdot-k]$ y \textbf{no se toca ninguna otra $n$}.\\
+\textbf{Camino B}: en la fórmula final de $y$ se cambia \textbf{toda} $n$ por $n-k$.
+\item \textbf{S1.} A: $x[n-k]+a\,x[n-1-k]$. \ B: $x[(n-k)]+a\,x[(n-k)-1]$. Son iguales: invariante. S2 y S8 salen igual, porque $n$ aparece solo dentro de $x$ y sin transformar.
+\item \textbf{S4.} A: $\sum_{m=n-n_0}^{n+n_0}x[m-k]$. Con $m'=m-k$ queda $\sum_{m'=n-k-n_0}^{n-k+n_0}x[m']$, que es B. Invariante. Para S3 vale lo mismo con su suma: A y B dan $\sum_i b^ix[n-k-i]$.
+\item \textbf{S5.} A: $n\,x[n-k]$. \ B: $(n-k)\,x[n-k]$. Distintos. Contraejemplo: $\delta[n]$ da 0, y $\delta[n-1]$ da $\delta[n-1]$.
+\item \textbf{S7.} A: $x[-n-k]$. \ B: $x[-(n-k)]=x[-n+k]$. Distintos.
+\item \textbf{S6.} A: $x[n^2-k]$. \ B: $x[(n-k)^2]$. Distintos. Contraejemplo: $\delta[n-1]$ da dos deltas y $\delta[n-2]$ da 0, porque $n^2=2$ no tiene solución entera.
+\end{pasos}
+\begin{error}En S7, escribir A como $x[-(n-k)]$ y concluir que es invariante. Correr la entrada es reemplazar el argumento $m$ por $m-k$, y acá el argumento es $m=-n$: queda $-n-k$.\end{error}
+
+\textbf{Causalidad y memoria.} Se mira el \textbf{índice} de $x$ y se compara con $n$.
+\begin{itemize}
+\item S1, S2 y S3 usan $n$ y anteriores: causales, con memoria. S5 y S8 usan solo $n$: causales, sin memoria.
+\item S4 usa hasta $n+n_0>n$. S6: $y[2]=x[4]$. S7: $y[-1]=x[1]$. Los tres leen el futuro: no causales. Como leen instantes distintos de $n$, tienen memoria.
+\end{itemize}
+\begin{ojo}«Memoria» suena a pasado, pero también cuenta el futuro. S7 en $n=3$ lee $x[-3]$, que es pasado; en $n=-3$ lee $x[3]$, futuro. Para causalidad tiene que valer \textbf{en todo $n$}: un solo $n$ que mire adelante alcanza para que no lo sea.\end{ojo}
+
+\textbf{Estabilidad.} Se supone $\abs{x[n]}\le K$ para todo $n$ y se busca una cota para $\abs{y[n]}$ que no dependa de $n$.
+\begin{recordar}{Análisis: desigualdad triangular}$\abs{p+q}\le\abs p+\abs q$, y $\abs{pq}=\abs p\abs q$. Sirve para sumas y también para integrales: $\left|\int f\right|\le\int\abs f$.\end{recordar}
+\begin{pasos}
+\item \textbf{S1}: $\abs{y[n]}\le K+\abs aK=(1+\abs a)K$. \quad \textbf{S2}: $\abs{y[n]}\le\abs a K^2$. \quad \textbf{S4}: $\abs{y[n]}\le(2n_0+1)K$.
+\item \textbf{S6, S7}: la salida son muestras de la entrada, $\abs{y[n]}\le K$. \quad \textbf{S8}: $\abs{y[n]}\le c$ para cualquier entrada.
+\item \textbf{S5 no es estable}: el factor $n$ crece. Con $x[n]=u[n]$, acotada por 1, la salida es $n\,u[n]$, que supera cualquier cota.
+\item \textbf{S3} depende de $b$. Es el que la guía aconseja obviar, pero con la suma de arriba sale en un renglón:
+\begin{recordar}{Mate B/C: serie geométrica}Si $\abs r<1$, $\sum_{k=0}^\infty r^k=\frac1{1-r}$. Si $\abs r\ge1$, no converge.\end{recordar}
+\emph{Si $\abs b<1$}: $\abs{y[n]}\le\sum_k\abs b^k\abs{x[n-k]}\le K\sum_k\abs b^k=\frac K{1-\abs b}$. Estable.\\
+\emph{Si $\abs b\ge1$}: alcanza una entrada acotada que lo haga crecer. Con $x[n]=b^n/\abs b^n\,u[n]$, que vale $\pm1$, todos los términos se suman con el mismo signo y $\abs{y[n]}=\sum_{k=0}^n\abs b^k\ge n+1$. Inestable. Para $b=1$ es el escalón, y la salida cuenta $1,2,3,\dots$
+\end{pasos}
+\lab{Pruebas}{Elegí sistema y propiedad. Dibuja los dos caminos y los compara. Si dan distinto, encontraste un contraejemplo. Si dan igual, te recuerda que todavía falta demostrarlo. Probá S7 con invarianza, corriendo de a una muestra.}
+
+%=====================================================================
+\ejercicio{2}{Sistemas continuos}{clasificación, integrales con límite variable}{2}
+
+\begin{enunciado}S1) $y=2x(t)+3x^2(t-1)$;\quad S2) $y=\cos(t)\,x(t)$;\quad S3) $y=a\,x(t)+b$, $b\ne0$;\quad S4) $\frac{\dd y}{\dd t}=t^3x(t)$, $y(-\infty)=0$;\\ S5) $y=\int_{-\infty}^tx(\tau)\dd\tau$;\quad S6) $y=\int_{-\infty}^{t/2}x(\tau)\dd\tau$;\quad S7) $y=\abs{x(t)}$.\end{enunciado}
+
+\begin{idea}Son las mismas cinco preguntas. Lo nuevo son las integrales, y ahí casi todo se decide mirando dos cosas: \textbf{hasta dónde integra} (causalidad) y \textbf{si aparece $t$ fuera del límite} (invarianza).\end{idea}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llccccc}\toprule
+ & & Lineal & Invariante & Causal & Memoria & Estable\\\midrule
+S1 & $2x(t)+3x^2(t-1)$ & \no & \si & \si & \si & \si\\
+S2 & $\cos(t)\,x(t)$ & \si & \no & \si & \no & \si\\
+S3 & $a\,x(t)+b$ & \no & \si & \si & \no & \si\\
+S4 & $\int_{-\infty}^t\tau^3x(\tau)\dd\tau$ & \si & \no & \si & \si & \no\\
+S5 & $\int_{-\infty}^tx(\tau)\dd\tau$ & \si & \si & \si & \si & \no\\
+S6 & $\int_{-\infty}^{t/2}x(\tau)\dd\tau$ & \si & \no & \no & \si & \no\\
+S7 & $\abs{x(t)}$ & \no & \si & \si & \no & \si\\\bottomrule
+\end{tabular}\end{center}
+
+\inciso{a} \textbf{S1.} \emph{Lineal, no}: el cuadrado rompe la homogeneidad. Con $x=1$ constante, $y=2+3=5$. Con $x=2$, $y=4+12=16\neq2\cdot5$. \emph{Invariante}: A y B dan $2x(t-t_0)+3x^2(t-1-t_0)$. \emph{Causal, con memoria}: usa $t$ y $t-1$. \emph{Estable}: $\abs y\le2K+3K^2$.
+
+\textbf{S2.} \emph{Lineal}: $\cos(t)(\alpha x_1+\beta x_2)=\alpha y_1+\beta y_2$. \emph{Invariante, no}: A: $\cos(t)\,x(t-t_0)$; B: $\cos(t-t_0)\,x(t-t_0)$. Con $x=1$, correr la entrada no la cambia, pero B da $\cos(t-t_0)$. \emph{Causal, sin memoria}: usa solo $x(t)$. \emph{Estable}: $\abs y\le K$, porque $\abs{\cos t}\le1$.
+\begin{error}Decir que S2 tiene memoria o no es causal «porque aparece $\cos t$». El coseno no es la entrada: es parte de la regla, y se conoce de antemano.\end{error}
+
+\textbf{S3.} \emph{Lineal, no}: el gráfico es una recta, pero no pasa por el origen. La prueba más corta: en un sistema lineal \textbf{entrada nula da salida nula} (homogeneidad con $c=0$), y acá $x=0$ da $y=b\neq0$. \emph{Invariante}: $b$ es constante, A y B dan $a\,x(t-t_0)+b$. \emph{Causal, sin memoria}. \emph{Estable}: $\abs y\le\abs aK+\abs b$.
+
+La diferencia entre dos salidas, $y_1-y_2=a(x_1-x_2)$, sí es lineal. La teoría los llama \textbf{incrementalmente lineales}: un sistema lineal más algo que no depende de la entrada.
+
+\textbf{S4.}
+\begin{pasos}
+\item \textbf{Despejar $y$.} Integrando los dos lados desde $-\infty$ hasta $t$, y usando $y(-\infty)=0$:
+\[y(t)-y(-\infty)=\int_{-\infty}^t\tau^3x(\tau)\,\dd\tau\;\Rightarrow\;y(t)=\int_{-\infty}^t\tau^3x(\tau)\,\dd\tau\]
+\begin{recordar}{Mate A/B: teorema fundamental del cálculo}$\int_a^ty'(\tau)\dd\tau=y(t)-y(a)$. La variable de integración se llama $\tau$ para no confundirla con el límite $t$: el $t^3$ de la ecuación pasa a ser $\tau^3$.\end{recordar}
+\item \textbf{Lineal}: la integral de una combinación es la combinación de las integrales. \textbf{Causal, con memoria}: acumula todo hasta $t$, nada posterior.
+\item \textbf{Invariante, no}: el peso $\tau^3$ depende de cuándo llega la señal. Un pulso de ancho 1 en $[0,1]$ termina dejando $\int_0^1\tau^3\dd\tau=\frac14$. El mismo pulso en $[1,2]$ deja $\int_1^2\tau^3\dd\tau=\frac{16-1}4=\frac{15}4$. Si fuera invariante, quedaría lo mismo.
+\item \textbf{Estable, no}: con $x=u(t)$, acotada, $y(t)=\frac{t^4}4$ para $t>0$, que no está acotada.
+\end{pasos}
+
+\textbf{S5.} Es el \textbf{integrador}. \emph{Lineal, causal y con memoria} como S4. \emph{Estable, no}: con $x=u(t)$ da $t\,u(t)$, una rampa.
+
+\emph{Invariante}, comparando los dos caminos:
+\[\text{A: }\int_{-\infty}^tx(\tau-t_0)\,\dd\tau\;\overset{\tau'=\tau-t_0}=\;\int_{-\infty}^{t-t_0}x(\tau')\,\dd\tau'\qquad\text{B: }y(t-t_0)=\int_{-\infty}^{t-t_0}x(\tau)\,\dd\tau\qquad\text{iguales}\]
+En el cambio de variable, $\dd\tau'=\dd\tau$; $-\infty$ queda igual y el límite $t$ pasa a $t-t_0$.
+
+\textbf{S6.} Parece S5, pero el límite $t/2$ cambia dos cosas.
+\begin{pasos}
+\item \textbf{Causal, no}. Si $t>0$, $\frac t2<t$: usa solo pasado. Pero si $t<0$, $\frac t2>t$. En $t=-2$ integra hasta $-1$, un segundo en el futuro. Alcanza con eso.
+\item \textbf{Invariante, no}. A: $\int_{-\infty}^{t/2}x(\tau-t_0)\dd\tau=\int_{-\infty}^{\frac t2-t_0}x$. \ B: $\int_{-\infty}^{\frac{t-t_0}2}x=\int_{-\infty}^{\frac t2-\frac{t_0}2}x$. Los límites difieren.
+\item \textbf{Lineal} y \textbf{con memoria}, como S5. \textbf{Estable, no}: con $u(t)$ da $\frac t2u(t)$.
+\end{pasos}
+\begin{center}
+\begin{tikzpicture}[font=\small,x=1.15cm,y=.9cm]
+\foreach \y/\t/\m/\c/\txt in {1/2/1/verde/{$t=2$: integra hasta $1$, pasado},0/-2/-1/rojo/{$t=-2$: integra hasta $-1$, futuro}}{
+\draw[-stealth,black!50](-4,\y)--(3.6,\y)node[right]{$\tau$};
+\draw[\c,line width=2.5pt](-4,\y)--(\m,\y);\fill[\c](\m,\y)circle(2.2pt)node[above]{$t/2$};
+\draw[azul,thick](\t,\y-.13)--(\t,\y+.13)node[above]{$t$};\node[anchor=west] at (4.2,\y){\txt};}
+\end{tikzpicture}
+\end{center}
+
+\textbf{S7.} \emph{Lineal, no}: con $x_1=1$ y $x_2=-1$, la suma es 0 y da $\abs0=0$, pero $\abs1+\abs{-1}=2$. \emph{Invariante, causal, sin memoria}: usa solo $x(t)$ y nada mira el reloj. \emph{Estable}: $\abs y=\abs x\le K$.
+
+\inciso{b} \textbf{S3 con $b=0$}: queda $y=a\,x(t)$, que pasa a ser \textbf{lineal}. Lo demás no cambia.
+
+\textbf{S4 con $y(+\infty)=0$}: se integra desde $t$ hasta $+\infty$,
+\[y(+\infty)-y(t)=\int_t^\infty\tau^3x(\tau)\,\dd\tau\;\Rightarrow\;\resultado{y(t)=-\int_t^\infty\tau^3x(\tau)\,\dd\tau}\]
+Ahora la salida depende de la entrada \textbf{desde $t$ en adelante}: es \textbf{no causal}. Sigue siendo lineal, variante, con memoria e inestable (con $u(-t)$ da $\frac{t^4}4$ para $t<0$).
+\begin{idea}La ecuación diferencial es la misma y solo cambió la condición de borde. Una ecuación \textbf{no define un sistema} por sí sola: la condición decide si mira al pasado o al futuro. Vuelve a aparecer en la práctica 3 y con la transformada Z.\end{idea}
+\lab{Pruebas}{Están también estos siete. Con S4 e invarianza, corré el pulso y mirá cuánto cambia la altura final. Con S6 y causalidad, movés el instante $t_0$: falla solo si es negativo.}
+
+%=====================================================================
+\ejercicio{3}{Sistemas en cascada}{demostración y contraejemplo}{2}
+
+\begin{idea}La salida de S1 es la entrada de S2: $w=\mathcal H_1\{x\}$, $y=\mathcal H_2\{w\}$. Las afirmaciones verdaderas se demuestran aplicando la propiedad \textbf{dos veces}, una por sistema. Las falsas tienen la forma «si los dos son malos, el conjunto es malo», y fallan porque el segundo puede \textbf{deshacer} lo que hizo el primero.\end{idea}
+
+\inciso{a} \textbf{Verdadero.} Entra $\alpha x_1+\beta x_2$. Como S1 es lineal, a la mitad hay $\alpha w_1+\beta w_2$. Eso entra a S2, que también es lineal: sale $\alpha y_1+\beta y_2$.
+
+\inciso{b} \textbf{Falso.} S1: $w=x^3$ y S2: $y=\sqrt[3]w$. Ninguno es lineal: el primero, al duplicar la entrada, da $8x^3$. Pero $y=\sqrt[3]{x^3}=x$, que es lineal.
+
+\inciso{c} \textbf{Verdadero.} Entra $x[n-k]$. Como S1 es invariante, a la mitad hay $w[n-k]$. Como S2 también, sale $y[n-k]$.
+
+\inciso{d} \textbf{Verdadero.} Es a) y c) a la vez.
+
+\inciso{e} \textbf{Falso.} S1 y S2 iguales a $y[n]=x[-n]$, que es variante (ejercicio 1, S7). Reflejar dos veces es no hacer nada: $y[n]=x[-(-n)]=x[n]$, invariante.
+
+\inciso{f} \textbf{Verdadero.} $y[n]$ depende de $w[m]$ con $m\le n$, y cada $w[m]$ depende de $x[l]$ con $l\le m$. Entonces $l\le m\le n$: nunca hay futuro.
+
+\inciso{g} \textbf{Verdadero.} Si $x$ está acotada, como S1 es estable, $w$ también. Entonces S2 recibe una entrada acotada y, como es estable, $y$ está acotada.
+\begin{ojo}Que b) sea falso no quiere decir que la cascada de dos no lineales \emph{sea} lineal: casi nunca lo es. Quiere decir que no se puede \emph{asegurar} que no lo sea.\end{ojo}
+\lab{Cascada}{Armá el par que quieras y compará las propiedades de cada uno con las del conjunto. Desafío: encontrá dos sistemas no causales cuya cascada sea causal.}
+
+%=====================================================================
+\ejercicio{4}{Filtro de mediana}{sistema no lineal, ventana deslizante}{2}
+
+\begin{idea}Para cada $n$ se miran las $2K+1$ muestras de alrededor, se ordenan y se elige la del medio. Un valor disparatado queda en una punta de la lista ordenada y \textbf{nunca sale elegido}. Por eso saca los picos sin borronear los saltos, cosa que un promedio no puede hacer.\end{idea}
+
+\inciso{a} Con $K=1$ la ventana tiene 3 muestras.
+\begin{pasos}
+\item \textbf{$x=\delta[n]$.} Donde la ventana toca la delta hay $\{0,0,1\}$ en algún orden: el valor central es 0. Donde no la toca, $\{0,0,0\}$. \quad$\resultado{y[n]=0}$. El impulso desaparece.
+\item \textbf{$x=C$.} La ventana es $\{C,C,C\}$ siempre. \quad$\resultado{y[n]=C}$
+\end{pasos}
+
+\inciso{b} $x[n]=-\delta[n]+\delta[n-1]-\delta[n-2]$ vale $-1,1,-1$ en $n=0,1,2$.
+\begin{center}\small\begin{tabular}{cccc}\toprule
+$n$ & ventana $x[n-1],x[n],x[n+1]$ & ordenada & $y[n]$\\\midrule
+$-1$ & $0,\,0,\,-1$ & $-1,\,\mathbf0,\,0$ & 0\\
+$0$ & $0,\,-1,\,1$ & $-1,\,\mathbf0,\,1$ & 0\\
+$1$ & $-1,\,1,\,-1$ & $-1,\,\mathbf{-1},\,1$ & $-1$\\
+$2$ & $1,\,-1,\,0$ & $-1,\,\mathbf0,\,1$ & 0\\
+$3$ & $-1,\,0,\,0$ & $-1,\,\mathbf0,\,0$ & 0\\\bottomrule\end{tabular}\end{center}
+\[\resultado{y[n]=-\delta[n-1]}\]
+
+\inciso{c} \textbf{Lineal, no.} La entrada de b) es la suma de tres deltas con altura $\pm1$. Por a), cada una sola da 0. Si fuera lineal, la suma daría 0, y dio $-\delta[n-1]$.
+\begin{ojo}Falla la aditividad, no la homogeneidad. Multiplicar todo por $c$ multiplica la mediana por $c$ (si $c<0$ el orden se invierte, pero el del medio sigue siendo el mismo). Por eso probar solo con $2x$ no alcanza para detectarlo.\end{ojo}
+\textbf{Invariante, sí.} Con $x[n-k]$ la ventana en $n$ es $\{x[n-k-K],\dots,x[n-k+K]\}$, que es la ventana original en $n-k$. Su mediana es $y[n-k]$.
+
+\textbf{Causal, no.} Usa hasta $x[n+K]$. En la práctica se resuelve esperando $K$ muestras: $y[n-K]$ sí se puede calcular en tiempo real.
+
+\textbf{Estable, sí.} La salida es una de las muestras de la ventana: $\abs{y[n]}\le K_x$, la cota de la entrada.
+\lab{Mediana}{Deslizá la ventana y mirá las muestras ordenarse. Cargá la señal con picos y compará con el promedio. ¿Cuántos picos seguidos tolera cada $K$?}
+
+%=====================================================================
+\ejercicio{5}{Con Octave}{funciones, vectores e índices}{1}
+
+\begin{idea}En la computadora una señal son \textbf{dos} vectores: los valores y los instantes. Octave numera desde 1, así que el instante $n=0$ queda en la posición $N+1$. Casi todos los errores de este ejercicio salen de confundir posición con instante.\end{idea}
+
+\inciso{a} Cada sistema es una función que recibe \texttt{x} (y \texttt{n} si la necesita). Los scripts completos están en \texttt{octave/}.
+\begin{lstlisting}[language=Octave]
+y1 = x + a*[0 x(1:end-1)];              % S1: [0 x(1:end-1)] es x[n-1]
+y2 = x .* (a*[0 x(1:end-1)]);           % S2: con punto, muestra a muestra
+y3 = zeros(size(x));                    % S3: hay que recorrer en orden
+y3(1) = x(1);
+for i = 2:length(x), y3(i) = x(i) + b*y3(i-1); end
+y4 = conv(x, ones(1,2*n0+1), 'same');   % S4: suma de 2*n0+1 vecinas
+y5 = n .* x;                            % S5: usa el instante, no la posicion
+\end{lstlisting}
+\begin{error}En S5, escribir \texttt{(1:length(x)).*x}. Eso multiplica por la \emph{posición}: la muestra de $n=0$ quedaría multiplicada por $N+1$ en vez de por 0.\end{error}
+\texttt{ej5a.m} aplica las tres entradas del ejercicio 1, las compara con las fórmulas y después hace las pruebas de linealidad e invarianza. En S5, el corrimiento da distinto; en S2, la suma.
+
+\inciso{b} \texttt{medfilt1(x,L)} recibe el \textbf{largo de la ventana}, $L=2K+1$: para $K=1$ va 3 y para $K=2$ va 5.
+\begin{lstlisting}[language=Octave]
+pkg load signal
+medfilt1(delta, 3)        % 4a: todo cero
+medfilt1(x, 3)            % 4b: un solo -1, en n = 1
+medfilt1(x, 5)            % K = 2: todo cero
+\end{lstlisting}
+Con $K=2$, la señal de 4b desaparece por completo. En $n=1$ la ventana es $\{0,-1,1,-1,0\}$, ordenada $-1,-1,\mathbf0,0,1$. \textbf{Una ventana de $2K+1$ borra cualquier grupo de hasta $K$ muestras distintas de cero}, porque nunca llegan a ser mayoría. El precio: también borra detalles reales de ese largo.
+\end{document}

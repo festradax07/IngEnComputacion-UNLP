@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Laboratorio de sistemas</title>
+<meta name="claude:search" content="Laboratorio interactivo de sistemas, práctica 2 de Introducción al Procesamiento de Señales. Se elige un sistema discreto o continuo y se ve cómo calcula cada salida, se prueban linealidad, invarianza, causalidad, memoria y estabilidad buscando contraejemplos, se arman cascadas y se desliza un filtro de mediana. Parece la pantalla de un osciloscopio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8e4da,#1d1b18);--ink:light-dark(#1f1d1a,#efeae0);--soft:light-dark(#5b564c,#b5ad9f);
+--key:light-dark(#fbf9f4,#2b2824);--line:light-dark(#bdb6a7,#4a453d);--hot:light-dark(#b8371a,#ff8a66);--on:light-dark(#fff,#1d1b18);
+--scr:#0f3d44;--grat:#2a5c63;--tr:#ffb199;--ref:#9cc7cb;--lab:#d8ecec;--ok:#c9f2a0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+main,header{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+header{padding-top:22px}
+h1{font:700 clamp(32px,5vw,44px)/1.05 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 14px}
+h2{font:700 27px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+nav a{flex:none;padding:10px 16px;min-height:44px;border-radius:6px;background:var(--key);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+nav a[aria-current=page]{background:var(--hot);border-color:var(--hot);color:var(--on)}
+section{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px 28px;padding:12px 0 48px}
+section[hidden]{display:none}
+section>.top{grid-column:1/-1}
+.scr{background:var(--scr);border-radius:14px;padding:12px;color:var(--lab)}
+.scr svg{display:block;width:100%;height:330px}
+.scr svg.s{height:230px}
+.scr h3{font:600 16px/1.3 Barlow,sans-serif;margin:4px 6px}
+.f{font:600 clamp(19px,2.6vw,25px)/1.3 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--tr);margin:4px 6px 8px;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}
+label{display:block;font-weight:600;margin-bottom:10px}
+label output{float:right;color:var(--hot)}
+input[type=range]{width:100%;height:36px;accent-color:var(--hot);display:block;margin:0}
+select{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--key);color:var(--ink);padding:0 10px;margin-top:4px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--hot)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;min-width:44px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--key);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+table{border-collapse:collapse;width:100%;margin:0 0 14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--soft)}
+.say{font-size:18px;border-top:2px solid var(--ink);padding-top:10px;margin-top:4px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px}
+.big b{display:block;font:700 clamp(22px,3vw,32px)/1.1 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--tr)}
+.big span{font-size:14px}
+footer{max-width:1240px;margin:auto;padding:0 max(16px,3vw) 32px;color:var(--soft);font-size:15px}
+@media(max-width:640px){section{grid-template-columns:minmax(0,1fr)}.scr svg{height:260px}.scr svg.s{height:190px}}
+details{border-top:1px solid var(--line);padding:10px 0;max-width:72ch}summary{cursor:pointer;font-weight:600;min-height:32px}details p{margin:6px 0 4px}
+.dudas{grid-column:1/-1}.v{font-weight:600;border-radius:8px;padding:10px 12px;border:2px solid var(--line);margin:0 0 12px}.v.no{border-color:var(--hot)}.v.si{border-color:light-dark(#2e7d4f,#8fd6a5)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px}.chips span{padding:6px 10px;border-radius:6px;background:var(--grat);color:var(--lab);font-variant-numeric:tabular-nums}.chips span.m{background:var(--tr);color:#1f1d1a;font-weight:700}
+.ley{font-size:15px;margin:4px 6px}.ley b{color:var(--tr)}.ley i{color:var(--ok);font-style:normal;font-weight:600}
+</style></head><body>
+<header><h1>Laboratorio de sistemas</h1>
+<nav aria-label="Temas" id="nav"><a href="#respuesta">Respuesta</a><a href="#pruebas">Pruebas</a><a href="#clasificar">Clasificar</a><a href="#cascada">Cascada</a><a href="#mediana">Mediana</a></nav></header>
+<main>
+<section id="v-respuesta">
+ <div class="scr"><h3>Entrada x[n]. En verde, las muestras que se leen para este n</h3><svg class="s" id="rX" role="img" aria-label="Señal de entrada"></svg>
+  <div class="f" id="rF"></div><svg class="s" id="rY" role="img" aria-label="Señal de salida"></svg></div>
+ <div>
+  <label>Sistema del ejercicio 1<select id="rs"></select></label>
+  <label id="rpL"><span id="rpN"></span> <output id="rp-v"></output><input type="range" id="rp" min="-2" max="2" step="0.25"></label>
+  <label>Instante n que se calcula <output id="rn-v"></output><input type="range" id="rn" min="-6" max="8" step="1"></label>
+  <p class="say" id="rT"></p>
+  <h2>Entradas del inciso a</h2>
+  <div class="keys" id="rK"><button data-i="0">i. 5δ[n]</button><button data-i="1">ii. 3δ[n−1]</button><button data-i="2">iii. δ[n]+2δ[n−1]</button><button data-i="3">Escalón</button></div>
+  <h2>Armar tu entrada</h2>
+  <label>Muestra k <output id="rk-v"></output><input type="range" id="rk" min="-4" max="6" step="1"></label>
+  <label>Valor de x[k] <output id="rv-v"></output><input type="range" id="rv" min="-6" max="6" step="1"></label>
+ </div>
+ <div class="dudas"><h2>Dudas frecuentes</h2>
+  <details><summary>¿Por qué S3 sigue dando salida si la entrada ya terminó?</summary><p>Porque lo que guarda el retardo es la salida anterior. En cada paso vuelve a entrar, multiplicada por b. La delta da el primer empujón y el lazo se ocupa del resto. Poné b = 0 y vas a ver que la cola desaparece.</p></details>
+  <details><summary>¿Por qué S6 convierte una delta en dos?</summary><p>En cada n lee x[n²]. Para leer la muestra 1 sirven n = 1 y n = −1, así que la misma muestra aparece en dos lugares. La muestra 2 no la lee nadie: ningún entero al cuadrado da 2.</p></details>
+  <details><summary>¿Qué es exactamente R?</summary><p>Un retardo de una muestra: guarda lo que entra y lo entrega en el instante siguiente. En una computadora es una variable; en un circuito, un registro.</p></details>
+ </div>
+</section>
+
+<section id="v-pruebas" hidden>
+ <div class="scr"><h3 id="pH1"></h3><svg class="s" id="pX" role="img" aria-label="Entradas usadas en la prueba"></svg>
+  <h3 id="pH2"></h3><svg class="s" id="pY" role="img" aria-label="Salidas comparadas"></svg><p class="ley" id="pL"></p></div>
+ <div>
+  <label>Sistema<select id="ps"></select></label>
+  <label>Propiedad<select id="pp"><option value="lin">Linealidad</option><option value="inv">Invarianza</option><option value="cau">Causalidad</option><option value="mem">Memoria</option><option value="est">Estabilidad</option></select></label>
+  <label id="pbL">b del sistema <output id="pb-v"></output><input type="range" id="pb" min="-1.5" max="1.5" step="0.25"></label>
+  <div id="pLin"><label>α <output id="pa-v"></output><input type="range" id="pa" min="-3" max="3" step="1"></label><label>β <output id="pe-v"></output><input type="range" id="pe" min="-3" max="3" step="1"></label></div>
+  <label id="pInv">Corrimiento k <output id="pk-v"></output><input type="range" id="pk" min="-3" max="3" step="1"></label>
+  <label id="pCau">Instante t₀ <output id="pt-v"></output><input type="range" id="pt" min="-4" max="4" step="1"></label>
+  <div id="pEst"><label>Entrada acotada<select id="pu"><option value="del">Impulso (o pulso angosto)</option><option value="esc">Escalón</option><option value="alt">Alternada: ±1 desde 0</option><option value="atr">Escalón hacia atrás: 1 antes de 0</option></select></label><label>Mirar hasta <output id="pw-v"></output><input type="range" id="pw" min="5" max="40" step="1"></label></div>
+  <p class="v" id="pV" role="status"></p>
+  <details id="pD"><summary>Ver la justificación</summary><p id="pJ"></p></details>
+ </div>
+ <div class="dudas"><h2>Dudas frecuentes</h2>
+  <details><summary>Probé muchos valores y siempre dan igual. ¿Ya está demostrado?</summary><p>No. Probaste algunas señales y la propiedad habla de todas. Sirve para sospechar que se cumple. Después hay que escribirlo en letras, con una señal cualquiera.</p></details>
+  <details><summary>En invarianza, ¿cuál es la diferencia entre los dos caminos?</summary><p>Camino A: corro la entrada y después paso por el sistema. Camino B: paso por el sistema y después corro la salida. En la fórmula, A cambia solo lo que está adentro de x; B cambia todas las n o t.</p></details>
+  <details><summary>¿Cómo prueba la causalidad este gráfico?</summary><p>Usa dos entradas iguales hasta t₀ y distintas después. Un sistema causal no puede enterarse de la diferencia hasta t₀, así que las dos salidas tienen que coincidir en la zona sombreada. Si se separan ahí, el sistema vio el futuro.</p></details>
+  <details><summary>¿Por qué ax + b no es lineal si es una recta?</summary><p>Porque un sistema lineal tiene que dar 0 cuando la entrada es 0, y este da b. En «función lineal» del secundario se permitía la ordenada al origen; acá no.</p></details>
+  <details><summary>¿Cómo encuentro la entrada que hace inestable a un sistema?</summary><p>Probá primero el escalón: hace crecer todo lo que acumula. Si el sistema alterna signos (S3 con b negativo), hace falta una entrada que alterne también, para que los términos no se cancelen.</p></details>
+ </div>
+</section>
+
+<section id="v-clasificar" hidden>
+ <div><h2>Desafío: clasificá sin ayuda</h2><div class="scr"><div class="f" id="qF"></div></div>
+  <table style="margin-top:12px"><thead><tr><th>Propiedad</th><th>Tu respuesta</th><th>Corrección</th></tr></thead><tbody id="qB"></tbody></table>
+  <div class="keys"><button id="qC">Corregir</button><button id="qN">Otro sistema</button></div><p class="say" id="qM" role="status"></p></div>
+ <div class="dudas"><h2>Un orden que ayuda</h2>
+  <details open><summary>Cinco preguntas, de la más fácil a la más difícil</summary><p>1. Memoria: ¿aparece x en otro instante que no sea el actual?</p><p>2. Causalidad: ¿alguno de esos instantes es posterior? Probá también con tiempos negativos.</p><p>3. Invarianza: ¿aparece n o t suelto, o transformado adentro de x?</p><p>4. Linealidad: ¿entrada nula da salida nula? ¿x aparece elevada, en módulo, recortada o multiplicada por x?</p><p>5. Estabilidad: ¿hay algo que crezca, como un factor n o una acumulación infinita?</p></details>
+ </div>
+</section>
+
+<section id="v-cascada" hidden>
+ <div class="scr"><h3>Entrada x[n]</h3><svg class="s" id="kX" role="img" aria-label="Entrada"></svg><h3>Entre los dos: w[n]</h3><svg class="s" id="kW" role="img" aria-label="Señal intermedia"></svg><h3>Salida y[n]</h3><svg class="s" id="kY" role="img" aria-label="Salida"></svg></div>
+ <div>
+  <label>Primer sistema<select id="k1"></select></label><label>Segundo sistema<select id="k2"></select></label>
+  <div class="keys" id="kK"><button data-k="cub,raiz">3b: x³ y ∛x</button><button data-k="S7,S7">3e: reflejar dos veces</button><button data-k="S5,S8">Inestable y saturador</button><button data-k="S7,S1">Reflejar y filtrar</button></div>
+  <table><thead><tr><th>Propiedad</th><th>1.º</th><th>2.º</th><th>Cascada</th></tr></thead><tbody id="kT"></tbody></table>
+  <p class="say" id="kM"></p>
+ </div>
+ <div class="dudas"><h2>Dudas frecuentes</h2>
+  <details><summary>¿Qué quiere decir «por teorema» y «no falló»?</summary><p>Si los dos sistemas cumplen la propiedad, el ejercicio 3 demuestra que la cascada también. Si alguno no la cumple, no hay teorema: la página prueba con señales al azar. Si encuentra una falla, la respuesta es «no». Si no la encuentra, dice «no falló», que no es una demostración.</p></details>
+  <details><summary>¿Importa el orden?</summary><p>En general sí. Probá S5 y S7 en los dos órdenes: multiplicar por n y después reflejar da −n·x[−n]; al revés, n·x[−n]. Para sistemas lineales e invariantes el orden no importa, y eso se ve en la práctica 3.</p></details>
+ </div>
+</section>
+
+<section id="v-mediana" hidden>
+ <div class="scr"><h3>Entrada x[n] y ventana de 2K+1 muestras</h3><svg class="s" id="mX" role="img" aria-label="Entrada con la ventana"></svg>
+  <h3>La ventana, ordenada de menor a mayor</h3><div class="chips" id="mC"></div>
+  <h3>Salida</h3><svg class="s" id="mY" role="img" aria-label="Salida del filtro"></svg><p class="ley"><b>Naranja: mediana.</b> <i id="mLg">Verde: promedio de la misma ventana.</i></p></div>
+ <div>
+  <div class="keys" id="mK"><button data-m="del">4a: δ[n]</button><button data-m="cte">4a: constante</button><button data-m="alt">4b</button><button data-m="pic">Señal con picos</button><button data-m="gru">Grupos de picos</button></div>
+  <label>K <output id="mk-v"></output><input type="range" id="mk" min="1" max="4" step="1"></label>
+  <label>Posición n <output id="mn-v"></output><input type="range" id="mn" min="-9" max="14" step="1"></label>
+  <label class="chk"><input type="checkbox" id="mp">Comparar con el promedio</label>
+  <div class="keys"><button id="mG">Deslizar la ventana</button></div>
+  <p class="say" id="mT"></p>
+ </div>
+ <div class="dudas"><h2>Dudas frecuentes</h2>
+  <details><summary>¿Cuántos picos seguidos aguanta?</summary><p>Hasta K. La ventana tiene 2K+1 lugares: con K picos quedan K+1 muestras buenas, que son mayoría, y la del medio es una de ellas. Con K+1 picos, la mayoría cambia. Cargá «Grupos de picos» y movés K.</p></details>
+  <details><summary>¿Por qué no usar siempre el promedio?</summary><p>El promedio reparte cada pico entre todos los vecinos: lo baja, pero lo ensancha, y suaviza los saltos. La mediana elige un valor existente. A cambio, no es lineal, y las herramientas de las prácticas que siguen no se le pueden aplicar.</p></details>
+ </div>
+</section>
+</main>
+<footer>Acompaña la guía resuelta de la práctica 2 de Introducción al Procesamiento de Señales (UNLP). Material hecho por alumnos, no por la cátedra.</footer>
+<script>
+{
+const $=i=>document.getElementById(i),PI=Math.PI;
+const num=(x,d=2)=>{const r=+x.toFixed(d);return String(r===0?0:r).replace('.',',').replace('-','−')};
+// ---- gráficos ----
+const el=(t,a)=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}`;
+function plot(id,o){ // o: x0,x1,y0,y1,items(X,Y)->string
+  const v=$(id),W=v.clientWidth,H=v.clientHeight;if(!W)return;
+  const m={l:14,r:14,t:16,b:24};
+  let{x0,x1,y0,y1}=o;
+  if(o.square){const s=Math.min(W-28,H-40)/2,q=(W-28)/2/s,r=(H-40)/2/s;x0=-1.25*q;x1=1.25*q;y0=-1.25*r;y1=1.25*r}
+  const X=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>H-m.b-(y-y0)/(y1-y0)*(H-m.t-m.b);
+  const st=(a,n)=>{const r=a/n,p=10**Math.floor(Math.log10(r)),q=r/p;return p*(q<=1?1:q<=2?2:q<=5?5:10)};
+  let g='';const dx=o.int?Math.max(1,st(x1-x0,W/60)):st(x1-x0,W/60),dy=st(y1-y0,H/55);
+  const ax=Math.min(H-m.b,Math.max(m.t,Y(0))),ay=Math.min(W-m.r,Math.max(m.l,X(0)));
+  if(!o.bare){
+  for(let i=Math.ceil(x0/dx);i*dx<=x1;i++){const x=i*dx;g+=el('path',{d:`M${X(x)} ${m.t}V${H-m.b}`,stroke:'var(--grat)'})+'/>';g+=el('text',{x:X(x),y:H-7,'text-anchor':'middle'})+`>${num(x)}</text>`}
+  for(let i=Math.ceil(y0/dy);i*dy<=y1;i++){const y=i*dy;g+=el('path',{d:`M${m.l} ${Y(y)}H${W-m.r}`,stroke:'var(--grat)'})+'/>';if(i)g+=el('text',{x:ay+(ay>W-50?-5:5),y:Y(y)-3,'text-anchor':ay>W-50?'end':'start'})+`>${num(y)}</text>`}}
+  g+=el('path',{d:`M${m.l} ${ax}H${W-m.r}M${ay} ${m.t}V${H-m.b}`,stroke:'var(--ref)','stroke-width':1.5})+'/>';
+  v.innerHTML=`<g fill="var(--lab)" font-size="13" font-family="Barlow,sans-serif">${g}${o.items(X,Y,W,H,ax)}</g>`;
+}
+const curve=(f,X,Y,x0,x1,col,w=3,dash='',n=1200)=>{let d='',p=null;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=f(x);d+=(p===null?'M':'L')+X(x).toFixed(1)+' '+Y(y).toFixed(1);p=y}
+  return el('path',{d,fill:'none',stroke:col,'stroke-width':w,'stroke-dasharray':dash,'stroke-linejoin':'round'})+'/>'};
+const stem=(n,y,X,Y,col,r=5)=>el('path',{d:`M${X(n)} ${Y(0)}V${Y(y)}`,stroke:col,'stroke-width':3})+'/>'+el('circle',{cx:X(n),cy:Y(y),r,fill:col})+'/>';
+
+const S={rs:'S1',rp:.5,rn:1,rk:0,rv:5,x:{0:5},ps:'d:S7',pp:'inv',pb:.5,pa:1,pe:1,pk:1,pt:1,pu:'esc',pw:15,q:'d:S6',qa:{},qd:false,k1:'cub',k2:'raiz',mk:1,mn:1,mp:false,m:'alt'};
+const ctr=['rs','rp','rn','rk','rv','ps','pp','pb','pa','pe','pk','pt','pu','pw','k1','k2','mk','mn','mp'],fmt={},on={};
+// ---- sistemas discretos: reciben y devuelven funciones de n ----
+const rec=b=>x=>{const m=new Map;let v=0;for(let n=-60;n<=60;n++){v=x(n)+b*v;m.set(n,v)}
+  return n=>{if(n<=60)return m.get(n)||0;let w=m.get(60);for(let i=61;i<=n;i++)w=x(i)+b*w;return w}};
+const D={
+ S1:{n:'x[n] + a·x[n−1]',P:['a',.5],H:(x,a=.5)=>n=>x(n)+a*x(n-1),R:n=>[n,n-1],e:(x,n,a)=>`x[${num(n)}] + ${pn(a)}·x[${num(n-1)}] = ${pn(x(n))} + ${pn(a)}·${pn(x(n-1))}`},
+ S2:{n:'x[n] · a·x[n−1]',P:['a',.5],H:(x,a=.5)=>n=>x(n)*a*x(n-1),R:n=>[n,n-1],e:(x,n,a)=>`x[${num(n)}] · ${pn(a)}·x[${num(n-1)}] = ${pn(x(n))}·${pn(a)}·${pn(x(n-1))}`},
+ S3:{n:'x[n] + b·y[n−1]',P:['b',.5],H:(x,b=.5)=>rec(b)(x),R:n=>[n],e:(x,n,b)=>`x[${num(n)}] + ${pn(b)}·y[${num(n-1)}] = ${pn(x(n))} + ${pn(b)}·${pn(rec(b)(x)(n-1))}`},
+ S4:{n:'Σ x[k], k de n−n₀ a n+n₀',P:['n₀',1],H:(x,m=1)=>n=>{let s=0;for(let k=n-m;k<=n+m;k++)s+=x(k);return s},R:(n,m)=>[...Array(2*m+1)].map((_,i)=>n-m+i),e:(x,n,m)=>[...Array(2*m+1)].map((_,i)=>pn(x(n-m+i))).join(' + ')},
+ S5:{n:'n·x[n]',H:x=>n=>n*x(n),R:n=>[n],e:(x,n)=>`${pn(n)}·x[${num(n)}] = ${pn(n)}·${pn(x(n))}`},
+ S6:{n:'x[n²]',H:x=>n=>x(n*n),R:n=>[n*n],e:(x,n)=>`x[${n*n}]`},
+ S7:{n:'x[−n]',H:x=>n=>x(-n),R:n=>[-n],e:(x,n)=>`x[${num(-n)}]`},
+ S8:{n:'x[n] recortada a ±c',P:['c',3],H:(x,c=3)=>n=>Math.max(-c,Math.min(c,x(n))),R:n=>[n],e:(x,n,c)=>`recortar ${pn(x(n))} a ±${c}`}};
+const pn=v=>v<0?`(${num(v,3)})`:num(v,3);
+// ---- continuos: integrales por suma sobre una grilla ----
+const G=.01,L=41,int=(f,back)=>{const N=Math.round(2*L/G),F=new Float64Array(N+1);for(let i=0;i<N;i++)F[i+1]=F[i]+f(-L+(i+.5)*G)*G;
+  const at=t=>{const p=Math.max(0,Math.min(N,(t+L)/G)),i=Math.min(N-1,Math.floor(p));return F[i]+(p-i)*(F[i+1]-F[i])};return back?t=>at(t)-F[N]:at};
+const C={
+ S1:{n:'2x(t) + 3x²(t−1)',H:x=>t=>2*x(t)+3*x(t-1)**2},S2:{n:'cos(t)·x(t)',H:x=>t=>Math.cos(t)*x(t)},S3:{n:'2x(t) + 1',H:x=>t=>2*x(t)+1},
+ S4:{n:'∫ τ³·x(τ) dτ, de −∞ a t',H:x=>int(t=>t**3*x(t))},S4b:{n:'dy/dt = t³·x(t), con y(+∞) = 0',H:x=>int(t=>t**3*x(t),1)},S5:{n:'∫ x(τ) dτ, de −∞ a t',H:x=>int(x)},
+ S6:{n:'∫ x(τ) dτ, de −∞ a t/2',H:x=>{const F=int(x);return t=>F(t/2)}},S7:{n:'|x(t)|',H:x=>t=>Math.abs(x(t))}};
+// verdad y justificación: [se cumple, por qué]
+const T={
+ 'd:S1':{lin:[1,'αx₁[n]+βx₂[n]+a(αx₁[n−1]+βx₂[n−1]) se reagrupa en αy₁[n]+βy₂[n].'],inv:[1,'Los dos caminos dan x[n−k]+a·x[n−1−k].'],cau:[1,'Usa n y n−1, nunca un índice mayor que n.'],mem:[1,'Necesita x[n−1].'],est:[1,'Si |x| ≤ K, |y| ≤ (1+|a|)K.']},
+ 'd:S2':{lin:[0,'δ[n] y δ[n−1] dan 0 por separado, pero su suma da algo no nulo en n = 1. También: duplicar x cuadruplica y.'],inv:[1,'Los dos caminos dan a·x[n−k]·x[n−1−k].'],cau:[1,'Usa n y n−1.'],mem:[1,'Necesita x[n−1].'],est:[1,'Si |x| ≤ K, |y| ≤ |a|K².']},
+ 'd:S3':{lin:[1,'Desplegada, y[n] = Σ bⁱ·x[n−i] con i ≥ 0: una suma que se separa. Vale porque parte del reposo.'],inv:[1,'Los dos caminos dan Σ bⁱ·x[n−k−i].'],cau:[1,'En Σ bⁱ·x[n−i] con i ≥ 0 no hay índices futuros.'],mem:[1,'Recuerda toda la entrada pasada a través de y[n−1].'],est:[2,'Si |b| < 1, |y| ≤ K/(1−|b|). Si |b| ≥ 1, una entrada ±1 con los signos adecuados hace crecer la salida sin límite.']},
+ 'd:S4':{lin:[1,'Una suma finita de αx₁+βx₂ se separa en dos sumas.'],inv:[1,'Con m\' = m−k, el camino A tiene los límites del camino B.'],cau:[0,'Usa hasta x[n+n₀], que es futuro.'],mem:[1,'Necesita las vecinas de n.'],est:[1,'Si |x| ≤ K, |y| ≤ (2n₀+1)K.']},
+ 'd:S5':{lin:[1,'n(αx₁+βx₂) = α·nx₁+β·nx₂. El factor n no depende de x.'],inv:[0,'A: n·x[n−k]. B: (n−k)·x[n−k]. Una delta en 0 da 0 y una en 1 da 1.'],cau:[1,'Usa solo x[n].'],mem:[0,'Usa solo x[n].'],est:[0,'Con el escalón da n·u[n], que crece sin límite.']},
+ 'd:S6':{lin:[1,'Leer otra posición no altera la combinación: αx₁[n²]+βx₂[n²].'],inv:[0,'A: x[n²−k]. B: x[(n−k)²]. δ[n−1] da dos deltas y δ[n−2], ninguna.'],cau:[0,'y[2] = x[4]: lee el futuro.'],mem:[1,'y[2] necesita x[4].'],est:[1,'La salida son muestras de la entrada: |y| ≤ K.']},
+ 'd:S7':{lin:[1,'αx₁[−n]+βx₂[−n] ya es la combinación de las salidas.'],inv:[0,'A: x[−n−k]. B: x[−n+k]. La entrada se corre a un lado y la salida al otro.'],cau:[0,'y[−1] = x[1]: lee el futuro cuando n es negativo.'],mem:[1,'y[1] necesita x[−1].'],est:[1,'La salida son muestras de la entrada: |y| ≤ K.']},
+ 'd:S8':{lin:[0,'Con c = 3: δ[n] sale igual, pero 5δ[n] sale 3δ[n]. Con señales chicas no se nota.'],inv:[1,'Los dos caminos recortan x[n−k].'],cau:[1,'Usa solo x[n].'],mem:[0,'Usa solo x[n].'],est:[1,'|y| ≤ c para cualquier entrada.']},
+ 'c:S1':{lin:[0,'Con x = 1 constante da 5, y con x = 2 da 16, no 10. El culpable es el cuadrado.'],inv:[1,'Los dos caminos dan 2x(t−t₀)+3x²(t−1−t₀).'],cau:[1,'Usa t y t−1.'],mem:[1,'Necesita x(t−1).'],est:[1,'Si |x| ≤ K, |y| ≤ 2K+3K².']},
+ 'c:S2':{lin:[1,'cos(t)·(αx₁+βx₂) = αy₁+βy₂. El coseno no depende de x.'],inv:[0,'A: cos(t)·x(t−t₀). B: cos(t−t₀)·x(t−t₀).'],cau:[1,'Usa solo x(t). El coseno es parte de la regla, no de la entrada.'],mem:[0,'Usa solo x(t).'],est:[1,'|cos t| ≤ 1, entonces |y| ≤ K.']},
+ 'c:S3':{lin:[0,'Entrada nula da 1, no 0. Es incrementalmente lineal.'],inv:[1,'La constante no depende de t: los dos caminos dan 2x(t−t₀)+1.'],cau:[1,'Usa solo x(t).'],mem:[0,'Usa solo x(t).'],est:[1,'|y| ≤ 2K+1.']},
+ 'c:S4':{lin:[1,'La integral de una combinación es la combinación de las integrales.'],inv:[0,'El peso τ³ depende de cuándo llega la señal: un pulso en [0, 1) deja 1/4 y en [1, 2) deja 15/4.'],cau:[1,'Integra hasta t.'],mem:[1,'Acumula todo el pasado.'],est:[0,'Con el escalón da t⁴/4.']},
+ 'c:S4b':{lin:[1,'y(t) = −∫ τ³x(τ)dτ de t a +∞, que se separa.'],inv:[0,'El peso τ³ depende de cuándo llega la señal.'],cau:[0,'Integra desde t hasta +∞: todo futuro. La misma ecuación que S4, con otra condición.'],mem:[1,'Necesita todo el futuro.'],est:[0,'Con una entrada que vale 1 para t < 0 da t⁴/4 para t < 0, que crece sin límite hacia atrás.']},
+ 'c:S5':{lin:[1,'La integral de una combinación es la combinación de las integrales.'],inv:[1,'Con τ\' = τ−t₀, el camino A queda ∫ x de −∞ a t−t₀, igual que B.'],cau:[1,'Integra hasta t.'],mem:[1,'Acumula todo el pasado.'],est:[0,'Con el escalón da una rampa.']},
+ 'c:S6':{lin:[1,'La integral de una combinación es la combinación de las integrales.'],inv:[0,'A integra hasta t/2−t₀. B, hasta (t−t₀)/2.'],cau:[0,'Si t < 0, t/2 es posterior a t. En t = −2 integra hasta −1.'],mem:[1,'Acumula.'],est:[0,'Con el escalón da t/2.']},
+ 'c:S7':{lin:[0,'Con 1 y −1: la suma es 0 y da 0, pero |1|+|−1| = 2.'],inv:[1,'Los dos caminos dan |x(t−t₀)|.'],cau:[1,'Usa solo x(t).'],mem:[0,'Usa solo x(t).'],est:[1,'|y| = |x| ≤ K.']}};
+const PR={lin:'Lineal',inv:'Invariante',cau:'Causal',mem:'Con memoria',est:'Estable'};
+const nom=s=>{const[k,i]=s.split(':');return`${k==='d'?'Discreto':'Continuo'} ${i.replace('S4b','S4 con y(+∞) = 0')}: ${i==='S4b'?C[i].n:(k==='d'?'y[n] = ':'y(t) = ')+(k==='d'?D:C)[i].n}`};
+$('rs').innerHTML=Object.keys(D).map(k=>`<option value="${k}">${k}: y[n] = ${D[k].n}</option>`).join('');
+$('ps').innerHTML=Object.keys(T).map(k=>`<option value="${k}">${nom(k)}</option>`).join('');
+const O=(v,col)=>(n,X,Y,r)=>stem(n,v(n),X,Y,col,r);
+const lim=(fs,a,b,h=1)=>{let lo=0,hi=0;for(let t=a;t<=b+1e-9;t+=h)for(const f of fs){const v=f(t);lo=Math.min(lo,v);hi=Math.max(hi,v)}const d=Math.max(hi-lo,1);return[lo-(lo<0?.18*d:.06*d),hi+.2*d]};
+
+// ---- 1. respuesta ----
+const xe=n=>S.x[n]||0;
+const pr=()=>D[S.rs].P?S.rp:undefined;
+function dr1(){
+  const s=D[S.rs],p=pr(),y=s.H(xe,p),n=S.rn,rd=s.R(n,p),N=[...Array(17)].map((_,i)=>i-7);
+  $('rpL').hidden=!s.P;if(s.P){$('rpN').textContent={a:'Constante a',b:'Realimentación b','n₀':'Media ventana n₀',c:'Tope c'}[s.P[0]];const e=$('rp'),i=s.P[0]==='n₀'||s.P[0]==='c';e.min=s.P[0]==='n₀'?0:s.P[0]==='c'?1:-2;e.max=s.P[0]==='n₀'?3:s.P[0]==='c'?6:2;e.step=i?1:.25;e.value=p}
+  const[a,b]=lim([xe],-8,12);
+  plot('rX',{x0:-7.7,x1:9.7,y0:a,y1:b,int:1,items:(X,Y)=>N.map(k=>stem(k,xe(k),X,Y,rd.includes(k)?'var(--ok)':'var(--ref)',rd.includes(k)?7:5)).join('')});
+  const[c,d]=lim([y],-7,9);
+  plot('rY',{x0:-7.7,x1:9.7,y0:c,y1:d,int:1,items:(X,Y)=>N.map(k=>stem(k,y(k),X,Y,k===n?'var(--ok)':'var(--tr)',k===n?7:5)).join('')});
+  $('rF').textContent=`y[n] = ${s.n}`;
+  const far=rd.filter(k=>k<-7||k>9);
+  $('rT').textContent=`y[${num(n)}] = ${s.e(xe,n,p)}${S.rs==='S6'||S.rs==='S7'?'':''} = ${num(y(n),4)}.`+(far.length?` Lee la muestra ${num(far[0])}, que queda fuera del gráfico y vale ${num(xe(far[0]))}.`:'')+(rd.some(k=>k>n)?' Usa muestras posteriores a n: en este instante mira el futuro.':'')+(S.rs==='S3'?(Math.abs(p)>=1?' Con |b| ≥ 1 lo que da la vuelta no se achica.':' Con |b| < 1 cada vuelta por el lazo se achica.'):'');
+}
+on.rs=()=>{if(D[S.rs].P)S.rp=D[S.rs].P[1]};
+on.rk=()=>{S.rv=xe(S.rk)};on.rv=()=>{S.x[S.rk]=S.rv};
+$('rK').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;S.x=[{0:5},{1:3},{0:1,1:2},Object.fromEntries([...Array(400)].map((_,k)=>[k,1]))][i];S.rv=xe(S.rk);draw()};
+
+// ---- 2. pruebas ----
+const box=(a,b,h=1)=>t=>t>=a&&t<b?h:0;
+function prueba(sys,p,q){ // devuelve entradas, salidas y si coinciden; q: a,b,k,t0,u,w,par
+  const[k,i]=sys.split(':'),d=k==='d',s=(d?D:C)[i],H=x=>s.H(x,i==='S3'&&d?q.par:undefined);
+  const x1=d?n=>+(n===0):box(0,1),x2=d?n=>2*(n===1):box(1,2,2),x3=t=>x1(t)+x2(t),W=8,h=d?1:.02;
+  const eq=(f,g,a=-W,b=W,z=1e-6)=>{const e=d?1:.05;for(let t=a+(d?0:e/2);t<=b;t+=e)if(Math.abs(f(t)-g(t))>(d?z:.03*(1+Math.abs(g(t)))))return false;return true};
+  if(p==='lin'){const x=t=>q.a*x1(t)+q.b*x2(t),y1=H(x1),y2=H(x2),A=H(x),B=t=>q.a*y1(t)+q.b*y2(t);return{x:[x1,x2],y:[A,B],ok:eq(A,B),h,W}}
+  if(p==='inv'){const x=t=>x3(t-q.k),y=H(x3),A=H(x),B=t=>y(t-q.k);return{x:[x3,x],y:[A,B],ok:eq(A,B),h,W}}
+  if(p==='cau'){const x=t=>x3(t)+(t>q.t0+(d?0:1e-9)&&t<7?1.5:0),A=H(x3),B=H(x);return{x:[x3,x],y:[A,B],ok:eq(A,B,-W,q.t0-(d?0:.06)),h,W,z:q.t0}}
+  if(p==='mem'){const x=t=>Math.abs(t-q.t0)<1e-3?x3(t):Math.abs(t)<7?x3(t)+1.5:0,A=H(x3),B=H(x);return{x:[x3,x],y:[A,B],ok:Math.abs(A(q.t0)-B(q.t0))<.02,h,W,p:q.t0}}
+  const u={del:d?n=>+(n===0):box(0,1),esc:t=>+(t>=0),alt:t=>t>=0?(Math.floor(t+1e-9)%2?-1:1):0,atr:t=>+(t<0)}[q.u],y=H(u),mx=R=>{let m=0;for(let t=-R;t<=R;t+=d?1:.05)m=Math.max(m,Math.abs(y(t)));return m};
+  return{x:[u],y:[y],W:q.w,h:d?1:Math.max(.02,q.w/600),m:mx(q.w),crece:mx(40)>1.1*mx(20)&&mx(40)>1};
+}
+const Q=()=>({a:S.pa,b:S.pe,k:S.pk,t0:S.pt,u:S.pu,w:S.pw,par:S.pb});
+function dr2(){
+  const p=S.pp,d=S.ps[0]==='d',r=prueba(S.ps,p,Q()),W=r.W,tr=S.ps==='d:S3'&&p==='est'?+(Math.abs(S.pb)<1):T[S.ps][p][0];
+  $('pbL').hidden=S.ps!=='d:S3';$('pLin').hidden=p!=='lin';$('pInv').hidden=p!=='inv';$('pCau').hidden=p!=='cau'&&p!=='mem';$('pEst').hidden=p!=='est';
+  const v=d?'[n]':'(t)',dib=(id,fs)=>{const[a,b]=lim(fs,-W,W,d?1:W/400);
+    plot(id,{x0:-W-(d?.6:0),x1:W+(d?.6:0),y0:a,y1:b,int:d,items:(X,Y,w,H)=>{let g='';
+      if(r.z!==undefined)g+=el('rect',{x:X(-W),y:16,width:Math.max(0,X(r.z+(d?.5:0))-X(-W)),height:H-40,fill:'var(--ref)','fill-opacity':.16})+'/>';
+      if(r.p!==undefined)g+=el('path',{d:`M${X(r.p)} 16V${H-24}`,stroke:'var(--lab)','stroke-width':d?22:3,'stroke-opacity':d?.2:.7})+'/>';
+      if(d)for(let n=-W;n<=W;n++){if(fs[1])g+=el('path',{d:`M${X(n)+4} ${Y(0)}V${Y(fs[1](n))}`,stroke:'var(--ok)','stroke-width':3})+'/>'+el('circle',{cx:X(n)+4,cy:Y(fs[1](n)),r:W>20?3:5,fill:'var(--ok)'})+'/>';g+=stem(n,fs[0](n),t=>X(t)-(fs[1]?4:0),Y,'var(--tr)',W>20?3:5)}
+      else{if(fs[1])g+=curve(fs[1],X,Y,-W,W,'var(--ok)',7);g+=curve(fs[0],X,Y,-W,W,'var(--tr)',3)}return g}})};
+  dib('pX',r.x);dib('pY',r.y);
+  const H={lin:['Dos entradas: x₁ y x₂','Las dos cuentas'],inv:['La entrada y la entrada corrida','Los dos caminos'],cau:['Dos entradas iguales hasta t₀ y distintas después','Sus salidas. Mirá solo la zona sombreada'],mem:['Dos entradas que solo coinciden en t₀','Sus salidas. Mirá solo t₀'],est:['Entrada acotada','Salida: ¿se queda en una franja?']}[p];$('pH1').textContent=H[0];$('pH2').textContent=H[1];
+  $('pL').innerHTML={lin:`<b>Naranja: entra αx₁ + βx₂.</b> <i>Verde: αy₁ + βy₂.</i>`,inv:'<b>Naranja: A, correr y después el sistema.</b> <i>Verde: B, el sistema y después correr.</i> Arriba, naranja es la original.',cau:'<b>Naranja: con la entrada original.</b> <i>Verde: con la modificada.</i>',mem:'<b>Naranja: con la entrada original.</b> <i>Verde: con la modificada.</i>',est:`<b>Máximo de |y${v}| hasta acá: ${num(r.m||0,2)}.</b>`}[p];
+  let t,cl;
+  if(p==='est'){
+    if(r.crece){t='La entrada no pasa de 1 y la salida sigue creciendo al agrandar la ventana. No es estable: esta entrada es el contraejemplo.';cl='no'}
+    else if(tr){t='Con esta entrada la salida queda acotada. Es solo una entrada: falta encontrar una cota que sirva para todas.';cl='si'}
+    else{t='Con esta entrada no crece, pero todavía no probaste todas. Buscá otra que la haga crecer.';cl=''}
+  }else if(p==='mem'){
+    if(!r.ok){t='La entrada vale lo mismo en t₀ y la salida cambió: depende de otros instantes. Tiene memoria, y con este caso queda demostrado.';cl='no'}
+    else if(!tr){t='La salida en t₀ no se enteró del cambio. Todo indica que no tiene memoria: se justifica viendo que la fórmula solo usa el instante actual.';cl='si'}
+    else{t='En este t₀ no se nota, pero movelo: en algún otro instante la salida cambia.';cl=''}
+  }else{
+    const N={lin:'lineal',inv:'invariante',cau:'causal'}[p];
+    if(!r.ok){t=`Distintos. Encontraste un contraejemplo: no es ${N}. Con este solo caso ya está demostrado.`;cl='no'}
+    else if(tr){t=`Iguales. Un caso no demuestra que sea ${N}, pero acá sí lo es: falta escribirlo para una señal cualquiera.`;cl='si'}
+    else{t=`Iguales en este caso. Ojo: eso no prueba que sea ${N}. Mové los controles y seguí buscando.`;cl=''}
+  }
+  $('pV').textContent=t;$('pV').className='v '+cl;$('pJ').textContent=T[S.ps][p][1];
+}
+on.ps=on.pp=()=>{$('pD').open=false};
+
+// ---- 3. clasificar ----
+function dr3(){
+  $('qF').textContent=nom(S.q)+(S.q==='d:S3'?', con b = 1/2':'')+(S.q==='d:S4'?', con n₀ = 1':'')+(S.q==='d:S8'?', con c = 3':'');let ok=0;
+  $('qB').innerHTML=Object.keys(PR).map(k=>{const v=+!!T[S.q][k][0],a=S.qa[k],g=a===v;ok+=g;
+    return`<tr><td>${PR[k]}</td><td><div class="keys" style="margin:0"><button id="q${k}1" data-q="${k},1" aria-pressed="${a===1}">Sí</button><button id="q${k}0" data-q="${k},0" aria-pressed="${a===0}">No</button></div></td><td>${S.qd?(a===undefined?'Sin responder. ':g?'Bien. ':'<b>No. </b>')+T[S.q][k][1]:''}</td></tr>`}).join('');
+  $('qM').textContent=S.qd?`${ok} de 5.${ok===5?' Perfecto. Ahora escribí las justificaciones sin mirar.':' Mirá en «Pruebas» las que fallaron.'}`:'';
+}
+$('qB').onclick=e=>{const q=e.target.dataset.q;if(!q)return;const[k,v]=q.split(',');S.qa[k]=+v;S.qd=false;draw();$(e.target.id)?.focus()};
+$('qC').onclick=()=>{S.qd=true;draw()};
+$('qN').onclick=()=>{const l=Object.keys(T).filter(k=>k!==S.q);S.q=l[Math.floor(Math.random()*l.length)];S.qa={};S.qd=false;draw()};
+
+// ---- 4. cascada ----
+const K={...Object.fromEntries(Object.keys(D).map(k=>[k,{n:`${k}: ${D[k].n}`,H:x=>D[k].H(x),t:Object.fromEntries(Object.keys(PR).map(p=>[p,+!!T['d:'+k][p][0]]))}])),
+ cub:{n:'x[n]³',H:x=>n=>x(n)**3,t:{lin:0,inv:1,cau:1,mem:0,est:1}},raiz:{n:'raíz cúbica de x[n]',H:x=>n=>Math.cbrt(x(n)),t:{lin:0,inv:1,cau:1,mem:0,est:1}},
+ ret:{n:'x[n−1]',H:x=>n=>x(n-1),t:{lin:1,inv:1,cau:1,mem:1,est:1}},ade:{n:'x[n+1]',H:x=>n=>x(n+1),t:{lin:1,inv:1,cau:0,mem:1,est:1}}};
+for(const i of['k1','k2'])$(i).innerHTML=Object.keys(K).map(k=>`<option value="${k}">${K[k].n}</option>`).join('');
+let sem=7;const rnd=()=>{sem=(sem*16807)%2147483647;return sem/2147483647};
+const azar=()=>{const v=[...Array(41)].map(()=>Math.floor(rnd()*13)-6);return n=>Math.abs(n)<=20?v[n+20]:0};
+function probar(H){sem=7;const E=(f,g,a=-9,b=9)=>{for(let n=a;n<=b;n++)if(Math.abs(f(n)-g(n))>1e-6*(1+Math.abs(g(n))))return false;return true};
+  const r={lin:1,inv:1,cau:1,mem:0,est:1};
+  for(let i=0;i<12;i++){const x=azar(),z=azar(),y=H(x),w=H(z);
+    if(!E(H(n=>2*x(n)-3*z(n)),n=>2*y(n)-3*w(n)))r.lin=0;
+    for(const k of[-2,1,3])if(!E(H(n=>x(n-k)),n=>y(n-k)))r.inv=0;
+    for(let t=-5;t<=5;t++){if(Math.abs(H(n=>n<=t?x(n):z(n))(t)-y(t))>1e-6)r.cau=0;if(Math.abs(H(n=>n===t?x(n):z(n))(t)-y(t))>1e-6)r.mem=1}}
+  for(const u of[n=>+(n===0),n=>+(n>=0),n=>n>=0?(n%2?-1:1):0,()=>1]){const y=H(u),m=R=>{let q=0;for(let n=-R;n<=R;n++)q=Math.max(q,Math.abs(y(n)));return q};if(m(40)>1.1*m(20)&&m(40)>1)r.est=0}
+  return r}
+function dr4(){
+  const A=K[S.k1],B=K[S.k2],x=n=>({0:1,1:2,2:3,3:-1}[n]||0),w=A.H(x),y=B.H(w),r=probar(q=>B.H(A.H(q)));
+  for(const[id,f,c]of[['kX',x,'var(--ref)'],['kW',w,'var(--ok)'],['kY',y,'var(--tr)']]){const[a,b]=lim([f],-7,8);plot(id,{x0:-7.6,x1:8.6,y0:a,y1:b,int:1,items:(X,Y)=>[...Array(16)].map((_,i)=>stem(i-7,f(i-7),X,Y,c)).join('')})}
+  const sn=v=>v?'Sí':'No';
+  $('kT').innerHTML=Object.keys(PR).map(p=>{const a=A.t[p],b=B.t[p];let c;
+    if(p==='mem')c=!a&&!b?'No, por teorema':r.mem?'<b>Sí</b>':'No se nota';
+    else c=a&&b?'Sí, por teorema':r[p]?'<b>No falló</b>':'No, hay contraejemplo';
+    return`<tr><td>${PR[p]}</td><td>${sn(a)}</td><td>${sn(b)}</td><td>${c}</td></tr>`}).join('');
+  const id=[...Array(16)].every((_,i)=>Math.abs(x(i-7)-y(i-7))<1e-9),gan=Object.keys(PR).filter(p=>p!=='mem'&&r[p]&&!(A.t[p]&&B.t[p]));
+  $('kM').textContent=id?'La salida es igual a la entrada: el segundo sistema deshace lo que hizo el primero.':gan.length?`El conjunto se comporta mejor que las partes en: ${gan.map(p=>PR[p].toLowerCase()).join(', ')}. El segundo sistema tapa o compensa el defecto del primero.`:'Los defectos de las partes se ven también en el conjunto. Es lo habitual, pero no es una ley.';
+}
+$('kK').onclick=e=>{const k=e.target.dataset.k;if(k){[S.k1,S.k2]=k.split(',');draw()}};
+
+// ---- 5. mediana ----
+const ru=[.1,-.2,.15,0,-.1,.2,-.15,.05,.1,-.05,.2,-.1,0,.1,-.2,.15,-.1,.05,.2,-.15,0,.1,-.1,.05,.1,-.2,.15,0,.1,-.1,.05,.1,0];
+const M={del:n=>+(n===0),cte:()=>2,alt:n=>({0:-1,1:1,2:-1}[n]||0),pic:n=>(n>=3?3:1)+ru[(n+14+33)%33]+({'-6':5,'-1':-4,8:4,12:-5}[n]||0),gru:n=>1+({'-6':4,'-1':4,0:4,5:4,6:4,7:4}[n]||0)};
+const med=(x,n,k)=>[...Array(2*k+1)].map((_,i)=>x(n-k+i)).sort((a,b)=>a-b),avg=(x,n,k)=>med(x,n,k).reduce((a,b)=>a+b)/(2*k+1);let tm=null;
+function dr5(){
+  const x=M[S.m],k=S.mk,n=S.mn,N=[...Array(24)].map((_,i)=>i-9),o=med(x,n,k),y=q=>med(x,q,k)[k],a=q=>avg(x,q,k),[lo,hi]=lim([x,y],-9,14);
+  const V=(id,f)=>plot(id,{x0:-9.7,x1:14.7,y0:lo,y1:hi,int:1,items:f});
+  V('mX',(X,Y,W,H)=>el('rect',{x:X(n-k-.45),y:16,width:X(n+k+.45)-X(n-k-.45),height:H-40,fill:'var(--ok)','fill-opacity':.14,stroke:'var(--ok)'})+'/>'+N.map(q=>stem(q,x(q),X,Y,Math.abs(q-n)<=k?'var(--ok)':'var(--ref)')).join(''));
+  V('mY',(X,Y)=>N.map(q=>(S.mp?el('circle',{cx:X(q),cy:Y(a(q)),r:5,fill:'none',stroke:'var(--ok)','stroke-width':2.5})+'/>':'')+(q<=n||!tm?stem(q,y(q),X,Y,'var(--tr)',q===n?7:5):'')).join(''));
+  $('mLg').hidden=!S.mp;$('mC').innerHTML=o.map((v,i)=>`<span class="${i===k?'m':''}">${num(v)}</span>`).join('');
+  $('mT').textContent=`En n = ${num(n)} el valor central es ${num(o[k])}: y[${num(n)}] = ${num(o[k])}.${S.mp?` El promedio da ${num(a(n))}.`:''}`+(Math.abs(x(n)-o[k])>1?` La muestra x[${num(n)}] = ${num(x(n))} quedó en una punta y se descarta.`:'')+(S.m==='gru'?` Con K = ${k} desaparecen los grupos de hasta ${k} pico${k>1?'s':''}.`:'');
+  $('mG').textContent=tm?'Detener':'Deslizar la ventana';
+}
+const stop=()=>{clearInterval(tm);tm=null};on.mn=stop;
+$('mK').onclick=e=>{const m=e.target.dataset.m;if(m){stop();S.m=m;draw()}};
+$('mG').onclick=()=>{if(tm)stop();else{S.mn=-9;tm=setInterval(()=>{if(S.mn>=14||cur()!=='mediana'){stop();draw()}else{S.mn++;draw()}},450)}draw()};
+const dr={respuesta:dr1,pruebas:dr2,clasificar:dr3,cascada:dr4,mediana:dr5},pruebas={D,T,K,M,prueba,probar,med,PR};
+
+// ---- común ----
+const views=Object.keys(dr),cur=()=>views.includes(location.hash.slice(1))?location.hash.slice(1):views[0];
+function draw(){for(const k of ctr){const e=$(k);if(e.type==='checkbox')e.checked=S[k];else e.value=S[k];const o=$(k+'-v');if(o)o.textContent=(fmt[k]||num)(S[k])}dr[cur()]()}
+function route(){const c=cur();for(const v of views)$('v-'+v).hidden=v!==c;for(const a of $('nav').children)a.hash==='#'+c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');draw()}
+document.addEventListener('input',e=>{const k=e.target.id;if(!ctr.includes(k))return;S[k]=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value;(on[k]||(()=>{}))();draw()});
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const ro=new ResizeObserver(()=>dr[cur()]());
+window.claude?.hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&typeof d==='object')Object.assign(S,d);route();ro.observe($('nav'))};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+window.__lab={S,draw,...(typeof pruebas!=='undefined'?pruebas:{})}; // para las pruebas
+}
+</script></body></html>
