@@ -1,0 +1,647 @@
+\documentclass[11pt]{article}
+\usepackage{../../../Plantilla-LaTeX/resueltos}
+\encabezado{Introducción al Procesamiento de Señales}{Práctica 1 resuelta}
+
+% señal h(t) del ejercicio 2 y x[n] del 3, para las figuras
+\newcommand{\hbase}{\addplot[base] coordinates {(-1,0) (1,2) (3,0)};}
+\newcommand{\figvid}[3]{% título, opciones, coordenadas
+  \nextgroupplot[title={#1},#2]\addplot+[vid] coordinates {#3};}
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries\textcolor{azul}{Práctica 1 resuelta}}\\[4pt]
+  {\large Señales VIC y VID. Delta de Dirac. Periodicidad. Energía y potencia.}\\[2pt]
+  {\small Introducción al Procesamiento de Señales, UNLP. Guía 2026.}
+\end{center}
+
+\textbf{Cómo usar esta guía.} Intentá cada ejercicio con la práctica al lado. Si te trabás, leé solo su pista (sección~1). Recién después compará con la resolución (sección~2). Es material de estudio hecho por alumnos, no por la cátedra.
+
+Las cajas violetas repasan temas de otras materias, sobre todo Mate D: si los tenés frescos, salteátelas. Para mover las señales con el mouse, abrí \texttt{interactivo.html}, en esta misma carpeta.
+
+\textbf{Abreviaturas.} VIC y VID: variable independiente continua y discreta. $\cajon(t)$: cajón, vale 1 si $\abs t<\tfrac12$ y 0 afuera. $u$: escalón. $x_P$ y $x_N$: partes par e impar.
+
+\subsection*{Lo que hay que saber}
+\begin{center}\small\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textbf{VIC} & \textbf{VID}\\ \midrule
+Extracción & $\displaystyle\int_a^b x(t)\,\delta(t-t_0)\,\dd t=x(t_0)$ si $a<t_0<b$ & $\displaystyle\sum_{n} x[n]\,\delta[n-n_0]=x[n_0]$\\
+Escalado de la delta & $\delta(ct)=\delta(t)/\abs c$ & No tiene equivalente\\
+Exponencial periódica & $e^{j\omega t}$: siempre, $T=2\pi/\abs\omega$ & $e^{j\Omega n}$: solo si $\Omega/2\pi=m/N\in\mathbb Q$\\
+Energía & $\displaystyle E_x=\int_{-\infty}^{\infty}\abs{x(t)}^2\dd t$ & $\displaystyle E_x=\sum_{n=-\infty}^{\infty}\abs{x[n]}^2$\\
+Potencia media & $\displaystyle P_x=\lim_{T\to\infty}\frac1{2T}\int_{-T}^{T}\abs{x(t)}^2\dd t$ & $\displaystyle P_x=\lim_{N\to\infty}\frac1{2N+1}\sum_{n=-N}^{N}\abs{x[n]}^2$\\
+Valor medio & $\displaystyle \bar x=\lim_{T\to\infty}\frac1{2T}\int_{-T}^{T}x(t)\,\dd t$ & $\displaystyle \bar x=\lim_{N\to\infty}\frac1{2N+1}\sum_{n=-N}^{N}x[n]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+En ambos casos $x_P(t)=\frac{x(t)+x(-t)}2$ y $x_N(t)=\frac{x(t)-x(-t)}2$. Si la señal es periódica, alcanza con promediar sobre \textbf{un período}.
+
+\newpage
+%=====================================================================
+\section{Pistas}
+\begin{description}[leftmargin=1.3cm,itemsep=5pt,style=nextline,font=\normalfont\bfseries\color{azul}]
+\item[1b] Dibujá el pulso: ¿dónde empieza, dónde termina y cuánto vale su área? Después pensá la integral como un promedio de $f$.
+\item[1c] Primero llevá cada delta a la forma $k\,\delta(\tau-\tau_0)$. Después preguntate si $\tau_0$ cae dentro de los límites. En II, mirá qué pasa con los límites cuando $t<0$.
+\item[2] No muevas el gráfico «a ojo». Seguí los tres puntos notables de $h$ (sus argumentos $-1$, $1$ y $3$): igualá el argumento nuevo a cada uno y despejá $t$.
+\item[2e] $t^2$ nunca es negativo. ¿Qué parte de $h$ no se usa nunca?
+\item[3] Hacé una tabla de $n$. Una muestra existe solo si el argumento es entero.
+\item[4a--e] En VIC, despejá $T$. En VID, calculá $\Omega/2\pi$ y mirá si es racional.
+\item[4c] Usá $\cos^2\alpha=\frac{1+\cos2\alpha}2$.
+\item[4f, g] ¿El cociente entre las dos frecuencias es racional? En g, pasá antes el producto a suma.
+\item[4h] Dale valores a $n$: 0, 1, 2, 3.
+\item[4i] ¿Qué pasa con la distancia entre máximos cuando $t$ crece?
+\item[5b] Acotá la integral sobre $[-T,T]$ por la energía total. La segunda parte sale por el absurdo.
+\item[5c] Antes de integrar, clasificá: ¿es periódica?, ¿está acotada en duración?, ¿decae?
+\item[5e, f] Desarrollá $\abs{x_P+x_N}^2$. ¿Qué paridad tiene el término cruzado?
+\item[5g] Desarrollá $\abs{x-\bar x}^2$ y promediá término a término. $\bar x$ es una constante.
+\end{description}
+
+\newpage
+%=====================================================================
+\section{Resoluciones paso a paso}
+
+\ejercicio{1}{Impulsos continuos y discretos}{delta de Dirac, delta de Kronecker}{2}
+
+\begin{idea}La delta de Dirac modela algo que pasa «todo de golpe»: un martillazo, un pico de corriente. No importa su forma, que es infinitamente angosta; importa \textbf{dónde está} y \textbf{cuánta área tiene}. Por eso siempre aparece dentro de una integral, y resolver esa integral es contestar dos preguntas: ¿la delta cae dentro de los límites? Si cae, ¿cuánto vale lo demás en ese punto?\end{idea}
+
+\inciso{a} \textbf{Propiedad de extracción.} Si $f$ es continua en $t_0$,
+\[\resultado{\int_a^b f(t)\,\delta(t-t_0)\,\dd t=\begin{cases}f(t_0)&\text{si } a<t_0<b\\ 0&\text{si } t_0\notin[a,b]\end{cases}}\]
+Cómo leerla: $\delta(t-t_0)$ vale cero en todos lados menos en $t=t_0$. Entonces, de toda la función $f$, lo único que sobrevive es su valor ahí. La integral «extrae» $f(t_0)$.
+
+\inciso{b} Hay que ver por qué vale lo anterior, reemplazando la delta por un pulso cada vez más angosto.
+
+\begin{pasos}
+\item \textbf{Entender el pulso.} El cajón $\cajon(x)$ vale 1 cuando $-\frac12<x<\frac12$. En $p_\epsilon(t)=\frac1\epsilon\cajon\!\left(\frac{t-\epsilon/2}\epsilon\right)$, el argumento es $\frac{t-\epsilon/2}\epsilon$, así que el pulso es no nulo cuando
+\[-\tfrac12<\tfrac{t-\epsilon/2}\epsilon<\tfrac12\;\xrightarrow{\ \times\,\epsilon\ }\;-\tfrac\epsilon2<t-\tfrac\epsilon2<\tfrac\epsilon2\;\xrightarrow{\ +\,\epsilon/2\ }\;0<t<\epsilon.\]
+\item \textbf{Calcular su área.} La base mide $\epsilon$ y la altura $\frac1\epsilon$: el área es siempre 1. Al achicar $\epsilon$, el pulso se hace más angosto y más alto, sin perder área.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[senal,width=9cm,height=5.4cm,xmin=-.6,xmax=2.6,ymin=0,ymax=4.6,xtick={.25,.5,1},
+  xticklabels={$\frac14$,$\frac12$,$1$},ytick={1,2,4},xlabel=$t$,ylabel={$p_\epsilon(t)$}]
+\addplot[black!45,thick] coordinates {(0,0)(0,1)(1,1)(1,0)};
+\addplot[ocre,thick] coordinates {(0,0)(0,2)(.5,2)(.5,0)};
+\addplot[traza] coordinates {(0,0)(0,4)(.25,4)(.25,0)};
+\addplot[rojo,thick,dashed,domain=-.5:2.4,samples=60] {1.4+.5*cos(deg(1.6*x))};
+\node[rojo,font=\small,anchor=west] at (axis cs:1.55,1.35) {$f(t)$};
+\node[font=\scriptsize,anchor=west] at (axis cs:.27,3.6) {$\epsilon=1/4$};
+\node[font=\scriptsize,anchor=west,ocre] at (axis cs:.52,2.35) {$\epsilon=1/2$};
+\node[font=\scriptsize,anchor=west,black!60] at (axis cs:1.02,.55) {$\epsilon=1$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\item \textbf{Meterlo en la integral.} Fuera de $(0,\epsilon)$ el pulso es 0, así que solo queda ese tramo, y ahí vale $\frac1\epsilon$:
+\[\int_{-\infty}^{\infty}f(t)\,p_\epsilon(t)\,\dd t=\frac1\epsilon\int_0^\epsilon f(t)\,\dd t.\]
+\item \textbf{Reconocer el resultado.} «Integral sobre un intervalo, dividida por su largo» es un \textbf{promedio}: el de $f$ entre 0 y $\epsilon$.
+\begin{recordar}{Análisis: teorema del valor medio para integrales}Si $f$ es continua en $[a,b]$, existe $c$ en el intervalo tal que $\frac1{b-a}\int_a^bf(t)\,\dd t=f(c)$. O sea, una función continua en algún punto vale exactamente su promedio.\end{recordar}
+\item \textbf{Tomar el límite.} El promedio es $f(c)$ con $0<c<\epsilon$. Si $\epsilon\to0$, $c$ queda aplastado contra 0 y, como $f$ es continua ahí, $f(c)\to f(0)$:
+\[\resultado{\lim_{\epsilon\to0}\int_{-\infty}^{\infty}f(t)\,p_\epsilon(t)\,\dd t=f(0)}\]
+\end{pasos}
+\textbf{En una frase:} extraer con la delta es promediar $f$ en una ventana tan angosta que solo queda un punto.
+
+\inciso{c} La receta es la misma para las cuatro integrales: (1) llevar la delta a la forma $k\,\delta(\tau-\tau_0)$; (2) ver si $\tau_0$ cae entre los límites; (3) evaluar el resto en $\tau_0$.
+
+\textbf{I.} $\displaystyle\int_{-\infty}^{t}\delta(\tau)\,\dd\tau$
+\begin{pasos}
+\item La delta ya está lista, ubicada en $\tau_0=0$.
+\item Se integra desde $-\infty$ \textbf{hasta $t$}. Pensá en $t$ como una cortina que avanza de izquierda a derecha. Si $t<0$, todavía no llegó a la delta: da 0. Si $t>0$, ya la pasó: da 1.
+\item Algo que vale 0 antes de cero y 1 después es el escalón:
+\[\resultado{\int_{-\infty}^{t}\delta(\tau)\,\dd\tau=u(t)}\]
+\end{pasos}
+Leído al revés, la delta es la «derivada» del escalón: el salto de altura 1 concentra toda su variación en un punto.
+
+\textbf{II.} $\displaystyle\int_{-2t}^{2t}\delta(\tau-3)\,\dd\tau$
+\begin{pasos}
+\item La delta está en $\tau_0=3$. Ahora se mueven \textbf{los dos} límites.
+\item \emph{Caso $t>0$.} El intervalo va de $-2t$ a $2t$, simétrico alrededor de 0. Incluye al 3 cuando $2t>3$, es decir $t>\frac32$, y entonces da 1. Con un escalón: $u(2t-3)$.
+\item \emph{Caso $t<0$.} El límite inferior $-2t$ es positivo y el superior $2t$ es negativo: \textbf{se integra de derecha a izquierda}.
+\begin{recordar}{Análisis: orientación de la integral}$\int_a^b=-\int_b^a$. Es el mismo cambio de signo que en Mate D aparece al recorrer una curva en sentido contrario.\end{recordar}
+Dando vuelta los límites, $\int_{-2t}^{2t}=-\int_{2t}^{-2t}$. El intervalo incluye al 3 cuando $-2t>3$, es decir $t<-\frac32$, y da $-1$. Con un escalón: $-u(-2t-3)$.
+\item Se suman los dos casos, que nunca ocurren a la vez:
+\[\resultado{\int_{-2t}^{2t}\delta(\tau-3)\,\dd\tau=u(2t-3)-u(-2t-3)}\]
+\end{pasos}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[senal,width=5.4cm,height=3.3cm,at={(8.6cm,-.3cm)},xmin=-3.6,xmax=3.8,ymin=-1.5,ymax=1.6,xtick={-1.5,1.5},
+  xticklabels={$-\frac32$,$\frac32$},ytick={-1,1},xlabel=$t$,title={Resultado según $t$}]
+\addplot[traza] coordinates{(-3.4,-1)(-1.5,-1)};\addplot[traza] coordinates{(-1.5,0)(1.5,0)};\addplot[traza] coordinates{(1.5,1)(3.4,1)};
+\end{axis}
+\begin{scope}[x=.6cm,y=1cm,font=\small]
+\foreach \y/\t in {1.6/{$t=2$: da $+1$},.8/{$t=1$: da $0$},0/{$t=-2$: da $-1$}}{\draw[-stealth,black!50](-5,\y)--(5.2,\y) node[right]{$\tau$};\node[anchor=west,font=\scriptsize] at (6,\y){\t};}
+\draw[azul,line width=2.5pt,-stealth](-4,1.6)--(4,1.6);
+\draw[azul,line width=2.5pt,-stealth](-2,.8)--(2,.8);
+\draw[rojo,line width=2.5pt,-stealth](4,0)--(-4,0);
+\foreach \y in {1.6,.8,0}\draw[ocre,thick,-stealth](3,\y)--(3,\y+.5);
+\node[ocre,font=\scriptsize,anchor=west] at (3.1,2.05){$\delta(\tau-3)$};
+\end{scope}
+\end{tikzpicture}
+
+{\small La flecha gruesa es el recorrido de integración, de $-2t$ a $2t$. Con $t<0$ va hacia la izquierda.}
+\end{center}
+\begin{error}Olvidar el caso $t<0$ y responder solo $u(2t-3)$.\end{error}
+
+\textbf{III.} $\displaystyle\int_{-\infty}^{\infty}u\!\left(\tfrac\tau2-6\right)\delta\!\left(\tfrac\tau3-5\right)\dd\tau$
+\begin{pasos}
+\item \textbf{Acomodar la delta.} Se saca factor común el coeficiente de $\tau$: $\frac\tau3-5=\frac13(\tau-15)$. Está en $\tau_0=15$.
+\item \textbf{Escalarla} con $\delta(cx)=\frac1{\abs c}\delta(x)$ y $c=\frac13$: $\delta\!\left(\frac13(\tau-15)\right)=3\,\delta(\tau-15)$.
+
+¿Por qué aparece un 3? Dividir el argumento por 3 \textbf{estira} el pulso al triple de ancho sin cambiar su altura, y entonces el área pasa de 1 a 3.
+\item \textbf{Ver si cae adentro.} Se integra en toda la recta: siempre cae.
+\item \textbf{Evaluar el resto en $\tau=15$.} $u\!\left(\frac{15}2-6\right)=u(1{,}5)=1$, porque el argumento es positivo:
+\[\int_{-\infty}^{\infty}u\!\left(\tfrac\tau2-6\right)3\,\delta(\tau-15)\,\dd\tau=3\cdot1=\resultado{3}\]
+\end{pasos}
+\begin{error}Escribir $\delta(\frac\tau3-5)=\delta(\tau-15)$ sin el factor 3. La posición está bien, pero falta el área.\end{error}
+
+\textbf{IV.} $\displaystyle\int_{-\infty}^{at+b}f\!\left(at-2-\tfrac\tau3\right)\delta\!\left(\tfrac{\tau-5}2\right)\dd\tau$
+\begin{pasos}
+\item \textbf{Acomodar y escalar.} Con $c=\frac12$: $\delta\!\left(\frac{\tau-5}2\right)=2\,\delta(\tau-5)$. Está en $\tau_0=5$.
+\item \textbf{Ver si cae adentro.} El límite superior es $at+b$, así que hay que pedir $at+b>5$. Como depende de $t$, se escribe con un escalón que «prende» el resultado: $u(at+b-5)$.
+\item \textbf{Evaluar el resto en $\tau=5$.} La variable de integración es $\tau$. Para esta cuenta, $t$, $a$ y $b$ son constantes:
+\[f\!\left(at-2-\tfrac53\right)=f\!\left(at-\tfrac{11}3\right).\]
+\item \textbf{Juntar todo:}
+\[\resultado{2\,f\!\left(at-\tfrac{11}3\right)u(at+b-5)}\]
+\end{pasos}
+
+\inciso{d} En tiempo discreto no hacen falta límites ni pulsos angostos: $\delta[n]$ es una señal común, que vale 1 en $n=0$ y 0 en los demás enteros. Al multiplicar $x[n]$ por $\delta[n-n_0]$ se anulan todos los términos menos uno, y al sumar queda ese:
+\[\resultado{\sum_{n=-\infty}^{\infty}x[n]\,\delta[n-n_0]=x[n_0]}\]
+La suma reemplaza a la integral. La consecuencia más importante es que \textbf{toda señal discreta es una suma de deltas}, cada una corrida y con su altura: $x[n]=\sum_kx[k]\,\delta[n-k]$. De ahí sale la convolución, que se ve más adelante.
+
+\inciso{e} Es aplicar esa última frase. En la figura del ejercicio 3, $x$ vale 1 en $n=0,1,2,3,4$ y 0 en el resto. Va una delta de altura 1 en cada uno de esos lugares:
+\[\resultado{x[n]=\delta[n]+\delta[n-1]+\delta[n-2]+\delta[n-3]+\delta[n-4]=\sum_{k=0}^{4}\delta[n-k]}\]
+También es $u[n]-u[n-5]$: un escalón que prende en 0, menos otro que lo apaga en 5. El 5 es el primer lugar donde ya vale 0.
+
+%---------------------------------------------------------------------
+\ejercicio{2}{Manejo de señales VIC}{desplazamiento, escalado, reflexión, paridad}{2}
+
+\begin{enunciado}
+Dada $h(t)$, calcular y graficar: a) $h(t+1)$; b) $h(2t-3)$; c) $2h(-\frac12(t+10))$; d) $h(\frac t2)[u(t+2)-u(t-2)]$; e) $h(t^2)$; f) $\Impar\{h\}$; g) $\Par\{h\}$.
+\end{enunciado}
+
+\begin{idea}La forma de $h$ no cambia: cambia \textbf{en qué momento} pasa cada cosa. $h$ hace su máximo cuando \emph{su argumento} vale 1. En $h(t+1)$, el argumento vale 1 cuando $t=0$: el máximo ahora ocurre en 0, un segundo \textbf{antes}. Por eso sumar corre a la izquierda.\end{idea}
+
+\textbf{Primero, la expresión de $h$.} De la figura salen dos rectas. La primera pasa por $(-1,0)$ y $(1,2)$: pendiente 1, entonces $t+1$. La segunda pasa por $(1,2)$ y $(3,0)$: pendiente $-1$, entonces $3-t$.
+\[h(t)=\begin{cases}t+1&-1\le t<1\\3-t&1\le t<3\\0&\text{en otro caso}\end{cases}\]
+
+\textbf{Método que sirve siempre.}
+\begin{pasos}
+\item Anotar los puntos notables de $h$: \textbf{arranca} en $-1$, \textbf{máximo} de valor 2 en $1$, \textbf{termina} en $3$.
+\item Igualar el argumento nuevo a cada uno y despejar $t$. Eso dice dónde quedó cada punto.
+\item Unir los puntos con la misma forma que tenía $h$ (acá, rectas).
+\item Si hay un factor multiplicando afuera, aplicarlo a las alturas.
+\end{pasos}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lcccl@{}}\toprule
+Señal & arg. $=-1$ & arg. $=1$ (máximo) & arg. $=3$ & Efecto\\\midrule
+a) $h(t+1)$ & $t=-2$ & $t=0$ & $t=2$ & corre 1 a la izquierda\\
+b) $h(2t-3)$ & $t=1$ & $t=2$ & $t=3$ & comprime a la mitad\\
+c) $2h(-\frac12(t+10))$ & $t=-8$ & $t=-12$ & $t=-16$ & refleja, expande al doble, altura 4\\
+d) $h(\frac t2)$, sin recortar & $t=-2$ & $t=2$ & $t=6$ & expande al doble\\\bottomrule
+\end{tabular}
+\end{center}
+
+\inciso{a} $h(t+1)$. Se despeja: $t+1=-1\Rightarrow t=-2$; $t+1=1\Rightarrow t=0$; $t+1=3\Rightarrow t=2$. Para la expresión, se reemplaza $t$ por $t+1$ en cada tramo:
+\begin{itemize}
+\item Subida, $-2\le t<0$: $(t+1)+1=t+2$.
+\item Bajada, $0\le t<2$: $3-(t+1)=2-t$.
+\end{itemize}
+
+\inciso{b} $h(2t-3)$. Despejando: $2t-3=-1\Rightarrow t=1$; $2t-3=1\Rightarrow t=2$; $2t-3=3\Rightarrow t=3$. El ancho pasó de 4 a 2.
+\begin{itemize}
+\item Subida, $1\le t<2$: $(2t-3)+1=2t-2$.
+\item Bajada, $2\le t<3$: $3-(2t-3)=6-2t$.
+\end{itemize}
+También se puede hacer por etapas. Hay \textbf{dos caminos}, y los dos llegan a lo mismo:
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[senal,width=5.9cm,height=3.5cm,group style={group size=3 by 2,horizontal sep=1cm,vertical sep=1.6cm},xlabel=$t$,
+ xmin=-1.7,xmax=6.9,ymin=0,ymax=2.6,xtick={-1,...,6},ytick={2}]
+\nextgroupplot[title={Camino 1: $h(t)$}]\addplot[traza] coordinates{(-1.6,0)(-1,0)(1,2)(3,0)(6.5,0)};
+\nextgroupplot[title={correr 3: $h(t-3)$}]\hbase\addplot[traza] coordinates{(-1.6,0)(2,0)(4,2)(6,0)(6.5,0)};
+\nextgroupplot[title={$t\to2t$: $h(2t-3)$}]\addplot[base] coordinates{(2,0)(4,2)(6,0)};\addplot[traza] coordinates{(-1.6,0)(1,0)(2,2)(3,0)(6.5,0)};
+\nextgroupplot[title={Camino 2: $h(t)$}]\addplot[traza] coordinates{(-1.6,0)(-1,0)(1,2)(3,0)(6.5,0)};
+\nextgroupplot[title={$t\to2t$: $h(2t)$}]\hbase\addplot[traza] coordinates{(-1.6,0)(-.5,0)(.5,2)(1.5,0)(6.5,0)};
+\nextgroupplot[title={correr $\frac32$: $h(2(t-\frac32))$}]\addplot[base] coordinates{(-.5,0)(.5,2)(1.5,0)};\addplot[traza] coordinates{(-1.6,0)(1,0)(2,2)(3,0)(6.5,0)};
+\end{groupplot}
+\end{tikzpicture}
+
+{\small En punteado, la etapa anterior. La compresión es siempre \textbf{respecto de $t=0$}: cada punto queda a la mitad de su distancia al origen.}
+\end{center}
+\begin{error}Comprimir primero y después correr 3. Si ya se comprimió, el corrimiento es $\frac32$: por eso conviene sacar factor común, $2t-3=2(t-\frac32)$. La cátedra recomienda este segundo camino porque deja a la vista dónde queda centrada la señal.\end{error}
+
+\inciso{c} $2h\!\left(-\frac12(t+10)\right)$. Ya viene con factor común, así que se lee directo: el signo $-$ refleja, el $\frac12$ expande al doble, el $+10$ corre 10 a la izquierda y el 2 de afuera duplica la altura.
+\begin{pasos}
+\item Despejar: $-\frac12(t+10)=-1\Rightarrow t+10=2\Rightarrow t=-8$. Igual, con 1 da $t=-12$ y con 3 da $t=-16$.
+\item Mirar el orden: lo que antes era el arranque ($-8$) ahora queda a la \textbf{derecha}. Es la reflexión.
+\item Escribir los tramos, con $s=-\frac12(t+10)$ como argumento:
+\begin{itemize}
+\item $-16<t\le-12$ (ahí $1\le s<3$): $2(3-s)=6+(t+10)=t+16$.
+\item $-12<t\le-8$ (ahí $-1\le s<1$): $2(s+1)=-(t+10)+2=-t-8$.
+\end{itemize}
+\item Comprobar en el máximo: con $t=-12$, las dos dan 4. Bien, es $2\cdot2$.
+\end{pasos}
+
+\inciso{d} $h\!\left(\frac t2\right)[u(t+2)-u(t-2)]$. Son dos cosas: una expansión y un recorte.
+\begin{pasos}
+\item \textbf{Expandir.} $h(\frac t2)$ arranca en $-2$, tiene el máximo en 2 y termina en 6. En la subida vale $\frac t2+1$.
+\item \textbf{Entender la ventana.} $u(t+2)$ prende en $-2$ y $-u(t-2)$ apaga en $2$. La resta vale 1 en $-2\le t<2$ y 0 afuera.
+\item \textbf{Multiplicar.} Multiplicar por 1 deja la señal igual y multiplicar por 0 la borra. Queda solo la subida: $\frac t2+1$ en $[-2,2)$, con un \textbf{salto} de 2 a 0 en $t=2$.
+\end{pasos}
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[senal,group style={group size=2 by 2,horizontal sep=1.8cm,vertical sep=1.7cm},xlabel=$t$]
+\nextgroupplot[title={a) $h(t+1)$},xmin=-3.4,xmax=4,ymin=0,ymax=2.6,xtick={-3,...,3},ytick={1,2}]
+\hbase \addplot[traza] coordinates {(-3.3,0)(-2,0)(0,2)(2,0)(3.7,0)};
+\nextgroupplot[title={b) $h(2t-3)$},xmin=-1.6,xmax=4.4,ymin=0,ymax=2.6,xtick={-1,...,4},ytick={1,2}]
+\hbase \addplot[traza] coordinates {(-1.5,0)(1,0)(2,2)(3,0)(4.1,0)};
+\nextgroupplot[title={c) $2h(-\frac12(t+10))$},xmin=-18,xmax=2,ymin=0,ymax=5,xtick={-16,-12,-8,-4},ytick={2,4}]
+\addplot[traza] coordinates {(-17.8,0)(-16,0)(-12,4)(-8,0)(1.5,0)};
+\nextgroupplot[title={d) $h(\frac t2)[u(t+2)-u(t-2)]$},xmin=-3.4,xmax=6.6,ymin=0,ymax=2.6,xtick={-2,2,4,6},ytick={1,2}]
+\addplot[base] coordinates {(2,2)(6,0)};
+\addplot[traza] coordinates {(-3.3,0)(-2,0)(2,2)}; \addplot[traza] coordinates {(2,0)(6.4,0)};
+\addplot[azul,only marks,mark=*,mark options={fill=white},mark size=2pt] coordinates {(2,2)};
+\end{groupplot}
+\end{tikzpicture}
+
+{\small En a) y b), la línea punteada es la $h(t)$ original; en d), la parte que elimina la ventana.}
+\end{center}
+
+\inciso{e} $h(t^2)$. El cambio de variable ya no es lineal: no alcanza con correr y estirar. Hay que preguntarse en qué tramo de $h$ cae $t^2$.
+\begin{pasos}
+\item $t^2$ nunca es negativo, así que la parte de $h$ con argumento entre $-1$ y 0 \textbf{no se usa nunca}.
+\item \textbf{Subida}, si $0\le t^2<1$, o sea $\abs t<1$: $h(t^2)=t^2+1$.
+\item \textbf{Bajada}, si $1\le t^2<3$, o sea $1\le\abs t<\sqrt3$: $h(t^2)=3-t^2$.
+\item \textbf{Afuera}, si $\abs t\ge\sqrt3\approx1{,}73$: 0.
+\end{pasos}
+Como $(-t)^2=t^2$, el resultado es par. Tiene dos máximos de valor 2, en $t=\pm1$, y en $t=0$ vale $h(0)=1$. Los tramos son \textbf{arcos de parábola}, no rectas.
+
+\inciso{f} y \textbf{\textcolor{azul}{g)}} Partes impar y par.
+\begin{recordar}{Mate D: funciones pares e impares}Es la misma simetría que se usa para simplificar series de Fourier. \textbf{Par}: $f(-t)=f(t)$, espejo respecto del eje vertical (el coseno). \textbf{Impar}: $f(-t)=-f(t)$, simétrica respecto del origen (el seno). Toda función es suma de una par y una impar, y para obtenerlas se promedia con la reflejada: sumando queda la par, restando queda la impar.\end{recordar}
+\begin{pasos}
+\item \textbf{Hallar $h(-t)$}, el espejo de $h$: arranca en $-3$, tiene el máximo en $-1$ y termina en $1$. Vale $3+t$ en $(-3,-1]$ y $1-t$ en $(-1,1]$.
+\item \textbf{Calcular solo para $t\ge0$.} La otra mitad sale por simetría.
+\begin{itemize}
+\item En $0\le t<1$ están las dos: $h(t)=t+1$ y $h(-t)=1-t$.
+\[\Par=\frac{(t+1)+(1-t)}2=1\qquad\qquad\Impar=\frac{(t+1)-(1-t)}2=t\]
+\item En $1\le t<3$ solo está $h(t)=3-t$, porque $h(-t)=0$. Entonces $\Par=\Impar=\frac{3-t}2$.
+\end{itemize}
+\item \textbf{Completar.} La par se copia en espejo; la impar se copia en espejo y cambiada de signo.
+\end{pasos}
+\[\resultado{\Par\{h\}=\begin{cases}1&\abs t<1\\\frac{3-\abs t}2&1\le\abs t<3\\0&\abs t\ge3\end{cases}}\qquad
+\resultado{\Impar\{h\}=\begin{cases}t&\abs t<1\\\operatorname{sgn}(t)\,\frac{3-\abs t}2&1\le\abs t<3\\0&\abs t\ge3\end{cases}}\]
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[senal,width=5.9cm,group style={group size=3 by 1,horizontal sep=1cm},xlabel=$t$]
+\nextgroupplot[title={e) $h(t^2)$},xmin=-2.6,xmax=2.8,ymin=0,ymax=2.6,xtick={-1.732,-1,1,1.732},
+ xticklabels={$-\sqrt3$,$-1$,$1$,$\sqrt3$},ytick={1,2}]
+\addplot[traza,domain=-1:1,samples=40]{1+x^2};
+\addplot[traza,domain=-1.732:-1,samples=30]{3-x^2};\addplot[traza,domain=1:1.732,samples=30]{3-x^2};
+\addplot[traza] coordinates{(-2.5,0)(-1.732,0)};\addplot[traza] coordinates{(1.732,0)(2.5,0)};
+\nextgroupplot[title={f) $\Impar\{h\}$},xmin=-3.8,xmax=4,ymin=-1.4,ymax=1.6,xtick={-3,-1,1,3},ytick={-1,1}]
+\addplot[traza] coordinates{(-3.7,0)(-3,0)(-1,-1)(1,1)(3,0)(3.7,0)};
+\nextgroupplot[title={g) $\Par\{h\}$},xmin=-3.8,xmax=4,ymin=0,ymax=1.6,xtick={-3,-1,1,3},ytick={1}]
+\addplot[traza] coordinates{(-3.7,0)(-3,0)(-1,1)(1,1)(3,0)(3.7,0)};
+\end{groupplot}
+\end{tikzpicture}
+\end{center}
+\begin{verifica}La suma de las partes tiene que dar $h$. En $t=2$: $\frac12+\frac12=1=h(2)$. En $t=-2$: $\frac12-\frac12=0=h(-2)$. Notá que $h$ vale 0 en $t=-2$, pero sus partes no: ahí se cancelan.\end{verifica}
+
+%---------------------------------------------------------------------
+\ejercicio{3}{Manejo de señales VID}{desplazamiento, diezmado, inserción de ceros, paridad}{1}
+
+\begin{enunciado}
+Con $x[n]=1$ para $n=0,\dots,4$ y 0 en el resto, calcular y graficar: a) $x[n-1]$; b) $x[2n]$; c) $x[n^2]$; d) $x[-n-3]$; e) $\Impar\{x\}$; f) $\Par\{x\}$; g) $y[n]=x[n/2]$ si $n$ es par y 0 si es impar.
+\end{enunciado}
+\begin{idea}Una señal discreta es una \textbf{lista de valores numerados}. Entre $n=1$ y $n=2$ no hay nada: ni cero ni una recta. Por eso acá, además de correr y reflejar, pueden \textbf{perderse} muestras o aparecer huecos.\end{idea}
+
+\textbf{Método.} $x[\text{algo}]$ vale 1 cuando $0\le\text{algo}\le4$. Se despeja $n$ y se toman solo los \textbf{enteros}.
+
+\inciso{a} $0\le n-1\le4\Rightarrow1\le n\le5$. Se corrió 1 a la derecha.
+
+\inciso{b} $0\le2n\le4\Rightarrow0\le n\le2$. Quedan 3 muestras de 5. Mirando una por una se ve por qué:
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+$n$ & $-1$ & 0 & 1 & 2 & 3\\\midrule
+muestra que se lee, $x[2n]$ & $x[-2]$ & $x[0]$ & $x[2]$ & $x[4]$ & $x[6]$\\
+valor & 0 & 1 & 1 & 1 & 0\\\bottomrule
+\end{tabular}
+\end{center}
+Nadie lee $x[1]$ ni $x[3]$. Esto se llama \textbf{diezmado}.
+
+\inciso{c} $0\le n^2\le4\Rightarrow-2\le n\le2$. Para $n=\pm1$ se lee $x[1]$ y para $n=\pm2$ se lee $x[4]$. Es par, porque $n^2=(-n)^2$.
+
+\inciso{d} $0\le-n-3\le4$. Se suma 3: $3\le-n\le7$. Se multiplica por $-1$, y eso \textbf{da vuelta las desigualdades}: $-7\le n\le-3$.
+
+\inciso{e} y \textbf{\textcolor{azul}{f)}} Igual que en el ejercicio 2. $x[-n]$ vale 1 en $n=-4,\dots,0$, así que las dos señales se superponen solo en $n=0$:
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & $x[n]$ & $x[-n]$ & $\Par=\frac{x[n]+x[-n]}2$ & $\Impar=\frac{x[n]-x[-n]}2$\\\midrule
+$n=1,\dots,4$ & 1 & 0 & $\frac12$ & $\frac12$\\
+$n=0$ & 1 & 1 & $1$ & $0$\\
+$n=-4,\dots,-1$ & 0 & 1 & $\frac12$ & $-\frac12$\\\bottomrule
+\end{tabular}
+\end{center}
+La parte impar siempre vale 0 en el origen, porque $x_N[0]=-x_N[0]$ solo se cumple con 0.
+
+\inciso{g} Es lo contrario del diezmado. En los pares se lee $x[n/2]$: $0\le\frac n2\le4\Rightarrow n=0,2,4,6,8$. En los impares, $n/2$ no es entero y $x[n/2]$ no existe; por eso el enunciado \textbf{define} que ahí vale 0.
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[senal,width=5.9cm,height=3.3cm,group style={group size=3 by 3,horizontal sep=1cm,vertical sep=1.45cm},
+  xlabel=$n$,ymin=0,ymax=1.5,ytick={1},grid=none]
+\figvid{$x[n]$ original}{xmin=-2.5,xmax=7.8,xtick={0,2,4,6}}{(-2,0)(-1,0)(0,1)(1,1)(2,1)(3,1)(4,1)(5,0)(6,0)(7,0)}
+\figvid{a) $x[n-1]$}{xmin=-2.5,xmax=7.8,xtick={1,3,5,7}}{(-2,0)(-1,0)(0,0)(1,1)(2,1)(3,1)(4,1)(5,1)(6,0)(7,0)}
+\figvid{b) $x[2n]$}{xmin=-3.5,xmax=5.8,xtick={-2,0,2,4}}{(-3,0)(-2,0)(-1,0)(0,1)(1,1)(2,1)(3,0)(4,0)(5,0)}
+\figvid{c) $x[n^2]$}{xmin=-4.5,xmax=4.9,xtick={-4,-2,0,2,4}}{(-4,0)(-3,0)(-2,1)(-1,1)(0,1)(1,1)(2,1)(3,0)(4,0)}
+\figvid{d) $x[-n-3]$}{xmin=-9.5,xmax=1.9,xtick={-9,-7,-5,-3,-1}}{(-9,0)(-8,0)(-7,1)(-6,1)(-5,1)(-4,1)(-3,1)(-2,0)(-1,0)(0,0)(1,0)}
+\figvid{g) $y[n]$}{xmin=-1.5,xmax=10.6,xtick={0,2,4,6,8}}{(-1,0)(0,1)(1,0)(2,1)(3,0)(4,1)(5,0)(6,1)(7,0)(8,1)(9,0)(10,0)}
+\figvid{e) $\Impar\{x\}$}{xmin=-5.5,xmax=5.9,ymin=-.8,ymax=.9,ytick={.5},xtick={2,4}}{(-5,0)(-4,-.5)(-3,-.5)(-2,-.5)(-1,-.5)(0,0)(1,.5)(2,.5)(3,.5)(4,.5)(5,0)}
+\figvid{f) $\Par\{x\}$}{xmin=-5.5,xmax=5.9,ytick={1},xtick={-4,-2,0,2,4}}{(-5,0)(-4,.5)(-3,.5)(-2,.5)(-1,.5)(0,1)(1,.5)(2,.5)(3,.5)(4,.5)(5,0)}
+\node[font=\scriptsize,anchor=west] at (axis cs:4.2,.55) {$0{,}5$};
+\end{groupplot}
+\end{tikzpicture}
+\end{center}
+\begin{ojo}Comprimir una señal VIC es reversible: después se la expande y vuelve a ser la misma. En VID, $x[2n]$ \textbf{pierde información} para siempre. En g), en cambio, no se pierde nada: tomando $y[2n]$ se recupera $x[n]$.\end{ojo}
+\begin{error}En d), reflejar y después correr 3 a la derecha. Con factor común es $x[-(n+3)]$: se refleja y se corre 3 a la \textbf{izquierda}.\end{error}
+
+%---------------------------------------------------------------------
+\ejercicio{4}{Señales periódicas y aperiódicas}{período fundamental, frecuencia racional}{3}
+
+\begin{idea}Periódica quiere decir que existe un corrimiento que la deja \textbf{idéntica}. En tiempo continuo ese corrimiento puede ser cualquier número, y toda senoidal lo tiene. En tiempo discreto tiene que ser \textbf{entero}, y ahí está la dificultad: la senoidal de fondo puede repetirse cada 31,4 y ningún entero coincide con eso.\end{idea}
+
+\begin{recordar}{Mate D: la exponencial compleja es periódica}$e^{j\theta}=\cos\theta+j\sen\theta$ es un punto de la circunferencia unitaria, con ángulo $\theta$ (en Mate D la unidad imaginaria es $i$; acá se usa $j$). Sumarle $2\pi$ al ángulo da una vuelta completa y vuelve al mismo punto. Por eso
+\[e^{j\theta}=1\iff\theta=2\pi k,\quad k\in\mathbb Z.\]
+\end{recordar}
+
+\textbf{La cuenta general.} En los dos casos se pide que la señal corrida sea igual a la original, y se simplifica:
+\begin{align*}
+\text{VIC:}&\quad e^{j\omega(t+T)}=e^{j\omega t}\iff e^{j\omega T}=1\iff\omega T=2\pi k&&\Rightarrow\ T=\tfrac{2\pi}{\abs\omega}\text{, siempre existe.}\\
+\text{VID:}&\quad e^{j\Omega(n+N)}=e^{j\Omega n}\iff e^{j\Omega N}=1\iff\Omega N=2\pi m&&\Rightarrow\ \tfrac\Omega{2\pi}=\tfrac mN\text{, \textbf{debe ser racional}.}
+\end{align*}
+Regla rápida para VID: si $\Omega$ es un múltiplo racional de $\pi$, es periódica. Si $\Omega\neq0$ es un número racional «sin $\pi$», no lo es.
+
+\inciso{a} $-2\sen(-0{,}2t+\frac{5\pi}3)$. Es VIC, con $\abs\omega=0{,}2$: $T=\frac{2\pi}{0{,}2}=\resultado{10\pi}$. La amplitud cambia la altura y la fase cambia dónde empieza; ninguna de las dos cambia cada cuánto se repite.
+
+\inciso{b} $-2\sen(-0{,}2n+\frac{5\pi}3)$. La misma fórmula, pero VID:
+\[\frac\Omega{2\pi}=\frac{0{,}2}{2\pi}=\frac1{10\pi}\notin\mathbb Q\;\Rightarrow\;\resultado{\text{aperiódica}}\]
+La senoidal de fondo se repite cada $10\pi=31{,}4159\dots$ A las 31 muestras \emph{casi} se repite, y a las 314 casi mejor, pero nunca exactamente.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[senal,width=14.5cm,height=4.6cm,xmin=0,xmax=66,ymin=-2.5,ymax=2.7,xlabel=$n$,
+  xtick={10,20,30,40,50,60},ytick={-2,2},grid=none,xticklabel style={yshift=-1.3cm}]
+\addplot[black!30,domain=0:64,samples=250]{-2*sin(deg(-.2*x)+300)};
+\addplot+[ycomb,azul,mark=*,mark size=1.1pt,samples at={0,...,64}]{-2*sin(deg(-.2*x)+300)};
+\draw[rojo,dashed] (axis cs:31.416,-2.3)--(axis cs:31.416,2.4) node[above,font=\scriptsize]{$10\pi\approx31{,}4$};
+\end{axis}
+\end{tikzpicture}
+
+{\small Señal b). Parece periódica, pero $10\pi$ no es entero, y tampoco lo es ninguno de sus múltiplos.}
+\end{center}
+
+\inciso{c} $\frac12\cos^2(2t-\frac\pi4)$. Con el cuadrado no se puede leer la frecuencia directamente. Hay que sacarlo.
+\begin{pasos}
+\item Usar $\cos^2\alpha=\frac{1+\cos2\alpha}2$ con $\alpha=2t-\frac\pi4$:
+\[x(t)=\tfrac12\cdot\tfrac12\left[1+\cos\!\left(4t-\tfrac\pi2\right)\right]=\tfrac14\,[1+\sen(4t)],\]
+donde en el último paso se usó $\cos(\beta-\frac\pi2)=\sen\beta$.
+\item Ahora sí se lee: $\omega=4$, entonces $\resultado{T=\tfrac{2\pi}4=\tfrac\pi2}$. La constante $\frac14$ no afecta.
+\end{pasos}
+\begin{error}Responder $T=\pi$, el período de $\cos(2t-\frac\pi4)$. Es \emph{un} período, pero no el más chico: al elevar al cuadrado, los semiciclos negativos quedan iguales a los positivos y todo se repite en la mitad del tiempo.\end{error}
+
+\inciso{d} $e^{j(\frac\pi2t-\pi)}$. VIC con $\omega=\frac\pi2$: $T=\frac{2\pi}{\pi/2}=\resultado{4}$. Gira un cuarto de vuelta por segundo.
+
+\inciso{e} $e^{j(\frac n2-\pi)}$. VID con $\Omega=\frac12$: $\frac{1/2}{2\pi}=\frac1{4\pi}\notin\mathbb Q\Rightarrow\resultado{\text{aperiódica}}$. Los puntos giran medio radián por vez y nunca vuelven a pisar un punto ya visitado.
+
+\inciso{f} $2\cos(2\pi t)+\sen(10t)$. Cada término es periódico; la pregunta es si alguna vez \textbf{terminan un ciclo juntos}.
+\begin{pasos}
+\item Períodos: $T_1=\frac{2\pi}{2\pi}=1$ y $T_2=\frac{2\pi}{10}=\frac\pi5$.
+\item Haría falta un tiempo que contenga una cantidad entera de ambos: $k_1T_1=k_2T_2$, o sea $\frac{T_1}{T_2}=\frac{k_2}{k_1}\in\mathbb Q$.
+\item Pero $\frac{T_1}{T_2}=\frac5\pi$ es irracional: $\resultado{\text{aperiódica}}$
+\end{pasos}
+\emph{Para el que quiera la demostración completa} (falta descartar un período que no lo sea de cada término por separado). Si $x$ tuviera período $T$, también lo tendría $x''=-4\pi^2\cdot2\cos(2\pi t)-100\sen(10t)$, y también las combinaciones
+\[x''+100x=(100-4\pi^2)\,2\cos(2\pi t)\qquad\text{y}\qquad x''+4\pi^2x=(4\pi^2-100)\sen(10t).\]
+La primera obliga a $T=k_1$ y la segunda a $T=k_2\frac\pi5$. Entonces $\pi=\frac{5k_1}{k_2}$ sería racional: absurdo.
+
+\inciso{g} $2\cos(2\pi t)\sen(10t)$. Un producto no deja leer las frecuencias, así que se pasa a suma con $2\cos A\sen B=\sen(B+A)+\sen(B-A)$:
+\[x(t)=\sen\big((10+2\pi)t\big)+\sen\big((10-2\pi)t\big).\]
+Es el caso anterior con $\omega_1=10+2\pi$ y $\omega_2=10-2\pi$. Si $\frac{10+2\pi}{10-2\pi}=r$ fuera racional, despejando quedaría $\pi=\frac{5(r-1)}{r+1}$, racional también. No lo es: $\resultado{\text{aperiódica}}$
+
+\inciso{h} $\cos(2\pi n^2)$. Conviene probar valores: $n=0,1,2,3$ da $\cos0$, $\cos2\pi$, $\cos8\pi$, $\cos18\pi$. Siempre 1, porque $n^2$ es entero y el ángulo es una cantidad entera de vueltas. La señal es constante: $\resultado{x[n]=1,\ N=1}$
+
+\inciso{i} $\cos(2\pi t^2)$. Es la misma fórmula en VIC, pero ahora $t$ pasa por todos los valores intermedios.
+\begin{pasos}
+\item Los máximos están donde $2\pi t^2=2\pi k$, o sea $t=\sqrt k$: 0; 1; 1,41; 1,73; 2; 2,24\dots
+\item La distancia entre máximos seguidos es $\sqrt{k+1}-\sqrt k=\frac1{\sqrt{k+1}+\sqrt k}$, que tiende a 0.
+\item En una señal periódica las distancias entre máximos se repiten en cada período; no pueden achicarse sin fin. Entonces $\resultado{\text{aperiódica}}$
+\end{pasos}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[senal,width=14.5cm,height=4.2cm,xmin=0,xmax=3.25,ymin=-1.3,ymax=1.6,xlabel=$t$,ytick={-1,1},grid=none,
+ xtick={1,1.414,1.732,2,2.236,2.449,2.646,2.828,3},xticklabels={$1$,$\sqrt2$,$\sqrt3$,$2$,$\sqrt5$,$\sqrt6$,$\sqrt7$,$\sqrt8$,$3$},
+ xticklabel style={yshift=-1.15cm}]
+\addplot[azul,thick,domain=0:3.16,samples=900]{cos(deg(2*pi*x^2))};
+\addplot[rojo,only marks,mark=*,mark size=1.8pt] coordinates{(0,1)(1,1)(2,1)(3,1)};
+\end{axis}
+\end{tikzpicture}
+
+{\small Señal i). Los puntos rojos son la señal h): al muestrear en los enteros se ve siempre 1. Es un anticipo del \emph{aliasing}.}
+\end{center}
+
+\inciso{j} $\displaystyle\sum_kc_k\,e^{j2\pi kt/T_0}$, con $c_1\neq0$.
+\begin{recordar}{Mate D: serie de Fourier compleja}Una función de período $T_0$ se escribe como suma de exponenciales cuyas frecuencias son múltiplos (\emph{armónicos}) de la fundamental $\frac1{T_0}$. El coeficiente $c_k$ dice cuánto hay del armónico $k$. Esto es exactamente esa serie.\end{recordar}
+\begin{pasos}
+\item El término $k$ da $\abs k$ vueltas cada $T_0$. Al cabo de $T_0$ \textbf{todos} completaron una cantidad entera: $T_0$ es un período.
+\item ¿Podría haber uno más chico, $\frac{T_0}m$ con $m>1$? Entonces solo aparecerían los armónicos múltiplos de $m$, y $c_1$ sería 0.
+\item Como $c_1\neq0$, no puede ser: $\resultado{T=T_0}$ es el fundamental.
+\end{pasos}
+
+\textbf{¿Cambia la respuesta de b) y e) con $\pi$ de finitos decimales?} Sí. Un número con finitos decimales es racional, así que $\frac\Omega{2\hat\pi}$ también lo es, y la señal \emph{calculada} es periódica. $N$ es el denominador de la fracción simplificada:
+\begin{center}\small\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lll@{}}\toprule
+ & $\hat\pi=3{,}14$ & $\hat\pi=3{,}1416$\\\midrule
+b) $\Omega=0{,}2$ & $\frac{0{,}2}{6{,}28}=\frac{20}{628}=\frac5{157}\Rightarrow N=157$ & $\frac{0{,}2}{6{,}2832}=\frac{125}{3927}\Rightarrow N=3927$\\
+e) $\Omega=0{,}5$ & $\frac{0{,}5}{6{,}28}=\frac{50}{628}=\frac{25}{314}\Rightarrow N=314$ & $\frac{0{,}5}{6{,}2832}=\frac{625}{7854}\Rightarrow N=7854$\\\bottomrule
+\end{tabular}
+\end{center}
+Cuantos más decimales, más largo el período. Con la precisión habitual de una computadora es tan largo que, en la práctica, se comporta como aperiódica.
+
+\textbf{Resumen}
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}cccccccccc@{}}\toprule
+a & b & c & d & e & f & g & h & i & j\\\midrule
+$T=10\pi$ & no & $T=\frac\pi2$ & $T=4$ & no & no & no & $N=1$ & no & $T=T_0$\\\bottomrule
+\end{tabular}
+\end{center}
+
+%---------------------------------------------------------------------
+\ejercicio{5}{Energía, potencia y valor medio}{señales de energía y de potencia, demostraciones}{3}
+
+\begin{idea}Pensá que $x(t)$ es la tensión sobre una resistencia de 1\,$\Omega$. Entonces $\abs{x(t)}^2$ es la potencia en cada instante, la \textbf{energía} es todo lo que se gastó y la \textbf{potencia media} es cuánto se gasta en promedio. Una señal que se apaga gasta una cantidad finita. Una que sigue para siempre gasta infinito, pero a un ritmo que se puede medir. Por eso cada señal se describe con una u otra.\end{idea}
+
+\inciso{a} Son las definiciones de la tabla de la primera página. Para calcular la potencia y la media se promedia en una ventana $[-T,T]$, de largo $2T$, y se la agranda. En VID la ventana va de $-N$ a $N$ y tiene $2N+1$ muestras: $N$ de cada lado, \textbf{más la del cero}.
+
+\inciso{b} \textbf{Primera parte: si $E_x$ es finita, $P_x=0$.}
+\begin{pasos}
+\item Lo que se gasta en $[-T,T]$ no puede superar el total, porque $\abs x^2\ge0$: $\int_{-T}^{T}\abs x^2\,\dd t\le E_x$.
+\item Dividir por $2T$: \quad$\displaystyle0\le\frac1{2T}\int_{-T}^{T}\abs{x(t)}^2\,\dd t\le\frac{E_x}{2T}$.
+\item Hacer $T\to\infty$. A la derecha hay un número fijo dividido por algo que crece: tiende a 0. Lo del medio queda atrapado entre 0 y 0, entonces $\resultado{P_x=0}$
+\end{pasos}
+\textbf{Segunda parte: si $P_x$ es finita y no nula, $E_x=\infty$.} Por el absurdo: si $E_x$ fuera finita, por la primera parte sería $P_x=0$. Pero $P_x\neq0$. Contradicción, entonces $\resultado{E_x=\infty}$
+
+En VID la demostración es la misma, con $\frac1{2N+1}\sum_{-N}^N$ en lugar de $\frac1{2T}\int_{-T}^T$.
+\begin{ojo}El enunciado dice solo «$P_x$ finita», pero hace falta también $P_x\neq0$. Contraejemplo: $\cajon(t)$ tiene $P_x=0$, que es finita, y $E_x=1$. En un examen, aclaralo.\end{ojo}
+
+\inciso{c} \textbf{Antes de integrar, clasificar.} Si se apaga o decae rápido, es de energía: se calcula $E_x$ y ya se sabe que $P_x=0$. Si es periódica, es de potencia: se promedia en \textbf{un período} y ya se sabe que $E_x=\infty$.
+
+\textbf{I. $u(t)$.} No se apaga ni es periódica: hay que usar la definición. Solo contribuye la mitad positiva de la ventana, donde vale 1:
+\[P_x=\lim_{T\to\infty}\frac1{2T}\int_0^T1^2\,\dd t=\lim_{T\to\infty}\frac T{2T}=\frac12\]
+Como $u^2=u$, la media es la misma cuenta: $\bar x=\frac12$. Y como $P_x\neq0$, $E_x=\infty$. Tiene sentido: está prendida la mitad del tiempo.
+
+\textbf{II. $A\sen(2\pi f_0t+\phi)$.} Es periódica con $T=\frac1{\abs{f_0}}$ (se toma $f_0\neq0$ y $A$ real no nulo).
+\begin{pasos}
+\item Promediar el cuadrado en un período, usando $\sen^2\alpha=\frac{1-\cos2\alpha}2$:
+\[P_x=\frac1T\int_0^TA^2\sen^2(2\pi f_0t+\phi)\,\dd t=\frac{A^2}{2T}\left[\int_0^T1\,\dd t-\int_0^T\cos(4\pi f_0t+2\phi)\,\dd t\right]\]
+\item La primera integral da $T$. La segunda es un coseno en dos ciclos completos: lo positivo compensa lo negativo y da 0. Queda $P_x=\frac{A^2}{2T}\cdot T=\frac{A^2}2$.
+\item La media es un seno en un ciclo completo: $\bar x=0$.
+\end{pasos}
+\begin{recordar}{Mate D: integrales sobre un período}Es la cuenta que se hace para hallar los coeficientes de Fourier. Un seno o un coseno integrado sobre una cantidad entera de ciclos da 0, y $\sen^2$ o $\cos^2$ promedian $\frac12$. De ahí sale el conocido $\frac{A^2}2$: el valor eficaz es $\frac A{\sqrt2}$.\end{recordar}
+
+\textbf{III. $2e^{j6\pi t}$.}
+\begin{recordar}{Mate D: módulo de un complejo}$\abs z^2=z\,z^*$, y $\abs{e^{j\theta}}=1$ para todo $\theta$ real, porque es un punto de la circunferencia unitaria. En general $\abs z^2\neq z^2$: por ejemplo, con $z=j$, $\abs z^2=1$ y $z^2=-1$.\end{recordar}
+$\abs{2e^{j6\pi t}}^2=2^2\cdot1=4$ en todo instante: el promedio de una constante es ella misma, $P_x=4$. En cambio, la media es 0: el punto gira y, en una vuelta completa, cada posición se cancela con la opuesta.
+\begin{error}Usar $x^2$ en lugar de $\abs x^2$: daría $4e^{j12\pi t}$, con promedio 0.\end{error}
+
+\textbf{IV. $\left(\frac12\right)^nu[n]$.} Decae, así que es de energía. Los valores son $1,\frac12,\frac14,\dots$ y sus cuadrados $1,\frac14,\frac1{16},\dots$
+\begin{recordar}{Mate D: serie geométrica}$\displaystyle\sum_{n=0}^{\infty}r^n=\frac1{1-r}$ si $\abs r<1$. Es la misma que se usa para armar series de Taylor y de Laurent.\end{recordar}
+\[E_x=\sum_{n=0}^{\infty}\left(\tfrac12\right)^{2n}=\sum_{n=0}^\infty\left(\tfrac14\right)^n=\frac1{1-\frac14}=\frac43\]
+Como es finita, $P_x=0$. Para la media, $\sum x[n]=\frac1{1-1/2}=2$, y entonces $\bar x=\lim\frac2{2N+1}=0$.
+
+\textbf{V. $3$ si $n$ es múltiplo de 3, $0$ si no.} Es periódica con $N=3$: $\dots,3,0,0,3,0,0,\dots$ Se promedia en un período:
+\[P_x=\frac{3^2+0+0}3=3\qquad\qquad\bar x=\frac{3+0+0}3=1\]
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lcccl@{}}\toprule
+Señal & $E_x$ & $P_x$ & $\bar x$ & Tipo\\\midrule
+I. $u(t)$ & $\infty$ & $1/2$ & $1/2$ & potencia\\
+II. $A\sen(2\pi f_0t+\phi)$ & $\infty$ & $A^2/2$ & $0$ & potencia\\
+III. $2e^{j6\pi t}$ & $\infty$ & $4$ & $0$ & potencia\\
+IV. $(1/2)^nu[n]$ & $4/3$ & $0$ & $0$ & energía\\
+V. tren de treses & $\infty$ & $3$ & $1$ & potencia\\\bottomrule
+\end{tabular}
+\end{center}
+
+\inciso{d} $x(t)=3t\,[u(t)-u(t-2)]$.
+\begin{pasos}
+\item \textbf{Leer la señal.} La ventana $u(t)-u(t-2)$ deja pasar solo $0\le t<2$. Es una rampa que sube de 0 a 6 y se corta.
+\item \textbf{Energía total:}
+\[E_x=\int_0^2(3t)^2\,\dd t=9\left[\frac{t^3}3\right]_0^2=9\cdot\frac83=\resultado{24}\]
+\item \textbf{Partes par e impar.} Para $0<t<2$, la reflejada $x(-t)$ vale 0, porque vive en los negativos. Entonces las dos partes valen la mitad de la señal, $\frac{3t}2$. Completando por simetría, $x_P=\frac32\abs t$ y $x_N=\frac32t$, las dos en $\abs t<2$.
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[senal,width=5.4cm,group style={group size=3 by 1,horizontal sep=.9cm},xlabel=$t$,xmin=-2.9,xmax=3.1,xtick={-2,2}]
+\nextgroupplot[title={$x(t)$},ymin=0,ymax=7,ytick={3,6}]\addplot[traza] coordinates{(-2.7,0)(0,0)(2,6)(2,0)(2.8,0)};
+\nextgroupplot[title={$x_P(t)$},ymin=0,ymax=7,ytick={3}]\addplot[traza] coordinates{(-2.7,0)(-2,0)(-2,3)(0,0)(2,3)(2,0)(2.8,0)};
+\nextgroupplot[title={$x_N(t)$},ymin=-4,ymax=4.4,ytick={-3,3}]\addplot[traza] coordinates{(-2.7,0)(-2,0)(-2,-3)(2,3)(2,0)(2.8,0)};
+\end{groupplot}
+\end{tikzpicture}
+\end{center}
+\item \textbf{Sus energías.} Al elevar al cuadrado, el signo desaparece: las dos dan lo mismo. El 2 de adelante es por las dos mitades:
+\[E_{x_P}=E_{x_N}=2\int_0^2\frac94t^2\,\dd t=2\cdot\frac94\cdot\frac83=\resultado{12}\]
+\end{pasos}
+
+\inciso{e} Hay que probar que $E_x=E_{x_P}+E_{x_N}$ para cualquier señal de energía.
+\begin{pasos}
+\item Escribir $x=x_P+x_N$ y desarrollar. Para que valga con señales complejas, se usa $\abs z^2=z\,z^*$:
+\[\abs x^2=(x_P+x_N)(x_P^*+x_N^*)=\abs{x_P}^2+\abs{x_N}^2+\underbrace{x_Px_N^*+x_P^*x_N}_{2\Re\{x_Px_N^*\}}\]
+Los dos últimos términos son conjugados entre sí, y $z+z^*=2\Re\{z\}$. Si $x$ es real, es simplemente $2x_Px_N$.
+\item Mirar la \textbf{paridad} del término cruzado: par por impar da \textbf{impar}. Al cambiar $t$ por $-t$, el primer factor no cambia y el segundo cambia de signo.
+\item La integral de una función impar en un intervalo simétrico es 0: el área de la izquierda cancela la de la derecha.
+\item Al integrar en toda la recta, solo sobreviven los otros dos: $\resultado{E_x=E_{x_P}+E_{x_N}}$
+\end{pasos}
+\begin{verifica}Con la señal de d): $12+12=24$.\end{verifica}
+Es como el teorema de Pitágoras: $x_P$ y $x_N$ son «perpendiculares», y por eso los cuadrados se suman sin término cruzado.
+
+\inciso{f} \textbf{Potencia.} Se usa la misma identidad, pero en $[-T,T]$. Como es un intervalo simétrico, el término cruzado ya da 0 \textbf{para cada $T$}, antes de tomar el límite:
+\[\frac1{2T}\int_{-T}^T\abs x^2\dd t=\frac1{2T}\int_{-T}^T\abs{x_P}^2\dd t+\frac1{2T}\int_{-T}^T\abs{x_N}^2\dd t\;\xrightarrow{T\to\infty}\;\resultado{P_x=P_{x_P}+P_{x_N}}\]
+\textbf{Media.} $\int_{-T}^{T}x\,\dd t=\int_{-T}^{T}x_P\,\dd t+\int_{-T}^{T}x_N\,\dd t$, y la segunda es 0 por ser $x_N$ impar. Solo contribuye la parte par: $\resultado{\bar x=\bar x_P}$
+
+\inciso{g} $\tilde x[n]=x[n]-\bar x$ es la señal \textbf{sin su componente continua}.
+\begin{pasos}
+\item Desarrollar el módulo al cuadrado, igual que en e):
+\[\abs{\tilde x[n]}^2=\abs{x[n]}^2-2\Re\{x[n]\,\bar x^*\}+\abs{\bar x}^2\]
+\item Promediar cada término sobre $n$. El primero da $P_x$. En el segundo, $\bar x^*$ es una constante y sale afuera; queda el promedio de $x[n]$, que es $\bar x$. El tercero es constante y no cambia.
+\[P_{\tilde x}=P_x-2\Re\{\bar x\,\bar x^*\}+\abs{\bar x}^2=P_x-2\abs{\bar x}^2+\abs{\bar x}^2=P_x-\abs{\bar x}^2\]
+\item Despejar: $\resultado{P_x=P_{\tilde x}+\abs{\bar x}^2}$
+\end{pasos}
+\textbf{Qué significa.} Potencia total = potencia de alterna + potencia de continua.
+\begin{verifica}Con la señal V: $\bar x=1$, así que $\tilde x$ toma los valores $2,-1,-1$. Entonces $P_{\tilde x}=\frac{4+1+1}3=2$, y $2+1^2=3=P_x$.\end{verifica}
+
+%---------------------------------------------------------------------
+\ejercicio{6}{Usando Octave}{vectores, funciones, aproximación numérica}{1}
+Los scripts completos están en la carpeta \texttt{octave/}. Se corren desde ahí, escribiendo por ejemplo \texttt{ej6a}.
+
+\inciso{a} \texttt{tri1.m} es la función del enunciado y \texttt{ej6a.m} grafica los siete incisos. Dos detalles:
+\begin{itemize}
+\item El vector \texttt{t=[-2:.001:8]} del enunciado no sirve para c), que vive en $[-16,-8]$: se ve todo cero. A eso apunta la aclaración de la práctica.
+\item En d), Octave dibuja el salto como una recta casi vertical, porque \texttt{plot} une los puntos.
+\end{itemize}
+
+\inciso{b} \texttt{pulso5.m} define $x[n]$ y \texttt{ej6b.m} grafica con \texttt{stem}. En g) hay que evaluar $x[n/2]$ solo en los pares:
+\begin{lstlisting}[language=Octave]
+n = -10:10;
+g = zeros(size(n));            % ceros en los impares
+par = mod(n,2) == 0;
+g(par) = pulso5(n(par)/2);     % x[n/2] en los pares
+\end{lstlisting}
+
+\inciso{c} \texttt{ej6c.m}. Las señales complejas se grafican con \texttt{plot3}: aparece una hélice, porque el punto gira en el plano complejo mientras avanza el tiempo.
+
+\inciso{d} \texttt{ej6d.m}. La integral se aproxima con una suma de Riemann, $\int x\,\dd t\approx\sum x(k\Delta t)\,\Delta t$:
+\begin{lstlisting}[language=Octave]
+A = 3; f0 = 5; phi = 0.7;                 % valores de prueba
+dt = 1e-5; T = 1/f0; t = 0:dt:T-dt;       % un período, sin repetir el extremo
+x  = A*sin(2*pi*f0*t+phi);
+Px = sum(abs(x).^2)*dt/T                  % 4.5000 = A^2/2
+\end{lstlisting}
+Para IV se obtiene:
+\begin{center}\small
+\begin{tabular}{@{}rccc@{}}\toprule
+$N$ & $E_x$ & $P_x$ & $\bar x$\\\midrule
+5 & 1,333008 & 0,121183 & 0,178977\\
+50 & 1,333333 & 0,013201 & 0,019802\\
+500 & 1,333333 & 0,001332 & 0,001998\\\bottomrule
+\end{tabular}
+\end{center}
+La energía converge enseguida a $\frac43$. La potencia y la media bajan como $\frac1{2N+1}$: tienden a 0, pero con $N$ finito nunca dan exactamente 0.
+
+%---------------------------------------------------------------------
+\ejercicio{7}{Comportamiento aleatorio}{señales pseudoaleatorias, histograma, teorema central del límite}{1}
+El script es \texttt{octave/ej7.m}. Los valores cambian en cada corrida.
+
+\inciso{a} En cada ejecución la señal es distinta muestra a muestra, pero su \textbf{estadística} se mantiene: los valores ocupan el mismo rango y el histograma es aproximadamente plano. \texttt{x} está en $(0,1)$, con media $\frac12$ y varianza $\frac1{12}$; \texttt{y} está en $(-5,5)$, con media 0 y varianza $\frac{100}{12}\approx8{,}33$. Al aumentar $N$ el histograma se ve más plano, porque la fluctuación relativa de cada barra baja como $1/\sqrt N$.
+
+\inciso{b} El histograma tiene forma de campana centrada en 0. Los valores cercanos a 0 son los más frecuentes y no hay una cota: cerca del 99,7\,\% cae en $(-3,3)$, pero pueden aparecer valores mayores. Con más intervalos \texttt{K} se ve más detalle, aunque también más irregularidad, porque cada barra cuenta menos muestras. Conviene subir $K$ junto con $N$.
+
+\inciso{c} Con $M=2$ el histograma es \textbf{triangular}. Con $M=5$, 10 y 20 se parece cada vez más a una \textbf{gaussiana}: es el teorema central del límite. Cada sumando está en $(-\frac12,\frac12)$ y tiene varianza $\frac1{12}$, entonces la suma cumple
+\[\resultado{\abs y<\tfrac M2,\qquad\operatorname{var}(y)=\tfrac M{12}}\]
+Las cotas son 1, 2,5, 5 y 10 para $M=2,5,10$ y $20$. Con $M$ grande casi nunca se alcanzan, porque todos los sumandos tendrían que ser extremos y del mismo signo a la vez.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[senal,width=5cm,height=4cm,axis y line=none,group style={group size=4 by 1,horizontal sep=.35cm},ymin=0,grid=none]
+\pgfplotsset{hist/.style={ybar interval,fill=azul!35,draw=azul,mark=none},gauss/.style={rojo,thick,samples=60}}
+\nextgroupplot[title={$M=1$},xmin=-.65,xmax=.65,ymax=1.5,xtick={-.5,.5}]
+\addplot[hist] coordinates{(-0.500,1.040)(-0.438,0.944)(-0.375,1.168)(-0.312,0.960)(-0.250,1.040)(-0.188,0.912)(-0.125,0.976)(-0.062,0.992)(0.000,0.992)(0.062,1.024)(0.125,1.072)(0.188,0.832)(0.250,1.168)(0.312,0.944)(0.375,0.960)(0.438,0.976)(0.500,0.976)};
+\addplot[gauss,domain=-.62:.62]{exp(-x^2*6)/sqrt(2*pi/12)};
+\nextgroupplot[title={$M=2$},xmin=-1.2,xmax=1.2,ymax=1.25,xtick={-1,1}]
+\addplot[hist] coordinates{(-0.981,0.082)(-0.858,0.147)(-0.736,0.310)(-0.613,0.440)(-0.490,0.604)(-0.368,0.514)(-0.245,0.726)(-0.123,1.036)(0.000,1.036)(0.123,0.922)(0.245,0.685)(0.368,0.595)(0.490,0.489)(0.613,0.269)(0.736,0.228)(0.858,0.073)(0.981,0.073)};
+\addplot[gauss,domain=-1.15:1.15]{exp(-x^2*3)/sqrt(2*pi/6)};
+\nextgroupplot[title={$M=5$},xmin=-2.3,xmax=2.3,ymax=.75,xtick={-2,2}]
+\addplot[hist] coordinates{(-1.997,0.004)(-1.747,0.016)(-1.498,0.092)(-1.248,0.156)(-0.998,0.260)(-0.749,0.365)(-0.499,0.525)(-0.250,0.609)(0.000,0.589)(0.250,0.501)(0.499,0.349)(0.749,0.244)(0.998,0.188)(1.248,0.080)(1.498,0.020)(1.747,0.008)(1.997,0.008)};
+\addplot[gauss,domain=-2.2:2.2]{exp(-x^2*1.2)/sqrt(2*pi*5/12)};
+\nextgroupplot[title={$M=20$},xmin=-5,xmax=5,ymax=.37,xtick={-4,4}]
+\addplot[hist] coordinates{(-4.561,0.002)(-3.991,0.005)(-3.421,0.011)(-2.851,0.035)(-2.281,0.082)(-1.710,0.168)(-1.140,0.253)(-0.570,0.265)(0.000,0.286)(0.570,0.260)(1.140,0.198)(1.710,0.119)(2.281,0.054)(2.851,0.012)(3.421,0.004)(3.991,0.000)(4.561,0.000)};
+\addplot[gauss,domain=-4.8:4.8]{exp(-x^2*.3)/sqrt(2*pi*20/12)};
+\end{groupplot}
+\end{tikzpicture}
+
+{\small Histogramas normalizados con $N=1000$. En rojo, la gaussiana de varianza $M/12$.}
+\end{center}
+\end{document}
