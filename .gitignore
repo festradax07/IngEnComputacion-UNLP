@@ -14,3 +14,9 @@ obj/
 Thumbs.db
 .DS_Store
 *.mp4
+
+# Auxiliares de LaTeX
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz

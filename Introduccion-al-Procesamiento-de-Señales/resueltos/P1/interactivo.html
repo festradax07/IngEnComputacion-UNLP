@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Laboratorio de señales</title>
+<meta name="claude:search" content="Laboratorio interactivo de señales y sistemas, práctica 1 de Introducción al Procesamiento de Señales. Se mueven controles para correr, escalar y reflejar señales continuas y discretas, ver la delta de Dirac como límite, comprobar periodicidad en la circunferencia unitaria y medir energía y potencia. Parece la pantalla de un osciloscopio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8e4da,#1d1b18);--ink:light-dark(#1f1d1a,#efeae0);--soft:light-dark(#5b564c,#b5ad9f);
+--key:light-dark(#fbf9f4,#2b2824);--line:light-dark(#bdb6a7,#4a453d);--hot:light-dark(#b8371a,#ff8a66);--on:light-dark(#fff,#1d1b18);
+--scr:#0f3d44;--grat:#2a5c63;--tr:#ffb199;--ref:#9cc7cb;--lab:#d8ecec;--ok:#c9f2a0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+main,header{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+header{padding-top:22px}
+h1{font:700 clamp(32px,5vw,44px)/1.05 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 14px}
+h2{font:700 27px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+nav a{flex:none;padding:10px 16px;min-height:44px;border-radius:6px;background:var(--key);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+nav a[aria-current=page]{background:var(--hot);border-color:var(--hot);color:var(--on)}
+section{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px 28px;padding:12px 0 48px}
+section[hidden]{display:none}
+section>.top{grid-column:1/-1}
+.scr{background:var(--scr);border-radius:14px;padding:12px;color:var(--lab)}
+.scr svg{display:block;width:100%;height:330px}
+.scr svg.s{height:230px}
+.scr h3{font:600 16px/1.3 Barlow,sans-serif;margin:4px 6px}
+.f{font:600 clamp(19px,2.6vw,25px)/1.3 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--tr);margin:4px 6px 8px;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}
+label{display:block;font-weight:600;margin-bottom:10px}
+label output{float:right;color:var(--hot)}
+input[type=range]{width:100%;height:36px;accent-color:var(--hot);display:block;margin:0}
+select{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--key);color:var(--ink);padding:0 10px;margin-top:4px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--hot)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;min-width:44px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--key);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+table{border-collapse:collapse;width:100%;margin:0 0 14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--soft)}
+.say{font-size:18px;border-top:2px solid var(--ink);padding-top:10px;margin-top:4px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px}
+.big b{display:block;font:700 clamp(22px,3vw,32px)/1.1 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--tr)}
+.big span{font-size:14px}
+footer{max-width:1240px;margin:auto;padding:0 max(16px,3vw) 32px;color:var(--soft);font-size:15px}
+@media(max-width:640px){section{grid-template-columns:minmax(0,1fr)}.scr svg{height:260px}.scr svg.s{height:190px}}
+</style></head><body>
+<header><h1>Laboratorio de señales</h1>
+<nav aria-label="Temas" id="nav"><a href="#continuas">Señales continuas</a><a href="#discretas">Señales discretas</a><a href="#delta">Delta de Dirac</a><a href="#periodo">Periodicidad</a><a href="#energia">Energía y potencia</a></nav></header>
+<main>
+<section id="v-continuas">
+ <div><div class="scr"><div class="f" id="cF"></div><svg id="cP" role="img" aria-label="Gráfico de la señal original y la transformada"></svg></div></div>
+ <div>
+  <label>Señal<select id="cs"><option value="tri">Triángulo h(t) del ejercicio 2</option><option value="caj">Cajón ⊓(t)</option><option value="ram">Rampa cortada: t en [0, 2)</option><option value="exp">Exponencial e⁻ᵗ·u(t)</option></select></label>
+  <label>Operación<select id="cm"><option value="lin">A·h(a·t + b)</option><option value="cuad">h(t²)</option><option value="par">Parte par</option><option value="imp">Parte impar</option></select></label>
+  <div id="cL">
+   <label>Altura A <output id="cA-v"></output><input type="range" id="cA" min="-3" max="3" step="0.5"></label>
+   <label>Escala a <output id="ca-v"></output><input type="range" id="ca" min="-3" max="3" step="0.25"></label>
+   <label>Corrimiento b <output id="cb-v"></output><input type="range" id="cb" min="-8" max="8" step="0.5"></label>
+   <label class="chk"><input type="checkbox" id="cw">Recortar con u(t+2) − u(t−2)</label>
+  </div>
+ </div>
+ <div>
+  <h2>Incisos del ejercicio 2</h2>
+  <div class="keys" id="cK"></div>
+  <div id="cSteps"><h2>Verlo por etapas</h2>
+   <label>Camino<select id="cr"><option value="corr">Primero correr b, después escalar</option><option value="fact">Primero escalar, después correr b/a</option></select></label>
+   <div class="keys" id="cE"></div></div>
+  <p class="say" id="cT"></p>
+ </div>
+ <div>
+  <div id="cTab"><h2>Puntos notables</h2><table><thead><tr><th>El argumento vale</th><th>cuando t es</th></tr></thead><tbody id="cN"></tbody></table></div>
+  <h2>Desafío</h2><p>Aparece una señal punteada. Encontrá A, a y b para que la tuya coincida.</p>
+  <div class="keys"><button id="cD">Nuevo desafío</button><button id="cR" hidden>Ver respuesta</button><button id="cX" hidden>Salir</button></div><p id="cM" role="status"></p>
+ </div>
+</section>
+
+<section id="v-discretas" hidden>
+ <div class="scr"><h3>Original x[n]. Tocá los botones de abajo para editarla</h3><svg class="s" id="dO" role="img" aria-label="Señal discreta original"></svg>
+  <div class="f" id="dF"></div><svg class="s" id="dP" role="img" aria-label="Señal discreta transformada"></svg></div>
+ <div>
+  <label>Operación<select id="dm"><option value="lin">x[a·n + b]</option><option value="exp">Insertar ceros: x[n/L]</option><option value="cuad">x[n²]</option><option value="par">Parte par</option><option value="imp">Parte impar</option></select></label>
+  <div id="dL"><label>Escala a <output id="da-v"></output><input type="range" id="da" min="-3" max="3" step="1"></label>
+  <label>Corrimiento b <output id="db-v"></output><input type="range" id="db" min="-8" max="8" step="1"></label></div>
+  <label id="dLL">Factor L <output id="dl-v"></output><input type="range" id="dl" min="1" max="4" step="1"></label>
+  <h2>Incisos del ejercicio 3</h2><div class="keys" id="dK"></div>
+  <p class="say" id="dT"></p>
+ </div>
+ <div class="top"><h2>Editar x[n]</h2><div class="keys" id="dB"></div></div>
+</section>
+
+<section id="v-delta" hidden>
+ <div class="scr"><h3>Un pulso de área 1, cada vez más angosto</h3><svg id="eP" role="img" aria-label="Función f y pulso angosto"></svg>
+  <div class="big"><div><b id="eI"></b><span>∫ f(t)·p(t) dt</span></div><div><b id="eV"></b><span>f(t₀)</span></div><div><b id="eD"></b><span>diferencia</span></div></div></div>
+ <div>
+  <label>Función f<select id="ef"><option value="cos">1,5 + cos(2t)</option><option value="cua">t²/2 + 0,5</option><option value="ext">e⁻ᵗ</option></select></label>
+  <label>Ancho ε <output id="ee-v"></output><input type="range" id="ee" min="0.02" max="2" step="0.02"></label>
+  <label>Posición t₀ <output id="et-v"></output><input type="range" id="et" min="-1" max="2" step="0.1"></label>
+  <p class="say">El pulso empieza en t₀ y mide ε de ancho y 1/ε de alto. La integral es el promedio de f en esa ventana. Achicá ε: el promedio se convierte en f(t₀). Eso es la propiedad de extracción.</p>
+ </div>
+ <div class="scr"><h3>Ejercicio 1c-II: ∫ de −2t a 2t de δ(τ − 3) dτ</h3><svg class="s" id="gA" role="img" aria-label="Intervalo de integración y posición de la delta"></svg><h3>Resultado en función de t</h3><svg class="s" id="gB" role="img" aria-label="Resultado de la integral según t"></svg></div>
+ <div>
+  <label>t <output id="gt-v"></output><input type="range" id="gt" min="-3" max="3" step="0.1"></label>
+  <p class="say" id="gT"></p>
+ </div>
+</section>
+
+<section id="v-periodo" hidden>
+ <div class="scr"><div class="f" id="pF"></div><div class="pair"><svg id="pC" role="img" aria-label="Puntos sobre la circunferencia unitaria"></svg><svg id="pS" role="img" aria-label="Parte real en función de n"></svg></div></div>
+ <div>
+  <label>Frecuencia<select id="pm"><option value="fr">Ω = 2π·m/N (fracción de vuelta)</option><option value="ra">Ω racional, sin π</option></select></label>
+  <div id="pFr"><label>m <output id="pn-v"></output><input type="range" id="pn" min="1" max="24" step="1"></label>
+  <label>N <output id="pd-v"></output><input type="range" id="pd" min="2" max="20" step="1"></label></div>
+  <label id="pRa">Ω <output id="po-v"></output><input type="range" id="po" min="0.1" max="6" step="0.1"></label>
+  <label>Muestras <output id="pk-v"></output><input type="range" id="pk" min="1" max="200" step="1"></label>
+  <div class="keys"><button id="pG">Animar</button><button data-p="ra,0.2">4b: Ω = 0,2</button><button data-p="ra,0.5">4e: Ω = 1/2</button><button data-p="fr,1,4">Ω = π/2</button><button data-p="fr,1,10">Ω = 2π/10</button><button data-p="fr,11,10">Ω = 2π·11/10</button></div>
+  <p class="say" id="pT"></p>
+ </div>
+</section>
+
+<section id="v-energia" hidden>
+ <div class="scr"><h3 id="nH"></h3><svg id="nP" role="img" aria-label="Módulo al cuadrado de la señal y ventana de promedio"></svg>
+  <div class="big"><div><b id="nE"></b><span>energía en la ventana</span></div><div><b id="nW"></b><span>potencia en la ventana</span></div><div><b id="nV"></b><span>valor medio en la ventana</span></div></div>
+  <h3>Cómo evolucionan al agrandar la ventana</h3><div class="pair"><svg class="s" id="n1" role="img" aria-label="Energía según la ventana"></svg><svg class="s" id="n2" role="img" aria-label="Potencia según la ventana"></svg></div></div>
+ <div>
+  <label>Señal<select id="ns"><option value="u">5c-I: u(t)</option><option value="sen">5c-II: 2·sen(πt)</option><option value="cis">5c-III: 2·e^(j6πt)</option><option value="geo">5c-IV: (1/2)ⁿ·u[n]</option><option value="tren">5c-V: 3 si n = 3k, 0 si no</option><option value="ram">5d: 3t en [0, 2)</option></select></label>
+  <label>Media ventana <output id="nt-v"></output><input type="range" id="nt" min="1" max="60" step="1"></label>
+  <table><thead><tr><th>Al límite</th><th>Valor</th></tr></thead><tbody id="nL"></tbody></table>
+  <p class="say" id="nT"></p>
+ </div>
+</section>
+</main>
+<footer>Acompaña la guía resuelta de la práctica 1 de Introducción al Procesamiento de Señales (UNLP). Material hecho por alumnos, no por la cátedra.</footer>
+<script>
+{
+const $=i=>document.getElementById(i),PI=Math.PI;
+const num=(x,d=2)=>{const r=+x.toFixed(d);return String(r===0?0:r).replace('.',',').replace('-','−')};
+const views=['continuas','discretas','delta','periodo','energia'];
+// ---- estado: un control por clave, con el mismo id ----
+const S={cs:'tri',cm:'lin',cA:1,ca:2,cb:-3,cw:false,cr:'fact',step:2,goal:null,won:false,shown:false,
+ x:Object.fromEntries([0,1,2,3,4].map(n=>[n,1])),dm:'lin',da:2,db:0,dl:2,ef:'cos',ee:1,et:0,gt:-2,
+ pm:'ra',pn:3,pd:10,po:0.2,pk:32,ns:'u',nt:8};
+const ctr=['cs','cm','cA','ca','cb','cw','cr','dm','da','db','dl','ef','ee','et','gt','pm','pn','pd','po','pk','ns','nt'];
+
+// ---- gráficos ----
+const el=(t,a)=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}`;
+function plot(id,o){ // o: x0,x1,y0,y1,items(X,Y)->string
+  const v=$(id),W=v.clientWidth,H=v.clientHeight;if(!W)return;
+  const m={l:14,r:14,t:16,b:24};
+  let{x0,x1,y0,y1}=o;
+  if(o.square){const s=Math.min(W-28,H-40)/2,q=(W-28)/2/s,r=(H-40)/2/s;x0=-1.25*q;x1=1.25*q;y0=-1.25*r;y1=1.25*r}
+  const X=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>H-m.b-(y-y0)/(y1-y0)*(H-m.t-m.b);
+  const st=(a,n)=>{const r=a/n,p=10**Math.floor(Math.log10(r)),q=r/p;return p*(q<=1?1:q<=2?2:q<=5?5:10)};
+  let g='';const dx=o.int?Math.max(1,st(x1-x0,W/60)):st(x1-x0,W/60),dy=st(y1-y0,H/55);
+  const ax=Math.min(H-m.b,Math.max(m.t,Y(0))),ay=Math.min(W-m.r,Math.max(m.l,X(0)));
+  if(!o.bare){
+  for(let i=Math.ceil(x0/dx);i*dx<=x1;i++){const x=i*dx;g+=el('path',{d:`M${X(x)} ${m.t}V${H-m.b}`,stroke:'var(--grat)'})+'/>';g+=el('text',{x:X(x),y:H-7,'text-anchor':'middle'})+`>${num(x)}</text>`}
+  for(let i=Math.ceil(y0/dy);i*dy<=y1;i++){const y=i*dy;g+=el('path',{d:`M${m.l} ${Y(y)}H${W-m.r}`,stroke:'var(--grat)'})+'/>';if(i)g+=el('text',{x:ay+(ay>W-50?-5:5),y:Y(y)-3,'text-anchor':ay>W-50?'end':'start'})+`>${num(y)}</text>`}}
+  g+=el('path',{d:`M${m.l} ${ax}H${W-m.r}M${ay} ${m.t}V${H-m.b}`,stroke:'var(--ref)','stroke-width':1.5})+'/>';
+  v.innerHTML=`<g fill="var(--lab)" font-size="13" font-family="Barlow,sans-serif">${g}${o.items(X,Y,W,H,ax)}</g>`;
+}
+const curve=(f,X,Y,x0,x1,col,w=3,dash='',n=1200)=>{let d='',p=null;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=f(x);d+=(p===null?'M':'L')+X(x).toFixed(1)+' '+Y(y).toFixed(1);p=y}
+  return el('path',{d,fill:'none',stroke:col,'stroke-width':w,'stroke-dasharray':dash,'stroke-linejoin':'round'})+'/>'};
+const stem=(n,y,X,Y,col,r=5)=>el('path',{d:`M${X(n)} ${Y(0)}V${Y(y)}`,stroke:col,'stroke-width':3})+'/>'+el('circle',{cx:X(n),cy:Y(y),r,fill:col})+'/>';
+
+// ---- 1. continuas ----
+const sig={tri:{f:t=>t>=-1&&t<1?t+1:t>=1&&t<3?3-t:0,p:[[-1,'arranca'],[1,'máximo'],[3,'termina']],n:'h'},
+ caj:{f:t=>Math.abs(t)<.5?1:0,p:[[-.5,'sube'],[.5,'baja']],n:'⊓'},
+ ram:{f:t=>t>=0&&t<2?t:0,p:[[0,'arranca'],[2,'salto']],n:'r'},
+ exp:{f:t=>t>=0?Math.exp(-t):0,p:[[0,'salto']],n:'g'}};
+const lin=(s,A,a,b)=>t=>A*sig[s].f(a*t+b);
+const arg=(a,b,v='t')=>(a===0?'':a===1?v:a===-1?'−'+v:num(a)+v)+(b||a===0?(a===0?num(b):(b>0?' + ':' − ')+num(Math.abs(b))):'');
+const amp=A=>A===1?'':A===-1?'−':num(A)+'·';
+const same=(f,g)=>{for(let t=-40;t<=40;t+=.0137)if(Math.abs(f(t)-g(t))>1e-6)return false;return true};
+const pre=[['a','lin',1,1,1],['b','lin',1,2,-3],['c','lin',2,-.5,-5],['d','lin',1,.5,0,true],['e','cuad'],['f','imp'],['g','par']];
+function dc(){
+  const s=sig[S.cs],n=s.n,isL=S.cm==='lin',{cA:A,ca:a,cb:b}=S;
+  $('cL').hidden=$('cSteps').hidden=$('cTab').hidden=!isL;
+  let f,name,say,prev=s.f,win=t=>S.cw?(t>=-2&&t<2?1:0):1;
+  if(isL){
+    const fact=S.cr==='fact'&&a!==0,b1=fact?0:b,a1=fact?a:1;
+    const st=[[s.f,`${n}(t)`],[lin(S.cs,1,a1,b1),`${n}(${arg(a1,b1)})`],[t=>A*s.f(a*t+b)*win(t),`${amp(A)}${n}(${arg(a,b)})${S.cw?' · ventana':''}`]];
+    [f,name]=st[S.step];
+    const e=[];
+    if(a===0)say='Con a = 0 el argumento no depende de t: la señal queda constante.';
+    else{
+      if(a<0)e.push('refleja');
+      if(Math.abs(a)>1)e.push(`comprime por ${num(Math.abs(a))}`);
+      if(Math.abs(a)<1)e.push(`expande por ${num(1/Math.abs(a))}`);
+      const c=-b/a;if(b)e.push(`corre ${num(Math.abs(c))} a la ${c>0?'derecha':'izquierda'}`);
+      if(A!==1)e.push(`multiplica la altura por ${num(A)}`);
+      const ff=a!==1&&b?` Con factor común: ${amp(A)}${n}(${a===-1?'−':num(a)}(t ${b/a>0?'+':'−'} ${num(Math.abs(b/a))})).`:'';
+      say=e.length?`En orden: ${e.join(', ')}.${ff}`:'Es la señal original. Mové los controles.';
+      if(S.step===0)say='Punto de partida: la señal original.';
+      if(S.step===1)say=fact?`Etapa 1: se reemplaza t por ${arg(a,0)}. Cada punto se acerca o se aleja del origen.`:b?`Etapa 1: se corre ${num(Math.abs(b))} a la ${b<0?'derecha':'izquierda'}. Después falta escalar respecto de t = 0.`:'Etapa 1: b = 0, no hay nada que correr.';
+    }
+    $('cN').innerHTML=a===0?'<tr><td colspan="2">El argumento es siempre '+num(b)+'</td></tr>':s.p.map(([p,q])=>`<tr><td>${num(p)} (${q})</td><td>${num((p-b)/a)}</td></tr>`).join('');
+    $('cE').innerHTML=['Original','Etapa 1','Resultado'].map((t,i)=>`<button data-s="${i}" aria-pressed="${S.step===i}">${t}</button>`).join('');
+  }else if(S.cm==='cuad'){f=t=>s.f(t*t);name=`${n}(t²)`;say='t² nunca es negativo: la parte de la señal con argumento negativo no se usa, y el resultado siempre es par.'}
+  else{const q=S.cm==='par'?1:-1;f=t=>(s.f(t)+q*s.f(-t))/2;name=`${q>0?'Par':'Impar'}{${n}(t)} = [${n}(t) ${q>0?'+':'−'} ${n}(−t)] / 2`;say=q>0?'Se promedia la señal con su espejo. El resultado es simétrico respecto del eje vertical.':'Se resta el espejo. El resultado es simétrico respecto del origen y siempre pasa por 0 en t = 0 (salvo saltos).'}
+  const G=S.goal,gf=G&&lin(G.s,G.A,G.a,G.b);
+  let R=5;const pts=s.p.map(p=>p[0]);
+  if(isL&&a)pts.push(...s.p.map(([p])=>(p-b)/a));
+  if(G)pts.push(...s.p.map(([p])=>(p-G.b)/G.a));
+  R=[5,8,12,18,30,50].find(r=>pts.every(p=>Math.abs(p)<r-.5))||50;
+  let hi=2.4,lo=0;for(let t=-R;t<=R;t+=R/300)for(const h of[f,s.f,gf])if(h){hi=Math.max(hi,h(t)*1.12);lo=Math.min(lo,h(t)*1.2)}
+  if(lo<0)lo=Math.min(lo,-.6);
+  $('cF').textContent=(S.cm==='lin'?'y(t) = ':'')+name;
+  plot('cP',{x0:-R,x1:R,y0:lo,y1:hi,items:(X,Y)=>curve(prev,X,Y,-R,R,'var(--ref)',2,'5 5')+(gf?curve(gf,X,Y,-R,R,'var(--ok)',3,'9 6'):'')+curve(f,X,Y,-R,R,'var(--tr)',3.5)
+    +(isL&&a&&S.step===2&&!S.cw?s.p.map(([p])=>{const t=(p-b)/a;return el('circle',{cx:X(t),cy:Y(A*s.f(p)),r:5,fill:'var(--tr)'})+'/>'}).join(''):'')});
+  $('cT').textContent=say+' En punteado, la señal original.';
+  $('cR').hidden=$('cX').hidden=!G;
+  if(G){const w=isL&&S.step===2&&!S.cw&&same(f,gf);$('cM').textContent=w?(S.shown?`Es ${amp(G.A)}${n}(${arg(G.a,G.b)}).`:`¡Coincide! Es ${amp(A)}${n}(${arg(a,b)}).`):'Objetivo en línea verde punteada. Pista: buscá primero el ancho (a) y después la posición (b).'}else $('cM').textContent='';
+  $('cK').innerHTML=pre.map(p=>`<button data-k="${p[0]}">${p[0]}) ${{a:'h(t+1)',b:'h(2t−3)',c:'2h(−½(t+10))',d:'h(t/2) recortada',e:'h(t²)',f:'Impar',g:'Par'}[p[0]]}</button>`).join('');
+}
+$('cK').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const p=pre.find(q=>q[0]===k);Object.assign(S,{cs:'tri',cm:p[1],step:2,cw:!!p[5],goal:null});if(p[1]==='lin')Object.assign(S,{cA:p[2],ca:p[3],cb:p[4]});draw()};
+$('cE').onclick=e=>{if(e.target.dataset.s){S.step=+e.target.dataset.s;draw();$('cE').children[S.step].focus()}};
+$('cD').onclick=()=>{const r=a=>a[Math.floor(Math.random()*a.length)];let G;do G={s:S.cs==='caj'||S.cs==='exp'?'tri':S.cs,A:r([1,2,-1]),a:r([-2,-1,-.5,.5,1,2]),b:r([-4,-3,-2,-1,0,1,2,3,4])};while(G.A===1&&G.a===1&&!G.b);Object.assign(S,{goal:G,cs:G.s,cm:'lin',cA:1,ca:1,cb:0,cw:false,step:2,shown:false});draw()};
+$('cR').onclick=()=>{const G=S.goal;Object.assign(S,{cs:G.s,cm:'lin',cA:G.A,ca:G.a,cb:G.b,cw:false,step:2,shown:true});draw()};
+$('cX').onclick=()=>{S.goal=null;draw()};
+
+// ---- 2. discretas ----
+const x=n=>Number.isInteger(n)?(S.x[n]||0):0;
+const dpre=[['a) x[n−1]','lin',1,-1],['b) x[2n]','lin',2,0],['c) x[n²]','cuad'],['d) x[−n−3]','lin',-1,-3],['e) Impar','imp'],['f) Par','par'],['g) x[n/2]','exp']];
+function dd(){
+  const m=S.dm,{da:a,db:b,dl:L}=S;
+  $('dL').hidden=m!=='lin';$('dLL').hidden=m!=='exp';
+  const f={lin:n=>x(a*n+b),exp:n=>n%L===0?x(n/L):0,cuad:n=>x(n*n),par:n=>(x(n)+x(-n))/2,imp:n=>(x(n)-x(-n))/2}[m];
+  const N=[...Array(17)].map((_,i)=>i-8),on=N.filter(n=>x(n));
+  const M=m==='exp'?8*L:m==='lin'&&a?Math.max(8,...on.map(n=>Math.ceil(Math.abs((n-b)/a))))+1:9;
+  const used=n=>m==='lin'?(a?Number.isInteger((n-b)/a):n===b):m==='cuad'?n>=0&&Number.isInteger(Math.sqrt(n)):true;
+  const lost=on.filter(n=>!used(n));
+  plot('dO',{x0:-8.7,x1:8.7,y0:-.15,y1:1.4,int:1,items:(X,Y)=>N.map(n=>stem(n,x(n),X,Y,x(n)&&!used(n)?'#ff6b5e':'var(--ref)')+(x(n)&&!used(n)?el('text',{x:X(n),y:Y(1)-9,'text-anchor':'middle'})+'>se pierde</text>':'')).join('')});
+  const q=[];for(let n=-M;n<=M;n++)q.push(n);
+  plot('dP',{x0:-M-.7,x1:M+.7,y0:m==='imp'?-.8:-.15,y1:m==='imp'?.8:1.4,int:1,items:(X,Y)=>q.map(n=>stem(n,f(n),X,Y,'var(--tr)',M>20?3.5:5)).join('')});
+  $('dF').textContent={lin:`y[n] = x[${arg(a,b,'n')}]`,exp:`y[n] = x[n/${L}] si n es múltiplo de ${L}, 0 si no`,cuad:'y[n] = x[n²]',par:'Par{x[n]}',imp:'Impar{x[n]}'}[m];
+  let t;
+  if(m==='lin'){t=a===0?'Con a = 0 se lee siempre la misma muestra: la señal es constante.':`Para cada n se lee la muestra ${arg(a,b,'n')}. En n = 0 se lee x[${num(b)}]; en n = 1, x[${num(a+b)}].`;
+    if(a&&Math.abs(a)>1)t+=lost.length?` Nadie lee n = ${lost.map(n=>num(n)).join(', ')}: esa información se pierde.`:' Esta vez no se perdió ninguna muestra no nula.'}
+  else t={exp:'Las muestras se separan y en los huecos se ponen ceros. No se pierde nada: el diezmado y[L·n] recupera x[n].',cuad:'Solo se leen las muestras 0, 1, 4, 9… El resultado es par.',par:'Promedio con el espejo. En n = 0 queda x[0].',imp:'Mitad de la resta con el espejo. En n = 0 siempre da 0.'}[m];
+  $('dT').textContent=t;
+  $('dB').innerHTML=N.map(n=>`<button id="dn${n}" data-n="${n}" aria-pressed="${!!x(n)}" aria-label="muestra ${n}">${num(n)}</button>`).join('')+'<button data-n="r">Volver al ejercicio 3</button>';
+  $('dK').innerHTML=dpre.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+}
+$('dB').onclick=e=>{const n=e.target.dataset.n;if(n===undefined)return;if(n==='r')S.x=Object.fromEntries([0,1,2,3,4].map(n=>[n,1]));else S.x[n]=S.x[n]?0:1;draw();$('dn'+n)?.focus()};
+$('dK').onclick=e=>{const p=dpre[e.target.dataset.i];if(!p)return;S.dm=p[1];if(p[1]==='lin'){S.da=p[2];S.db=p[3]}if(p[1]==='exp')S.dl=2;S.x=Object.fromEntries([0,1,2,3,4].map(n=>[n,1]));draw()};
+
+// ---- 3. delta ----
+const fe={cos:[t=>1.5+Math.cos(2*t),t=>1.5*t+Math.sin(2*t)/2],cua:[t=>t*t/2+.5,t=>t**3/6+t/2],ext:[t=>Math.exp(-t),t=>-Math.exp(-t)]};
+function de(){
+  const[f,F]=fe[S.ef],e=S.ee,t0=S.et,I=(F(t0+e)-F(t0))/e;
+  $('eI').textContent=num(I,4);$('eV').textContent=num(f(t0),4);$('eD').textContent=num(Math.abs(I-f(t0)),4);
+  const h=1/e,top=5.4;
+  plot('eP',{x0:-2,x1:4.2,y0:-.2,y1:top,items:(X,Y)=>{const y=Math.min(h,top);
+    return el('rect',{x:X(t0),y:Y(y),width:Math.max(2,X(t0+e)-X(t0)),height:Y(0)-Y(y),fill:'var(--tr)','fill-opacity':.35,stroke:'var(--tr)','stroke-width':2})+'/>'
+    +el('text',{x:X(t0+e)+8,y:Y(Math.min(h,top-.3))+5})+`>alto 1/ε = ${num(h)}${h>top?' (sigue hacia arriba)':''}</text>`
+    +curve(t=>Math.min(f(t),top),X,Y,-2,4.2,'var(--ref)',3)+el('circle',{cx:X(t0),cy:Y(f(t0)),r:6,fill:'var(--ok)'})+'/>'}});
+  const t=S.gt,A=2*t,r=t>1.5?1:t<-1.5?-1:0;
+  plot('gA',{x0:-7,x1:7,y0:-1,y1:2,bare:1,items:(X,Y,W,H)=>{const c=r<0?'#ff6b5e':'var(--ok)',s=Math.sign(t)||1;
+    let g='';for(let i=-6;i<=6;i++)g+=el('text',{x:X(i),y:H-4,'text-anchor':'middle'})+`>${num(i)}</text>`;
+    g+=el('path',{d:`M${X(3)} ${Y(0)}V${Y(1.5)}m-6 10l6 -10l6 10`,fill:'none',stroke:'var(--tr)','stroke-width':3})+'/>'+el('text',{x:X(3)+10,y:Y(1.4)})+'>δ(τ − 3)</text>';
+    if(Math.abs(t)>.04)g+=el('path',{d:`M${X(-A)} ${Y(.35)}H${X(A)}m${-9*s} -7l${9*s} 7l${-9*s} 7`,fill:'none',stroke:c,'stroke-width':4})+'/>'+el('text',{x:X(-A),y:Y(.35)-14,'text-anchor':'middle'})+'>desde −2t</text>';return g}});
+  plot('gB',{x0:-3.2,x1:3.2,y0:-1.5,y1:1.6,items:(X,Y)=>[[-3.2,-1.5,-1],[-1.5,1.5,0],[1.5,3.2,1]].map(([a,b,y])=>el('path',{d:`M${X(a)} ${Y(y)}H${X(b)}`,stroke:'var(--tr)','stroke-width':4})+'/>').join('')+el('circle',{cx:X(t),cy:Y(r),r:7,fill:'var(--ok)'})+'/>'});
+  $('gT').textContent=Math.abs(Math.abs(t)-1.5)<.01?'El límite cae justo sobre la delta: es el caso borde, donde el escalón salta y la integral no queda definida.':t>1.5?`Se integra de ${num(-A)} a ${num(A)}, de izquierda a derecha. La delta en 3 queda adentro: da 1.`:t<-1.5?`Se integra de ${num(-A)} a ${num(A)}: de derecha a izquierda. La delta queda adentro, pero se la recorre al revés: da −1.`:`El intervalo entre ${num(-Math.abs(A))} y ${num(Math.abs(A))} no llega hasta 3: da 0.`;
+}
+
+// ---- 4. periodicidad ----
+const gcd=(a,b)=>b?gcd(b,a%b):a;let tm=null;
+function dp(){
+  const fr=S.pm==='fr',g=gcd(S.pn,S.pd),N=S.pd/g,m=S.pn/g,O=fr?2*PI*S.pn/S.pd:S.po,K=S.pk;
+  $('pFr').hidden=!fr;$('pRa').hidden=fr;
+  $('pF').textContent=fr?`e^(jΩn), Ω = 2π·${S.pn}/${S.pd} ≈ ${num(O,3)}`:`e^(jΩn), Ω = ${num(O)}`;
+  const last=K-1;
+  plot('pC',{square:1,bare:1,items:(X,Y)=>{let s=el('ellipse',{cx:X(0),cy:Y(0),rx:X(1)-X(0),ry:Y(0)-Y(1),fill:'none',stroke:'var(--ref)','stroke-width':1.5})+'/>';
+    for(let n=0;n<K;n++)s+=el('circle',{cx:X(Math.cos(O*n)),cy:Y(Math.sin(O*n)),r:K>80?3:4.5,fill:'var(--tr)'})+'/>';
+    s+=el('path',{d:`M${X(0)} ${Y(0)}L${X(Math.cos(O*last))} ${Y(Math.sin(O*last))}`,stroke:'var(--ok)','stroke-width':3})+'/>';
+    return s+el('text',{x:X(1)-8,y:Y(0)+17,'text-anchor':'end'})+'>n = 0</text>'}});
+  const w=Math.min(Math.max(K,12),64),a=Math.max(0,K-w);
+  plot('pS',{x0:a-.7,x1:a+w,y0:-1.25,y1:1.25,int:1,items:(X,Y)=>{let s=curve(t=>Math.cos(O*t),X,Y,a,a+w-.5,'var(--grat)',2,'',Math.max(600,Math.ceil(w*O*4)));for(let n=a;n<K;n++){const hit=fr&&n%N===0;s+=stem(n,Math.cos(O*n),X,Y,hit?'var(--ok)':'var(--tr)',w>40?3:4)}return s}});
+  let t;
+  if(fr){t=`Periódica: Ω/2π = ${m}/${N}, racional. El período fundamental es N = ${N}: ${N===1?'el punto no se mueve':`${N} puntos distintos en ${m} vuelta${m>1?'s':''}`}.`;
+    if(g>1)t+=` La fracción ${S.pn}/${S.pd} se simplifica.`;
+    if(S.pn>S.pd&&S.pn%S.pd)t+=` Sumarle 2π a Ω no cambia nada: da las mismas muestras que Ω = 2π·${S.pn%S.pd}/${S.pd}.`}
+  else{let bd=9,bn=0;for(let n=1;n<K;n++){const d=Math.hypot(Math.cos(O*n)-1,Math.sin(O*n));if(d<bd){bd=d;bn=n}}
+    t=`Aperiódica: Ω/2π = ${num(O)}/(2π) es irracional. La senoidal de fondo se repite cada ${num(2*PI/O)}, y ningún múltiplo de ese número es entero.`+(K>2?` Entre las ${K} muestras, la que más se acerca al punto inicial es n = ${bn}, a distancia ${num(bd,4)}. Nunca llega a 0.`:'')}
+  $('pT').textContent=t;$('pG').textContent=tm?'Detener':'Animar';
+}
+const stop=()=>{clearInterval(tm);tm=null};
+$('pG').onclick=()=>{if(tm)stop();else{S.pk=1;tm=setInterval(()=>{if(S.pk>=120)stop();else S.pk++;draw()},140)}draw()};
+$('v-periodo').addEventListener('click',e=>{const p=e.target.dataset?.p?.split(',');if(!p)return;stop();S.pm=p[0];if(p[0]==='fr'){S.pn=+p[1];S.pd=+p[2]}else S.po=+p[1];draw()});
+
+// ---- 5. energía ----
+const en={
+ u:{h:'|u(t)|²',s:t=>t>=0?1:0,v:T=>[T,.5,.5],l:['∞','1/2','1/2'],t:'Está prendida la mitad del tiempo: la potencia es 1/2 para cualquier ventana, y la energía crece sin límite. Es una señal de potencia.'},
+ sen:{h:'|2·sen(πt)|²',s:t=>4*Math.sin(PI*t)**2,v:T=>{const E=4*(T-Math.sin(2*PI*T)/(2*PI));return[E,E/(2*T),0]},l:['∞','A²/2 = 2','0'],t:'sen² promedia 1/2, así que la potencia es A²/2. Acá A = 2. La media es 0 porque cada semiciclo positivo cancela uno negativo.'},
+ cis:{h:'|2·e^(j6πt)|²',s:()=>4,v:T=>[8*T,4,Math.sin(6*PI*T)/(3*PI*T)],l:['∞','4','0'],t:'El módulo es constante aunque el punto gire. Por eso la potencia es 4 en cualquier ventana.'},
+ geo:{d:1,h:'|(1/2)ⁿ·u[n]|²',s:n=>n>=0?.25**n:0,v:N=>{const E=(1-.25**(N+1))/.75;return[E,E/(2*N+1),(2-.5**N)/(2*N+1)]},l:['4/3','0','0'],t:'Casi toda la energía está en las primeras muestras: enseguida llega a 4/3 y se queda ahí. Repartida en una ventana cada vez más larga, la potencia tiende a 0. Es una señal de energía.'},
+ tren:{d:1,h:'|x[n]|², con x = 3 en los múltiplos de 3',s:n=>n%3===0?9:0,v:N=>{const c=2*Math.floor(N/3)+1;return[9*c,9*c/(2*N+1),3*c/(2*N+1)]},l:['∞','3','1'],t:'Un 9 cada tres muestras: en promedio, 3. Con ventanas chicas oscila, porque a veces entra un múltiplo de 3 de más. Al agrandarla se estabiliza.'},
+ ram:{h:'|3t·[u(t) − u(t−2)]|²',s:t=>t>=0&&t<2?9*t*t:0,v:T=>{const q=Math.min(T,2),E=3*q**3;return[E,E/(2*T),1.5*q*q/(2*T)]},l:['24','0','0'],t:'Desde que la ventana cubre [0, 2), la energía es 24 y no cambia más. La potencia cae como 24/(2T).'}};
+function dn(){
+  const s=en[S.ns],T=S.nt,[E,P,V]=s.v(T),L=s.d?'N':'T';
+  $('nH').textContent=s.h;$('nE').textContent=num(E,3);$('nW').textContent=num(P,4);$('nV').textContent=num(V,4);
+  const R=Math.max(6,T*1.25);let top=1;for(let t=-R;t<=R;t+=s.d?1:.05)top=Math.max(top,s.s(s.d?Math.round(t):t));if(S.ns==='ram')top=36;
+  plot('nP',{x0:-R,x1:R,y0:-top*.05,y1:top*1.2,int:s.d,items:(X,Y,W,H)=>{let g=el('rect',{x:X(-T),y:16,width:X(T)-X(-T),height:H-40,fill:'var(--ref)','fill-opacity':.14})+'/>'+el('path',{d:`M${X(-T)} 16V${H-24}M${X(T)} 16V${H-24}`,stroke:'var(--ok)','stroke-width':2,'stroke-dasharray':'5 4'})+'/>';
+    if(s.d){for(let n=-Math.floor(R);n<=R;n++)g+=stem(n,s.s(n),X,Y,Math.abs(n)<=T?'var(--tr)':'var(--grat)',R>30?2.5:4)}
+    else{const k=2600;let d=`M${X(-T)} ${Y(0)}`;for(let i=0;i<=k;i++){const t=-T+2*T*i/k;d+=`L${X(t).toFixed(1)} ${Y(s.s(t)).toFixed(1)}`}g+=el('path',{d:d+`L${X(T)} ${Y(0)}Z`,fill:'var(--tr)','fill-opacity':.3})+'/>'+curve(s.s,X,Y,-R,R,'var(--tr)',2.5,'',2600)}
+    return g}});
+  const tr=(id,i,c)=>{const pts=[];for(let q=1;q<=60;q+=s.d?1:.25)pts.push([q,s.v(q)[i]]);const M=Math.max(...pts.map(p=>p[1]))*1.15;
+    plot(id,{x0:0,x1:61,y0:0,y1:M,items:(X,Y,W)=>el('path',{d:pts.map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(''),fill:'none',stroke:'var(--tr)','stroke-width':3})+'/>'+el('circle',{cx:X(T),cy:Y(s.v(T)[i]),r:6,fill:'var(--ok)'})+'/>'+el('text',{x:W-16,y:14,'text-anchor':'end'})+`>${c} según ${L}</text>`})};
+  tr('n1',0,'Energía');tr('n2',1,'Potencia');
+  $('nL').innerHTML=['Energía Eₓ','Potencia Pₓ','Valor medio x̄'].map((k,i)=>`<tr><td>${k}</td><td><b>${s.l[i]}</b></td></tr>`).join('');
+  $('nT').textContent=s.t;
+}
+
+// ---- común ----
+const dr={continuas:dc,discretas:dd,delta:de,periodo:dp,energia:dn};
+const cur=()=>views.includes(location.hash.slice(1))?location.hash.slice(1):'continuas';
+function draw(){
+  for(const k of ctr){const e=$(k);if(e.type==='checkbox')e.checked=S[k];else e.value=S[k];const o=$(k+'-v');if(o)o.textContent=k==='nt'?`${en[S.ns].d?'N':'T'} = ${S[k]}`:num(S[k])}
+  dr[cur()]();
+}
+function route(){const c=cur();if(c!=='periodo')stop();for(const v of views)$('v-'+v).hidden=v!==c;for(const a of $('nav').children)a.hash==='#'+c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');draw()}
+document.addEventListener('input',e=>{const k=e.target.id;if(!ctr.includes(k))return;S[k]=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value;
+  if(k[0]==='c'){if(k!=='cr')S.step=2;S.shown=false;if(k==='cs')S.goal=null}if(k==='pk')stop();draw()});
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const ro=new ResizeObserver(()=>dr[cur()]());
+window.claude?.hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&typeof d==='object')Object.assign(S,d);route();ro.observe($('nav'))};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+window.__lab={S,draw,en,same,lin,sig}; // para las pruebas
+}
+</script></body></html>

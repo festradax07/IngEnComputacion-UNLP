@@ -1,0 +1,85 @@
+% Estilo común para las guías resueltas del repo.
+% Uso, desde Materia/resueltos/P1/:  \usepackage{../../../Plantilla-LaTeX/resueltos}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands,es-noquoting]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[a4paper,margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{enumitem,booktabs,fancyhdr,listings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks,linkcolor=azul,urlcolor=azul]{hyperref}
+
+\definecolor{azul}{HTML}{1F4E79}
+\definecolor{rojo}{HTML}{B03A2E}
+\definecolor{verde}{HTML}{2E7D4F}
+\definecolor{ocre}{HTML}{9A6A00}
+\definecolor{violeta}{HTML}{6A3D8F}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+
+% ---------- cajas ----------
+\newtcolorbox{enunciado}{enhanced,breakable,colback=azul!5,colframe=azul!5,
+  borderline west={3pt}{0pt}{azul},sharp corners,boxrule=0pt,left=9pt,before skip=8pt,after skip=8pt}
+\newcommand{\cajachica}[2]{\newtcolorbox{#1}{enhanced,breakable,colback=#2!6,colframe=#2!6,
+  borderline west={3pt}{0pt}{#2},sharp corners,boxrule=0pt,left=9pt,top=3pt,bottom=3pt,
+  before upper={\textbf{\textcolor{#2}{\csname titulo#1\endcsname}}\ }}}
+\newcommand{\tituloerror}{Error típico.}
+\newcommand{\tituloverifica}{Verificación.}
+\newcommand{\tituloojo}{Ojo.}
+\cajachica{error}{rojo}
+\cajachica{verifica}{verde}
+\cajachica{ojo}{ocre}
+% \begin{idea} ... : qué está pasando, en palabras, antes de hacer cuentas
+\newcommand{\tituloidea}{La idea.}
+\cajachica{idea}{azul}
+% \begin{recordar}{Mate D: tema} ... : repaso corto de otra materia
+\newtcolorbox{recordar}[1]{enhanced,colback=violeta!5,colframe=violeta!45,boxrule=.5pt,arc=2pt,
+  top=4pt,bottom=4pt,before skip=8pt,after skip=8pt,
+  before upper={\textbf{\textcolor{violeta}{Repaso de #1.}}\ }}
+% \begin{pasos} \item ... : pasos numerados
+\newlist{pasos}{enumerate}{1}
+\setlist[pasos]{label=\textbf{\textcolor{azul}{Paso \arabic*.}},leftmargin=*,itemsep=5pt,topsep=5pt}
+
+% \ejercicio{número}{título}{temas}{dificultad 1-3}
+\newcommand{\ejercicio}[4]{\section*{Ejercicio #1. #2}%
+  \addcontentsline{toc}{subsection}{Ejercicio #1. #2}%
+  \vspace{-6pt}{\small\textcolor{black!60}{Temas: #3\quad|\quad Dificultad: #4 de 3}}\par}
+\newcommand{\inciso}[1]{\par\medskip\textbf{\textcolor{azul}{#1)}}\ }
+\newcommand{\resultado}[1]{\tcboxmath[enhanced,colback=verde!7,colframe=verde!60,boxrule=.5pt,
+  left=3pt,right=3pt,top=2pt,bottom=2pt,nobeforeafter]{#1}}
+
+% ---------- gráficos ----------
+\pgfplotsset{
+  senal/.style={width=6.9cm,height=4.1cm,axis lines=middle,axis line style={-stealth,black!70},
+    tick label style={font=\scriptsize},xlabel style={anchor=west,at={(ticklabel* cs:1)}},
+    ylabel style={anchor=south,at={(ticklabel* cs:1)}},title style={font=\small,yshift=-3pt},
+    /pgf/number format/use comma,
+    label style={font=\small},grid=major,grid style={black!8},clip=false},
+  traza/.style={azul,very thick,mark=none},
+  base/.style={black!35,thick,dashed,mark=none},
+  vid/.style={ycomb,azul,thick,mark=*,mark size=1.7pt},
+}
+
+% ---------- código ----------
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces,breaklines,
+  backgroundcolor=\color{black!4},frame=none,commentstyle=\color{verde},keywordstyle=\color{azul},
+  showstringspaces=false,upquote=true,inputencoding=utf8,extendedchars=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1}
+
+% ---------- matemática ----------
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\DeclareMathOperator{\Par}{Par}
+\DeclareMathOperator{\Impar}{Impar}
+\newcommand{\cajon}{\sqcap}
+\renewcommand{\Re}{\operatorname{Re}}
+
+\pagestyle{fancy}\fancyhf{}\cfoot{\thepage}
+\newcommand{\encabezado}[2]{\lhead{\small #1}\rhead{\small #2}}
