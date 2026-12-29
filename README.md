@@ -11,3 +11,22 @@
 | 4to Año | 🔄 En progreso | ![0%](https://progress-bar.dev/20) |
 | 5to Año | 🚀 🔄 En progreso | ![10%](https://progress-bar.dev/10) |
 
+
+## 🧭 **Estudiar con este repo**
+
+**Prácticas resueltas paso a paso.** Están en la carpeta `resueltos/` de cada materia. La primera es
+[Introducción al Procesamiento de Señales](Introduccion-al-Procesamiento-de-Señales/resueltos/README.md), práctica 1.
+
+**Skill `ingenieria` para [Claude Code](https://claude.com/claude-code).** Cloná el repo, abrí Claude Code en la carpeta y
+pedile lo que necesites, o escribí `/ingenieria`:
+
+- «No me sale el ejercicio 3 de esta práctica, guiame» (da pistas antes que la solución)
+- «Resolveme este parcial paso a paso y armame el PDF»
+- «Armame una hoja de repaso de Electrotecnia»
+
+Usa un enfoque para los ejercicios de ciencias (modelo, cuenta, unidades) y otro para los de informática (mecanismo, traza,
+qué pasa cuando algo falla). Los PDF necesitan LaTeX y las verificaciones, Python. Puede equivocarse: ante la duda, vale
+el material de la cátedra.
+
+Está inspirada en [estudio-skill](https://github.com/MatiasGuaymas/estudio-skill), de Matías Guaymas, que además organiza el
+material, analiza clases grabadas y toma simulacros. Se pueden usar juntas.

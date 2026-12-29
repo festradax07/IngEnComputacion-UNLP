@@ -1,0 +1,11 @@
+% Extras para guías de ciencias. Se carga después de resueltos.sty
+\usepackage{circuitikz}
+\usetikzlibrary{arrows.meta,calc,decorations.markings,patterns}
+% \un{10}{k\Omega} -> 10 kΩ (en modo texto o matemático)
+\newcommand{\un}[2]{\ensuremath{#1\,\mathrm{#2}}}
+\tikzset{
+  region/.style={fill=azul!15,draw=azul,thick},
+  vector/.style={-{Stealth[length=2.6mm]},very thick,rojo},
+  carga/.style={circle,draw=rojo,fill=rojo!12,thick,inner sep=1pt,minimum size=6mm,font=\small},
+  gaussiana/.style={draw=ocre,thick,dashed},
+}

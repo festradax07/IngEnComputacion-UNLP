@@ -1,0 +1,25 @@
+% Extras para guías de informática. Se carga después de resueltos.sty
+\usetikzlibrary{arrows.meta,positioning,automata,calc}
+\newcommand{\un}[2]{\ensuremath{#1\,\mathrm{#2}}}
+% \bits{0101 1010}
+\newcommand{\bits}[1]{\texttt{#1}}
+\tikzset{
+  nodo/.style={draw=azul,fill=azul!8,thick,rounded corners=2pt,minimum width=1.6cm,minimum height=7mm,align=center,font=\small},
+  estado/.style={circle,draw=azul,fill=azul!8,thick,minimum size=11mm,align=center,font=\small},
+  msj/.style={-{Stealth[length=2.4mm]},thick,azul},
+  msjperdido/.style={thick,rojo,dashed},
+  rotulo/.style={font=\footnotesize,fill=white,inner sep=1.5pt},
+}
+% Diagramas de secuencia: el tiempo avanza hacia abajo. Usar dentro de tikzpicture.
+% \actores{A/Emisor,B/Receptor}{6}        columnas (id/nombre) y largo de la línea de tiempo
+% \mensaje{A}{0.5}{B}{1.2}{trama 0}       sale de A en t=0.5 y llega a B en t=1.2
+% \perdido{B}{2}{A}{2.7}{ACK 1}           se pierde en el camino
+% \evento{B}{1.2}{right}{entrega}         nota al costado
+\newcommand{\sepactores}{5}
+\newcommand{\actores}[2]{\foreach \i/\n [count=\k from 0] in {#1}{%
+  \coordinate (sec-\i) at (\k*\sepactores,0);
+  \node[nodo] at (\k*\sepactores,.55){\n};
+  \draw[black!45,thick,-{Stealth}] (sec-\i)--++(0,-#2);}}
+\newcommand{\mensaje}[5]{\draw[msj] ($(sec-#1)+(0,-#2)$)--node[rotulo,sloped,pos=.5]{#5}($(sec-#3)+(0,-#4)$);}
+\newcommand{\perdido}[5]{\draw[msjperdido] ($(sec-#1)+(0,-#2)$)--node[rotulo,sloped,pos=.45]{#5}($(sec-#1)!.62!(sec-#3)+(0,{-#2-.62*(#4-#2)})$) node[rojo,font=\bfseries]{$\times$};}
+\newcommand{\evento}[4]{\node[#3,font=\footnotesize,align=left,outer sep=3pt] at ($(sec-#1)+(0,-#2)$){#4};}
