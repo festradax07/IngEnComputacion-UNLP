@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Laboratorio de convolución</title>
+<meta name="claude:search" content="Laboratorio interactivo de convolución, práctica 3 de Introducción al Procesamiento de Señales. Se desliza una señal sobre otra y se ve el área que da la salida, en continuo y en discreto; se superponen respuestas al impulso, se prueba un promedio móvil, se recorren retardos de las formas directas I y II y se practica con un desafío. Parece la pantalla de un osciloscopio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8e4da,#1d1b18);--ink:light-dark(#1f1d1a,#efeae0);--soft:light-dark(#5b564c,#b5ad9f);
+--key:light-dark(#fbf9f4,#2b2824);--line:light-dark(#bdb6a7,#4a453d);--hot:light-dark(#b8371a,#ff8a66);--on:light-dark(#fff,#1d1b18);
+--scr:#0f3d44;--grat:#2a5c63;--tr:#ffb199;--ref:#9cc7cb;--lab:#d8ecec;--ok:#c9f2a0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+main,header{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+header{padding-top:22px}
+h1{font:700 clamp(32px,5vw,44px)/1.05 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 14px}
+h2{font:700 27px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+nav a{flex:none;padding:10px 16px;min-height:44px;border-radius:6px;background:var(--key);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+nav a[aria-current=page]{background:var(--hot);border-color:var(--hot);color:var(--on)}
+section{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px 28px;padding:12px 0 48px}
+section[hidden]{display:none}
+section>.top{grid-column:1/-1}
+.scr{background:var(--scr);border-radius:14px;padding:12px;color:var(--lab)}
+.scr svg{display:block;width:100%;height:330px}
+.scr svg.s{height:230px}
+.scr h3{font:600 16px/1.3 Barlow,sans-serif;margin:4px 6px}
+.f{font:600 clamp(19px,2.6vw,25px)/1.3 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--tr);margin:4px 6px 8px;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}
+label{display:block;font-weight:600;margin-bottom:10px}
+label output{float:right;color:var(--hot)}
+input[type=range]{width:100%;height:36px;accent-color:var(--hot);display:block;margin:0}
+select{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--key);color:var(--ink);padding:0 10px;margin-top:4px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--hot)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;min-width:44px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--key);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+table{border-collapse:collapse;width:100%;margin:0 0 14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--soft)}
+.say{font-size:18px;border-top:2px solid var(--ink);padding-top:10px;margin-top:4px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px}
+.big b{display:block;font:700 clamp(22px,3vw,32px)/1.1 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--tr)}
+.big span{font-size:14px}
+footer{max-width:1240px;margin:auto;padding:0 max(16px,3vw) 32px;color:var(--soft);font-size:15px}
+@media(max-width:640px){section{grid-template-columns:minmax(0,1fr)}.scr svg{height:260px}.scr svg.s{height:190px}}
+details{border-top:1px solid var(--line);padding:10px 0;max-width:72ch}summary{cursor:pointer;font-weight:600;min-height:32px}details p{margin:6px 0 4px}
+.dudas{grid-column:1/-1}.v{font-weight:600;border-radius:8px;padding:10px 12px;border:2px solid var(--line);margin:0 0 12px}.v.no{border-color:var(--hot)}.v.si{border-color:light-dark(#2e7d4f,#8fd6a5)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px}.chips span{padding:6px 10px;border-radius:6px;background:var(--grat);color:var(--lab);font-variant-numeric:tabular-nums}.chips span.m{background:var(--tr);color:#1f1d1a;font-weight:700}
+.ley{font-size:15px;margin:4px 6px}.ley b{color:var(--tr)}.ley i{color:var(--ok);font-style:normal;font-weight:600}
+.num{display:block;font:inherit;width:100%;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--key);color:var(--ink);padding:0 10px;margin-top:4px}button:disabled{opacity:.45;cursor:default}
+</style></head><body>
+<header><h1>Laboratorio de convolución</h1>
+<nav aria-label="Temas" id="nav"><a href="#convolucion">Convolución</a><a href="#superposicion">Superposición</a><a href="#promedio">Promedio móvil</a><a href="#realizacion">Realización</a><a href="#desafio">Desafío</a></nav></header>
+<main>
+<section id="v-convolucion">
+ <div class="scr"><h3 id="cH1"></h3><svg class="s" id="cX" role="img" aria-label="Señal fija y ventana reflejada"></svg>
+  <h3 id="cH2"></h3><svg class="s" id="cP" role="img" aria-label="Producto de las dos señales"></svg>
+  <div class="f" id="cF"></div><svg class="s" id="cY" role="img" aria-label="Resultado de la convolución"></svg></div>
+ <div>
+  <div class="keys" id="cD" role="group" aria-label="Tipo de señal"><button id="cDc" data-d="c">Continua</button><button id="cDd" data-d="d">Discreta</button></div>
+  <label>Caso de la práctica<select id="cc"></select></label>
+  <label><span id="cN">Posición t</span> <output id="ct-v"></output><input type="range" id="ct" min="-5" max="7" step="0.05"></label>
+  <div class="keys"><button id="cG">Deslizar la ventana</button></div>
+  <label class="chk"><input type="checkbox" id="cs">Intercambiar x y h</label>
+  <p class="say" id="cT"></p>
+  <h2>Controles de diez segundos</h2>
+  <table><thead><tr><th></th><th>x</th><th>h</th><th>y</th></tr></thead><tbody id="cB"></tbody></table>
+ </div>
+ <div class="dudas"><h2>Dudas frecuentes</h2>
+  <details><summary>¿Por qué hay que reflejar h?</summary><p>Porque la muestra de entrada que llegó hace más tiempo está multiplicada por el valor de h más viejo. Mirando desde t hacia atrás en la entrada, h se recorre hacia adelante. Si graficás h(t−σ) en función de σ, queda espejada.</p></details>
+  <details><summary>¿Cómo sé dónde cambia la fórmula?</summary><p>Cada vez que un borde de la ventana cruza un quiebre de la señal fija. En 3b v los quiebres son −2, −1 y 0. Movés t y el texto de la derecha te dice entre qué límites se integra.</p></details>
+  <details><summary>¿Da lo mismo cuál dejo fija?</summary><p>Sí, la convolución es conmutativa. Marcá «Intercambiar x y h»: cambian los dos gráficos de arriba y el de abajo queda igual. En papel conviene deslizar la más simple.</p></details>
+  <details><summary>¿Cómo se ve una delta acá?</summary><p>Como una flecha con su área al lado. Al deslizarla no barre ninguna superficie: lee el valor de la otra señal en un punto. Por eso convolucionar con una delta corrida es solo correr.</p></details>
+ </div>
+</section>
+
+<section id="v-superposicion" hidden>
+ <div class="scr"><h3>Entrada x[n]: cada muestra es una delta con su color</h3><svg class="s" id="sX" role="img" aria-label="Entrada"></svg>
+  <h3>Respuesta a cada delta, por separado</h3><svg id="sR" role="img" aria-label="Respuestas individuales"></svg>
+  <h3>Suma de las respuestas: y[n]</h3><svg class="s" id="sY" role="img" aria-label="Salida apilada"></svg></div>
+ <div>
+  <label>Sistema<select id="ss"><option value="1a">1a: h = ½, ¼</option><option value="2e">2e: variante, h̄[n,k]</option><option value="4d">4d: h = 0, 1, 2, 1</option><option value="exp">Exponencial: 0,5ⁿ u[n]</option></select></label>
+  <div class="keys" id="sK"><button data-x="0,1,1,0.5">1a: x₂</button><button data-x="1,1">1a: x₃</button><button data-x="0,1,1,1">2e</button><button data-x="0,0,1,2">4d</button></div>
+  <h2>Armar tu entrada</h2><div id="sS"></div>
+  <p class="say" id="sT"></p>
+ </div>
+ <div class="dudas"><h2>Dudas frecuentes</h2>
+  <details><summary>¿Qué tiene que ver esto con la ventana deslizante?</summary><p>Es la misma suma, leída de otra forma. Acá se mira por filas: cada muestra de entrada, qué deja en toda la salida. La ventana deslizante mira por columnas: para un n fijo, cuánto aportan todas las entradas.</p></details>
+  <details><summary>¿Por qué en 2e no se puede convolucionar?</summary><p>Porque la respuesta cambia de forma según cuándo llega la delta: la de k = 0 tiene dos muestras, la de k = 2 tiene cinco y la mitad de altura. No hay una única h que correr. Superponer sí se puede, porque el sistema es lineal.</p></details>
+ </div>
+</section>
+
+<section id="v-promedio" hidden>
+ <div class="scr"><h3>Entrada: A + sen(2πn/K), con la ventana</h3><svg class="s" id="mX" role="img" aria-label="Entrada con ventana"></svg>
+  <h3>Salida del promedio</h3><svg class="s" id="mY" role="img" aria-label="Salida"></svg>
+  <h3>Cuánto deja pasar según el período K</h3><svg class="s" id="mD" role="img" aria-label="Factor D en función de K"></svg></div>
+ <div>
+  <label>N (ventana de 2N+1) <output id="mn-v"></output><input type="range" id="mn" min="0" max="8" step="1"></label>
+  <label>Período K del seno <output id="mk-v"></output><input type="range" id="mk" min="3" max="24" step="1"></label>
+  <label>Constante A <output id="ma-v"></output><input type="range" id="ma" min="-2" max="2" step="0.5"></label>
+  <label>Posición n <output id="mp-v"></output><input type="range" id="mp" min="-10" max="14" step="1"></label>
+  <label class="chk"><input type="checkbox" id="mc">Versión causal (espera N muestras)</label>
+  <p class="say" id="mT"></p>
+ </div>
+ <div class="dudas"><h2>Dudas frecuentes</h2>
+  <details><summary>¿Por qué desaparece justo cuando K = 2N+1?</summary><p>Porque la ventana cubre un período exacto: cada valor positivo tiene su opuesto adentro. También desaparece si la ventana cubre dos o más períodos enteros, por ejemplo N = 7 (15 muestras) y K = 5 o K = 3.</p></details>
+  <details><summary>¿Qué significa que D sea negativo?</summary><p>Que el seno sale invertido: donde la entrada tiene un máximo, la salida tiene un mínimo. La amplitud es |D|.</p></details>
+ </div>
+</section>
+
+<section id="v-realizacion" hidden>
+ <div class="scr"><div class="f" id="zE"></div>
+  <h3>Forma I: retardos de x y retardos de y</h3><p class="ley">Guarda x:</p><div class="chips" id="z1"></div><p class="ley">Guarda y:</p><div class="chips" id="z2"></div>
+  <h3>Forma II: una sola cadena, guarda v</h3><div class="chips" id="z3"></div>
+  <p class="ley" id="zC"></p>
+  <h3>Salida y[n]</h3><svg class="s" id="zY" role="img" aria-label="Salida"></svg></div>
+ <div>
+  <label>Sistema del ejercicio 6<select id="zs"><option value="S1">S1: 2y[n] + y[n−1] − 4y[n−3] = x[n] + 3x[n−5]</option><option value="S2">S2: y[n] = x[n] − x[n−1] + 2x[n−2] − 3x[n−4]</option><option value="PM">Promedio de 5, forma recursiva</option></select></label>
+  <label>Entrada<select id="zx"><option value="del">Impulso δ[n] (la salida es h)</option><option value="esc">Escalón u[n]</option></select></label>
+  <div class="keys"><button id="zA">Retroceder</button><button id="zB">Avanzar una muestra</button><button id="zR">Reiniciar</button></div>
+  <div class="big" id="zG" style="margin:0 0 12px"></div>
+  <p class="say" id="zT"></p>
+ </div>
+ <div class="dudas"><h2>Dudas frecuentes</h2>
+  <details><summary>¿Por qué las dos formas dan lo mismo?</summary><p>La forma I es una cascada: primero la parte de x y después la de y. Como las dos mitades son lineales e invariantes, se pueden cambiar de orden. Ahí las dos cadenas de retardos reciben la misma señal v, y una sobra.</p></details>
+  <details><summary>¿FIR o IIR se ve en el dibujo?</summary><p>No del todo. Sin realimentación seguro es FIR. Con realimentación casi siempre es IIR, pero cargá el promedio recursivo: usa y[n−1] y su respuesta al impulso termina en la quinta muestra.</p></details>
+ </div>
+</section>
+
+<section id="v-desafio" hidden>
+ <div><h2>Desafío: convolucioná en papel</h2><div class="scr"><div class="f" id="qF"></div><svg class="s" id="qX" role="img" aria-label="x y h"></svg><div id="qYb" hidden><h3>Solución</h3><svg class="s" id="qY" role="img" aria-label="Solución"></svg></div></div></div>
+ <div>
+  <label>¿En qué n empieza y? <input class="num" type="number" id="q0" inputmode="numeric"></label>
+  <label>¿En qué n termina? <input class="num" type="number" id="q1" inputmode="numeric"></label>
+  <label>¿Cuánto suman todas las muestras de y? <input class="num" type="number" id="q2" inputmode="numeric"></label>
+  <label><span id="q3l"></span> <input class="num" type="number" id="q3" inputmode="numeric"></label>
+  <div class="keys"><button id="qC">Corregir</button><button id="qN">Otras señales</button><button id="qV">Ver la solución</button></div>
+  <p class="say" id="qM" role="status"></p>
+ </div>
+ <div class="dudas"><h2>Un orden que ayuda</h2><details open><summary>Primero los controles, después la cuenta</summary><p>1. Comienzo de y: suma de los comienzos. Final: suma de los finales.</p><p>2. Suma de y: producto de las sumas de x y de h.</p><p>3. Recién ahí, las muestras. Hacé una fila por cada muestra de x, corrida y multiplicada, y sumá por columnas.</p></details></div>
+</section>
+</main>
+<footer>Acompaña la guía resuelta de la práctica 3 de Introducción al Procesamiento de Señales (UNLP). Material hecho por alumnos, no por la cátedra.</footer>
+<script>
+{
+const $=i=>document.getElementById(i),PI=Math.PI;
+const num=(x,d=2)=>{const r=+x.toFixed(d);return String(r===0?0:r).replace('.',',').replace('-','−')};
+// ---- gráficos ----
+const el=(t,a)=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}`;
+function plot(id,o){ // o: x0,x1,y0,y1,items(X,Y)->string
+  const v=$(id),W=v.clientWidth,H=v.clientHeight;if(!W)return;
+  const m={l:14,r:14,t:16,b:24};
+  let{x0,x1,y0,y1}=o;
+  if(o.square){const s=Math.min(W-28,H-40)/2,q=(W-28)/2/s,r=(H-40)/2/s;x0=-1.25*q;x1=1.25*q;y0=-1.25*r;y1=1.25*r}
+  const X=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>H-m.b-(y-y0)/(y1-y0)*(H-m.t-m.b);
+  const st=(a,n)=>{const r=a/n,p=10**Math.floor(Math.log10(r)),q=r/p;return p*(q<=1?1:q<=2?2:q<=5?5:10)};
+  let g='';const dx=o.int?Math.max(1,st(x1-x0,W/60)):st(x1-x0,W/60),dy=st(y1-y0,H/55);
+  const ax=Math.min(H-m.b,Math.max(m.t,Y(0))),ay=Math.min(W-m.r,Math.max(m.l,X(0)));
+  if(!o.bare){
+  for(let i=Math.ceil(x0/dx);i*dx<=x1;i++){const x=i*dx;g+=el('path',{d:`M${X(x)} ${m.t}V${H-m.b}`,stroke:'var(--grat)'})+'/>';g+=el('text',{x:X(x),y:H-7,'text-anchor':'middle'})+`>${num(x)}</text>`}
+  for(let i=Math.ceil(y0/dy);i*dy<=y1;i++){const y=i*dy;g+=el('path',{d:`M${m.l} ${Y(y)}H${W-m.r}`,stroke:'var(--grat)'})+'/>';if(i)g+=el('text',{x:ay+(ay>W-50?-5:5),y:Y(y)-3,'text-anchor':ay>W-50?'end':'start'})+`>${num(y)}</text>`}}
+  g+=el('path',{d:`M${m.l} ${ax}H${W-m.r}M${ay} ${m.t}V${H-m.b}`,stroke:'var(--ref)','stroke-width':1.5})+'/>';
+  v.innerHTML=`<g fill="var(--lab)" font-size="13" font-family="Barlow,sans-serif">${g}${o.items(X,Y,W,H,ax)}</g>`;
+}
+const curve=(f,X,Y,x0,x1,col,w=3,dash='',n=1200)=>{let d='',p=null;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=f(x);d+=(p===null?'M':'L')+X(x).toFixed(1)+' '+Y(y).toFixed(1);p=y}
+  return el('path',{d,fill:'none',stroke:col,'stroke-width':w,'stroke-dasharray':dash,'stroke-linejoin':'round'})+'/>'};
+const stem=(n,y,X,Y,col,r=5)=>el('path',{d:`M${X(n)} ${Y(0)}V${Y(y)}`,stroke:col,'stroke-width':3})+'/>'+el('circle',{cx:X(n),cy:Y(y),r,fill:col})+'/>';
+const S={cd:'c',cc:'v',ct:0,cs:false,ss:'1a',x:[0,1,1,.5,0],mn:2,mk:7,ma:1,mp:0,mc:false,zs:'S1',zx:'del',zn:0,q:null,qa:{},qv:false};
+const ctr=['cc','ct','cs','ss','mn','mk','ma','mp','mc','zs','zx'],fmt={},on={};
+const pn=v=>v<0?`(${num(v,3)})`:num(v,3);
+const COL=['#ffb199','#c9f2a0','#8fd3ff','#ffe08a','#e2b6ff'];
+const lim=vs=>{const lo=Math.min(0,...vs),hi=Math.max(0,...vs),d=Math.max(hi-lo,.5);return[lo-(lo<0?.18*d:.06*d),hi+.22*d]};
+const area=(f,X,Y,a,b,col)=>{let d=`M${X(a)} ${Y(0)}`;for(let i=0;i<=400;i++){const x=a+(b-a)*i/400;d+=`L${X(x).toFixed(1)} ${Y(f(x)).toFixed(1)}`}return el('path',{d:d+`L${X(b)} ${Y(0)}Z`,fill:col,'fill-opacity':.45})+'/>'};
+const flecha=(t,a,X,Y,col)=>{const y=Y(a),s=a<0?-1:1;return el('path',{d:`M${X(t)} ${Y(0)}V${y}M${X(t)-6} ${y+9*s}L${X(t)} ${y}L${X(t)+6} ${y+9*s}`,stroke:col,'stroke-width':3,fill:'none'})+'/>'+el('text',{x:X(t)+9,y:y+(s>0?10:-2)})+`>${num(a)}</text>`};
+
+// ---- 1. convolución. Señal: {f, a, b, q: quiebres} o {d:[[instante, área]]} ----
+const caj=(c=0,w=1)=>({f:t=>Math.abs(t-c)<w/2?1:0,a:c-w/2,b:c+w/2,q:[c-w/2,c+w/2]});
+const tri=(c,A)=>({f:t=>A*Math.max(0,1-Math.abs(t-c)),a:c-1,b:c+1,q:[c-1,c,c+1]});
+const ex=a=>({f:t=>t>=0?Math.exp(-a*t):0,a:0,b:Infinity,q:[0]});
+const sinc=t=>Math.abs(t)<1e-9?1:Math.sin(PI*t)/(PI*t),T=(t,c)=>Math.max(0,1-Math.abs(t-c));
+const CC={
+ i:{n:'3b i: sinc(t) y δ(t)',x:{f:sinc,a:-Infinity,b:Infinity,q:[],A:1},h:{d:[[0,1]]},y:sinc,A:1},
+ ii:{n:'3b ii: ⊓(t) y ⊓(t−1)',x:caj(),h:caj(1),y:t=>T(t,1),A:1},
+ iii:{n:'3b iii: ⊓(t) y ⊓(t/2)',x:caj(),h:caj(0,2),y:t=>Math.max(0,Math.min(1,1.5-Math.abs(t))),A:2},
+ v:{n:'3b v: 2∧(t+1) y ⊓(t−1)',x:tri(-1,2),h:caj(1),y:t=>Math.abs(t)<.5?1.5-2*t*t:Math.abs(t)<1.5?(Math.abs(t)-1.5)**2:0,A:2},
+ vi:{n:'3b vi: 2∧(t+1) y dos deltas',x:tri(-1,2),h:{d:[[.5,1],[1.5,-1]]},y:t=>2*T(t,-.5)-2*T(t,.5),A:0},
+ viii:{n:'3b viii: e^(−t)u(t) y e^(−3t)u(t)',x:ex(1),h:ex(3),y:t=>t>0?(Math.exp(-t)-Math.exp(-3*t))/2:0,A:1/3},
+ igual:{n:'3b viii: α = β = 2',x:ex(2),h:ex(2),y:t=>t>0?t*Math.exp(-2*t):0,A:.25}};
+CC.viii.x.A=1;CC.viii.h.A=1/3;CC.igual.x.A=CC.igual.h.A=.5;
+const V=(n0,v)=>({n0,v}),at=(s,n)=>s.f?s.f(n):s.v[n-s.n0]??0;
+const CD={
+ v5:{n:'4a v: ⊓₃[n] y ⊓₃[n−1]',x:V(-1,[1,1,1]),h:V(0,[1,1,1])},
+ v4:{n:'4a iv: u[n] y n·⊓₇[n]',x:{f:n=>+(n>=0),n0:0},h:V(-3,[-3,-2,-1,0,1,2,3])},
+ v3:{n:'4a iii: 1 y ⊓₅[n]',x:{f:()=>1},h:V(-2,[1,1,1,1,1])},
+ v2:{n:'4a ii: δ[n+2] y a⁻ⁿu[−n], a = 0,6',x:V(-2,[1]),h:{f:n=>n<=0?.6**-n:0,n1:0,S:2.5}},
+ d4:{n:'4d: x = 1, 2 y h = 1, 2, 1',x:V(1,[1,2]),h:V(1,[1,2,1])},
+ s7:{n:'7a: cajón de 11 y triángulo de 19',x:V(-5,Array(11).fill(1)),h:V(-9,[...Array(19)].map((_,i)=>10-Math.abs(i-9)))}};
+const ini=s=>s.f?(s.n0??-Infinity):s.n0,fin=s=>s.f?(s.n1??Infinity):s.n0+s.v.length-1,sumv=s=>s.f?(s.S??Infinity):s.v.reduce((a,b)=>a+b,0);
+function cvd(x,h,n){let s=0;const a=Math.max(ini(x),n-fin(h),-90),b=Math.min(fin(x),n-ini(h),90);for(let k=a;k<=b;k++)s+=at(x,k)*at(h,n-k);return s}
+const fillC=()=>{const C=S.cd==='c'?CC:CD;if(!C[S.cc])S.cc=Object.keys(C)[0];$('cc').innerHTML=Object.keys(C).map(k=>`<option value="${k}">${C[k].n}</option>`).join('');$('cDc').setAttribute('aria-pressed',S.cd==='c');$('cDd').setAttribute('aria-pressed',S.cd==='d')};
+const rg=(a,b)=>a===-Infinity&&b===Infinity?'infinito':a===-Infinity?`hasta ${num(b)}`:b===Infinity?`desde ${num(a)}`:a===b?`en ${num(a)}`:`${num(a)} a ${num(b)}`;
+let tm=null;
+function dr1(){
+  const c=S.cd==='c',C=(c?CC:CD)[S.cc],e=$('ct');const R=c?[-4,5]:S.cc==='s7'?[-16,16]:[-8,8];
+  e.min=R[0];e.max=R[1];e.step=c?.05:1;S.ct=Math.max(R[0],Math.min(R[1],c?S.ct:Math.round(S.ct)));e.value=S.ct;$('ct-v').textContent=num(S.ct);
+  const t=S.ct,[x,h]=S.cs?[C.h,C.x]:[C.x,C.h],nx=S.cs?'h':'x',nh=S.cs?'x':'h',v=c?'σ':'k';
+  $('cN').textContent=c?'Posición t':'Posición n';$('cG').textContent=tm?'Detener':'Deslizar la ventana';
+  $('cH1').innerHTML=c?`Fija: ${nx}(σ). Móvil: ${nh}(t−σ), en naranja`:`Fija: ${nx}[k]. Móvil: ${nh}[n−k], en naranja`;
+  const x0=c?-4:R[0]-.6,x1=c?5:R[1]+.6;
+  const ry=(a,b)=>`<td>${a}</td>`;
+  if(c){
+    const w=x.d?null:h.d?null:s=>x.f(s)*h.f(t-s),g=x.d||h.d?null:1,N=[...Array(451)].map((_,i)=>-4+i*.02);
+    const pts=s=>s.d?s.d.map(q=>q[1]):N.map(s.f);
+    const [a,b]=lim([...pts(x),...pts(h)]);
+    plot('cX',{x0,x1,y0:a,y1:b,items:(X,Y)=>(x.d?x.d.map(q=>flecha(q[0],q[1],X,Y,'var(--ref)')).join(''):curve(x.f,X,Y,x0,x1,'var(--ref)'))+(h.d?h.d.filter(q=>t-q[0]>=x0&&t-q[0]<=x1).map(q=>flecha(t-q[0],q[1],X,Y,'var(--tr)')).join(''):curve(s=>h.f(t-s),X,Y,x0,x1,'var(--tr)'))+el('path',{d:`M${X(t)} 16V${Y(a)}`,stroke:'var(--lab)','stroke-dasharray':'4 5'})+'/>'+el('text',{x:X(t)+4,y:26})+'>t</text>'});
+    const del=x.d?x.d.map(q=>[q[0],q[1]*h.f(t-q[0])]):h.d?h.d.map(q=>[t-q[0],q[1]*x.f(t-q[0])]):null;
+    const[p,q]=lim(del?del.map(z=>z[1]).concat(pts(C.x.d?C.h:C.x)):N.map(w));
+    $('cH2').textContent=del?'Producto: quedan deltas. y(t) es la suma de sus áreas':'Producto. y(t) es el área pintada';
+    plot('cP',{x0,x1,y0:p,y1:Math.max(q,.6),items:(X,Y)=>del?del.filter(z=>z[0]>=x0&&z[0]<=x1).map(z=>flecha(z[0],z[1],X,Y,'var(--ok)')).join(''):area(w,X,Y,x0,x1,'var(--ok)')+curve(w,X,Y,x0,x1,'var(--ok)',2)});
+    const[l,m]=lim(N.map(C.y));
+    plot('cY',{x0,x1,y0:l,y1:m,items:(X,Y)=>curve(C.y,X,Y,x0,x1,'var(--grat)',3)+curve(C.y,X,Y,x0,Math.max(x0+.001,t),'var(--tr)')+el('circle',{cx:X(t),cy:Y(C.y(t)),r:7,fill:'var(--ok)'})+'/>'});
+    $('cF').textContent=`y(${num(t)}) = ${num(C.y(t),3)}`;
+    let s;if(del)s='Con deltas no se integra: cada una lee el valor de la otra señal en un punto.';
+    else{const A=t-h.b,B=t-h.a,lo=Math.max(x.a,A),hi=Math.min(x.b,B);s=lo>=hi?'No se tocan: el producto es 0 y la salida también.':`La ventana ocupa de ${A===-Infinity?'−∞':num(A)} a ${num(B)}. Se pisan de ${num(lo)} a ${num(hi)}: esos son los límites de la integral.`;const k=x.q.filter(z=>z>lo+1e-9&&z<hi-1e-9);if(k.length)s+=` En ${k.map(z=>num(z)).join(' y ')} la señal fija cambia de fórmula: hay que partir la integral.`}
+    $('cT').textContent=s;
+    const su=s=>s.d?[Math.min(...s.d.map(q=>q[0])),Math.max(...s.d.map(q=>q[0]))]:[s.a,s.b],X=su(C.x),H=su(C.h),ar=s=>s.A??(s.d?s.d.reduce((a,q)=>a+q[1],0):N.reduce((a,z)=>a+s.f(z+.01)*.02,0));
+    const Ax=ar(C.x),Ah=ar(C.h);
+    $('cB').innerHTML=`<tr><th>Soporte</th><td>${rg(...X)}</td><td>${rg(...H)}</td><td>${rg(X[0]+H[0],X[1]+H[1])}</td></tr><tr><th>Largo</th><td>${X[1]-X[0]===Infinity?'∞':num(X[1]-X[0])}</td><td>${H[1]-H[0]===Infinity?'∞':num(H[1]-H[0])}</td><td>${X[1]-X[0]+H[1]-H[0]===Infinity?'∞':num(X[1]-X[0]+H[1]-H[0])}</td></tr><tr><th>Área</th><td>${num(Ax)}</td><td>${num(Ah)}</td><td>${num(Ax*Ah)}</td></tr>`;
+  }else{
+    const N=[];for(let n=R[0];n<=R[1];n++)N.push(n);const y=n=>cvd(C.x,C.h,n),pr=k=>at(x,k)*at(h,t-k);
+    const[a,b]=lim([...N.map(k=>at(x,k)),...N.map(k=>at(h,k))]);
+    plot('cX',{x0,x1,y0:a,y1:b,int:1,items:(X,Y)=>N.map(k=>{const z=X(1)-X(0),o=Math.min(5,z/5);return stem(k,at(x,k),q=>X(q)-o,Y,'var(--ref)',4)+stem(k,at(h,t-k),q=>X(q)+o,Y,'var(--tr)',4)}).join('')});
+    $('cH2').textContent='Producto muestra a muestra. y[n] es la suma';
+    const[p,q]=lim(N.map(pr));plot('cP',{x0,x1,y0:p,y1:Math.max(q,.6),int:1,items:(X,Y)=>N.map(k=>stem(k,pr(k),X,Y,'var(--ok)')).join('')});
+    const[l,m]=lim(N.map(y));plot('cY',{x0,x1,y0:l,y1:m,int:1,items:(X,Y)=>N.map(k=>stem(k,y(k),X,Y,k===t?'var(--ok)':k<t?'var(--tr)':'var(--grat)',k===t?7:5)).join('')});
+    const lo=Math.max(ini(x),t-fin(h)),hi=Math.min(fin(x),t-ini(h)),ks=[];for(let k=lo;k<=hi&&ks.length<12;k++)ks.push(k);
+    $('cF').textContent=`y[${num(t)}] = ${num(y(t),3)}`;
+    $('cT').textContent=lo>hi?'No se tocan: todos los productos son 0.':lo===-Infinity?`La ventana se pisa con infinitas muestras; las de valor despreciable no se ven.`:`Se pisan en k de ${num(lo)} a ${num(hi)}. ${ks.length<=7?`Cuenta: ${ks.map(k=>`${pn(at(x,k))}·${pn(at(h,t-k))}`).join(' + ')} = ${num(y(t),3)}.`:`Son ${hi-lo+1} productos.`}`;
+    const nz=N.filter(n=>Math.abs(y(n))>1e-9),L=s=>s.f?'∞':s.v.length,Sx=sumv(C.x),Sh=sumv(C.h),inf=C.x.f||C.h.f;
+    $('cB').innerHTML=`<tr><th>Soporte</th><td>${rg(ini(C.x),fin(C.x))}</td><td>${rg(ini(C.h),fin(C.h))}</td><td>${S.cc==='v4'?'−3 a 2':rg(ini(C.x)+ini(C.h),fin(C.x)+fin(C.h))}</td></tr><tr><th>Muestras</th><td>${L(C.x)}</td><td>${L(C.h)}</td><td>${S.cc==='v4'?'6, por cancelación':inf?'∞':nz.length}</td></tr><tr><th>Suma</th><td>${Sx===Infinity?'∞':num(Sx)}</td><td>${num(Sh)}</td><td>${Sx===Infinity?(S.cc==='v4'?num(N.reduce((a,n)=>a+y(n),0))+' (la regla no aplica)':'∞'):num(Sx*Sh)}</td></tr>`;
+  }
+}
+const stop=()=>{clearInterval(tm);tm=null};on.ct=stop;on.cc=()=>{stop();const C=S.cd==='c'?CC:CD;S.ct=S.cc==='v5'||S.cc==='ii'?1:S.cc==='d4'?4:0};
+$('cD').onclick=e=>{const d=e.target.dataset.d;if(!d)return;stop();S.cd=d;fillC();on.cc();draw()};
+$('cG').onclick=()=>{if(tm)stop();else{const e=$('ct');S.ct=+e.min;tm=setInterval(()=>{if(S.ct>=+e.max||cur()!=='convolucion')stop();else S.ct=+(S.ct+ +e.step).toFixed(2);draw()},S.cd==='c'?45:380)}draw()};
+
+// ---- 2. superposición. La entrada va de n = -1 a 3 ----
+const HB={'1a':(n,k)=>({0:.5,1:.25}[n-k]||0),'2e':(n,k)=>k===0?+(n>=-1&&n<=0):n>=k-1&&n<=k+3?1/k:0,'4d':(n,k)=>({1:1,2:2,3:1}[n-k]||0),exp:(n,k)=>n>=k?.5**(n-k):0};
+$('sS').innerHTML=[-1,0,1,2,3].map((k,i)=>`<label>x[${num(k)}] <output id="sx${i}-v"></output><input type="range" id="sx${i}" min="-2" max="3" step="0.5"></label>`).join('');
+const resp=n=>S.x.map((v,i)=>v*HB[S.ss](n,i-1));
+function dr2(){
+  const N=[...Array(13)].map((_,i)=>i-3),x0=-3.6,x1=9.6;S.x.forEach((v,i)=>{$('sx'+i).value=v;$('sx'+i+'-v').textContent=num(v)});
+  const[a,b]=lim(S.x);plot('sX',{x0,x1,y0:a,y1:b,int:1,items:(X,Y)=>S.x.map((v,i)=>stem(i-1,v,X,Y,COL[i],6)).join('')});
+  const ac=S.x.map((v,i)=>i).filter(i=>S.x[i]),r=N.map(resp),mx=Math.max(.5,...r.flat().map(Math.abs));
+  plot('sR',{x0,x1,y0:0,y1:1,int:1,bare:1,items:(X,Y,W,H)=>{const fila=(H-50)/Math.max(1,ac.length);return ac.map((i,j)=>{const base=16+fila*(j+.62),e=fila*.5/mx;return el('path',{d:`M14 ${base}H${W-14}`,stroke:'var(--grat)'})+'/>'+N.map((n,q)=>{const v=r[q][i],y=base-v*e;return el('path',{d:`M${X(n)} ${base}V${y}`,stroke:COL[i],'stroke-width':3})+'/>'+el('circle',{cx:X(n),cy:y,r:v?5:2.5,fill:COL[i]})+'/>'+(v?el('text',{x:X(n)+7,y:y+4})+`>${num(v,3)}</text>`:'')}).join('')+el('text',{x:16,y:base-6})+`>k = ${num(i-1)}</text>`}).join('')+N.map(n=>el('text',{x:X(n),y:H-7,'text-anchor':'middle'})+`>${num(n)}</text>`).join('')}});
+  const y=r.map(q=>q.reduce((a,b)=>a+b,0)),pos=r.map(q=>q.reduce((a,b)=>a+Math.max(0,b),0)),neg=r.map(q=>q.reduce((a,b)=>a+Math.min(0,b),0));const[c,d]=lim([...pos,...neg]);
+  plot('sY',{x0,x1,y0:c,y1:d,int:1,items:(X,Y)=>N.map((n,q)=>{let p=0,m=0;return r[q].map((v,i)=>{if(!v)return'';const z=v>0?p:m;if(v>0)p+=v;else m+=v;return el('rect',{x:X(n)-7,width:14,y:Math.min(Y(z),Y(z+v)),height:Math.abs(Y(z+v)-Y(z)),fill:COL[i]})+'/>'}).join('')+el('circle',{cx:X(n),cy:Y(y[q]),r:4,fill:'#fff'})+'/>'}).join('')});
+  const nz=N.map((n,q)=>[n,y[q]]).filter(z=>Math.abs(z[1])>1e-9);
+  $('sT').textContent=(nz.length?`y vale ${nz.map(z=>num(z[1],3)).join('; ')}${S.ss==='exp'?'…':''} a partir de n = ${num(nz[0][0])}.`:'Entrada nula, salida nula.')+(S.ss==='2e'?' Las respuestas no son la misma señal corrida: el sistema es variante.':' Todas las respuestas son la misma h, corrida y escalada: el sistema es invariante.');
+}
+$('sK').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.x.split(',').map(Number);S.x=[...v,0,0,0,0,0].slice(0,5);S.ss=b.textContent.slice(0,2);draw()};
+$('sS').oninput=e=>{S.x[+e.target.id[2]]=+e.target.value;draw()};
+
+// ---- 3. promedio ----
+const DK=(K,M)=>{let s=0;const N=(M-1)/2;for(let m=-N;m<=N;m++)s+=Math.cos(2*PI*m/K);return s/M};
+function dr3(){
+  const M=2*S.mn+1,r=S.mc?S.mn:0,x=n=>S.ma+Math.sin(2*PI*n/S.mk),y=n=>{let s=0;for(let m=-S.mn;m<=S.mn;m++)s+=x(n-r-m);return s/M},N=[...Array(33)].map((_,i)=>i-14),c=S.mp-r,D=DK(S.mk,M);
+  const L=[Math.min(-.3,S.ma-1.3),Math.max(.3,S.ma+1.5)];
+  const V=(id,f)=>plot(id,{x0:-14.6,x1:18.6,y0:L[0],y1:L[1],int:1,items:f});
+  V('mX',(X,Y,W,H)=>el('rect',{x:X(c-S.mn-.45),y:16,width:X(c+S.mn+.45)-X(c-S.mn-.45),height:H-40,fill:'var(--ok)','fill-opacity':.14,stroke:'var(--ok)'})+'/>'+N.map(n=>stem(n,x(n),X,Y,Math.abs(n-c)<=S.mn?'var(--ok)':'var(--ref)',4)).join('')+el('path',{d:`M${X(S.mp)} 16V${H-24}`,stroke:'var(--lab)','stroke-dasharray':'4 5'})+'/>');
+  V('mY',(X,Y)=>N.map(n=>stem(n,y(n),X,Y,n===S.mp?'var(--ok)':'var(--tr)',n===S.mp?7:4)).join(''));
+  const K=[...Array(22)].map((_,i)=>i+3);plot('mD',{x0:1.5,x1:24.8,y0:-.45,y1:1.2,int:1,items:(X,Y)=>K.map(k=>stem(k,DK(k,M),X,Y,k===S.mk?'var(--ok)':'var(--ref)',k===S.mk?7:4)).join('')});
+  $('mT').textContent=`Ventana de ${M}. El seno sale multiplicado por D = ${num(D,3)}. `+(Math.abs(D)<1e-9?`La ventana cubre ${M/S.mk} período${M/S.mk>1?'s':''} justo${M/S.mk>1?'s':''}: queda solo la constante A.`:D<0?'Es negativo: sale invertido.':D>.85?'Casi no se entera: la señal es lenta comparada con la ventana.':'Sale atenuado.')+(S.mn?(S.mc?` Causal: la ventana termina en n y la salida llega ${S.mn} muestra${S.mn>1?'s':''} tarde.`:' No causal: usa muestras posteriores a n.'):'');
+}
+
+// ---- 4. realización: una ecuación en diferencias, sus registros paso a paso ----
+const Z={S1:{a:[2,1,0,-4],b:[1,0,0,0,0,3]},S2:{a:[1],b:[1,-1,2,0,-3]},PM:{a:[1,-1],b:[.2,0,0,0,0,-.2]}};
+function simular(z,x,n){ // registros ANTES de procesar la muestra n, y la salida hasta n
+  const{a,b}=z,p=Math.max(a.length,b.length)-1;let rx=Array(b.length-1).fill(0),ry=Array(a.length-1).fill(0),rv=Array(p).fill(0),y1=[],y2=[],o;
+  for(let i=0;i<=n;i++){const xn=x(i);o={rx:[...rx],ry:[...ry],rv:[...rv],x:xn};
+    const w=b[0]*xn+rx.reduce((s,v,j)=>s+b[j+1]*v,0),y=(w-ry.reduce((s,v,j)=>s+a[j+1]*v,0))/a[0];
+    const v=(xn-a.slice(1).reduce((s,c,j)=>s+c*rv[j],0))/a[0],q=b[0]*v+b.slice(1).reduce((s,c,j)=>s+c*rv[j],0);
+    o.v=v;o.y1=y;o.y2=q;y1.push(y);y2.push(q);rx=[xn,...rx].slice(0,rx.length);ry=[y,...ry].slice(0,ry.length);rv=[v,...rv].slice(0,p)}
+  return{...o,Y1:y1,Y2:y2}}
+function dr4(){
+  const z=Z[S.zs],n=S.zn,x=S.zx==='del'?i=>+(i===0):i=>+(i>=0),o=simular(z,x,n),ch=(r,c,s)=>r.length?r.map((v,i)=>`<span class="${c[i+1]?'m':''}">${s}[${num(n-i-1)}] = ${num(v,3)}</span>`).join(''):'<span>ninguno</span>';
+  $('z1').innerHTML=ch(o.rx,z.b,'x');$('z2').innerHTML=ch(o.ry,z.a,'y');$('z3').innerHTML=ch(o.rv,o.rv.map((_,i)=>0).concat(0).map((_,i)=>z.a[i]||z.b[i]),'v');
+  $('zC').innerHTML=`<b>Forma I: ${o.rx.length+o.ry.length} retardos. Forma II: ${o.rv.length}.</b> Resaltados, los que entran en la cuenta.`;
+  $('zE').textContent=`n = ${n}: entra ${num(o.x)}, sale ${num(o.y1,4)}`;
+  $('zG').innerHTML=`<div><b style="color:var(--hot)">${num(o.y1,4)}</b><span>y[${n}], forma I</span></div><div><b style="color:var(--hot)">${num(o.y2,4)}</b><span>y[${n}], forma II</span></div><div><b style="color:var(--hot)">${num(o.v,4)}</b><span>v[${n}]</span></div>`;
+  const N=[...Array(Math.max(13,n+1))].map((_,i)=>i),[a,b]=lim(o.Y1);plot('zY',{x0:-.8,x1:N.length-.2,y0:a,y1:b,int:1,items:(X,Y)=>o.Y1.map((v,i)=>stem(i,v,X,Y,i===n?'var(--ok)':'var(--tr)',i===n?7:5)).join('')});
+  $('zA').disabled=n===0;$('zB').disabled=n>=24;
+  $('zT').textContent={S1:n<5?'La salida vuelve a entrar por los retardos: el sistema se alimenta de sí mismo. Avanzá hasta n = 20 y mirá si se achica.':'La salida no se apaga y su tamaño crece: es IIR y no es estable.',S2:n<5?'No guarda ninguna y: las dos formas tienen la misma cadena.':S.zx==='del'?'La delta ya salió del último retardo: la respuesta al impulso terminó. Es FIR.':'Con el escalón se estabiliza en la suma de h, que es −1.',PM:n<5?'Usa y[n−1], o sea que tiene realimentación.':S.zx==='del'?'La muestra que sale de la ventana cancela justo lo acumulado: h termina. Es FIR aunque tenga realimentación.':'Con la ventana llena, el promedio de unos es 1.'}[S.zs];
+}
+on.zs=on.zx=()=>{S.zn=0};$('zA').onclick=()=>{S.zn=Math.max(0,S.zn-1);draw()};$('zB').onclick=()=>{S.zn=Math.min(24,S.zn+1);draw()};$('zR').onclick=()=>{S.zn=0;draw()};
+
+// ---- 5. desafío ----
+const ent=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function nueva(){const s=()=>{const L=ent(2,4),v=[...Array(L)].map(()=>ent(-2,3));if(!v[0])v[0]=1;if(!v[L-1])v[L-1]=2;return V(ent(-3,2),v)},x=s(),h=s();S.q={x,h,n:ent(ini(x)+ini(h)+1,fin(x)+fin(h)-1)};S.qa={};S.qv=false}
+const sol=()=>{const{x,h,n}=S.q;return[ini(x)+ini(h),fin(x)+fin(h),sumv(x)*sumv(h),cvd(x,h,n)]};
+function dr5(){
+  if(!S.q)nueva();const{x,h,n}=S.q,N=[...Array(25)].map((_,i)=>i-10),l=s=>`{${s.v.map(v=>num(v)).join('; ')}} desde n = ${num(s.n0)}`;
+  $('qF').innerHTML=`<span style="color:var(--ref)">x = ${l(x)}</span><br>h = ${l(h)}`;$('q3l').textContent=`¿Cuánto vale y[${num(n)}]?`;
+  const[a,b]=lim([...x.v,...h.v]);plot('qX',{x0:-7.6,x1:7.6,y0:a,y1:b,int:1,items:(X,Y)=>N.filter(k=>Math.abs(k)<8).map(k=>stem(k,at(x,k),q=>X(q)-5,Y,'var(--ref)',4)+stem(k,at(h,k),q=>X(q)+5,Y,'var(--tr)',4)).join('')});
+  $('qYb').hidden=!S.qv;if(S.qv){const y=k=>cvd(x,h,k),[c,d]=lim(N.map(y));plot('qY',{x0:-8.6,x1:12.6,y0:c,y1:d,int:1,items:(X,Y)=>N.filter(k=>k>=-8&&k<=12).map(k=>stem(k,y(k),X,Y,k===n?'var(--ok)':'var(--tr)')+(y(k)?el('text',{x:X(k)+7,y:Y(y(k))+4})+`>${num(y(k))}</text>`:'')).join('')})}
+  for(let i=0;i<4;i++)if(document.activeElement!==$('q'+i))$('q'+i).value=S.qa[i]??'';
+}
+for(let i=0;i<4;i++)$('q'+i).oninput=e=>{S.qa[i]=e.target.value};
+$('qC').onclick=()=>{const s=sol(),p=['el comienzo: se suman los comienzos','el final: se suman los finales','la suma: es el producto de las sumas',`y[${num(S.q.n)}]: hacé la tabla de copias corridas`],m=s.map((v,i)=>S.qa[i]!==undefined&&S.qa[i]!==''&&+S.qa[i]===v);$('qM').textContent=m.every(Boolean)?'Las cuatro bien.':`${m.filter(Boolean).length} de 4. Revisá ${p.filter((_,i)=>!m[i]).join('; ')}.`};
+$('qN').onclick=()=>{nueva();$('qM').textContent='';draw()};$('qV').onclick=()=>{S.qv=true;draw()};
+const dr={convolucion:dr1,superposicion:dr2,promedio:dr3,realizacion:dr4,desafio:dr5},pruebas={CC,CD,HB,cvd,simular,Z,DK,sol,resp};
+
+// ---- común ----
+const views=Object.keys(dr),cur=()=>views.includes(location.hash.slice(1))?location.hash.slice(1):views[0];
+function draw(){for(const k of ctr){const e=$(k);if(e.type==='checkbox')e.checked=S[k];else e.value=S[k];const o=$(k+'-v');if(o)o.textContent=(fmt[k]||num)(S[k])}dr[cur()]()}
+function route(){const c=cur();for(const v of views)$('v-'+v).hidden=v!==c;for(const a of $('nav').children)a.hash==='#'+c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');draw()}
+document.addEventListener('input',e=>{const k=e.target.id;if(!ctr.includes(k))return;S[k]=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value;(on[k]||(()=>{}))();draw()});
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const ro=new ResizeObserver(()=>dr[cur()]());
+window.claude?.hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&typeof d==='object')Object.assign(S,d);fillC();route();ro.observe($('nav'))};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+window.__lab={S,draw,...(typeof pruebas!=='undefined'?pruebas:{})}; // para las pruebas
+}
+</script></body></html>

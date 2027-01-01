@@ -1,0 +1,91 @@
+\documentclass[11pt,openany]{book}
+\usepackage{../../Plantilla-LaTeX/resueltos}
+\usepackage{../../Plantilla-LaTeX/areas/ciencias}
+\usepackage{../../Plantilla-LaTeX/areas/senales}
+\usepackage{array}
+\encabezado{Introducción al Procesamiento de Señales}{\nouppercase{\leftmark}}
+\setcounter{tocdepth}{1}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter. #1}{}}
+\hypersetup{pdftitle={IPS, el libro},bookmarksnumbered,allcolors=azul}
+
+% \ver{práctica}{ancla}{sección}{texto}: caja que lleva al interactivo de esa práctica
+\newcommand{\ver}[4]{\begin{labcaja}\textbf{\textcolor{ocre}{Movelo vos:}} \href{../resueltos/P#1/interactivo.html\##2}{laboratorio~#1, sección «#3»}. #4\end{labcaja}}
+% \practica{n}{texto}: enlace a la guía resuelta
+\newcommand{\practica}[2]{\begin{enunciado}\textbf{Para practicar:} \href{../resueltos/P#1/IPS-P#1-resuelta.pdf}{práctica~#1 resuelta}. #2\end{enunciado}}
+% definiciones: lo que hay que poder escribir de memoria
+\newcommand{\titulodefinicion}{Definición.}
+\cajachica{definicion}{azul}
+\newcommand{\tituloejemplo}{Ejemplo.}
+\cajachica{ejemplo}{verde}
+\newcommand{\titulodemo}{Demostración.}
+\colorlet{gris}{black!55}
+\cajachica{demo}{gris}
+% símbolos usados como nombre de función: sin espacio de operador
+\renewcommand{\cajon}{\mathord{\sqcap}}
+\renewcommand{\tri}{\mathord{\wedge}}
+% \diapos{2 a 7}: diapositivas del tema que cubre la sección
+\newcommand{\diapos}[1]{\par\nopagebreak{\small\textcolor{black!55}{Teoría del tema \thechapter, diap. #1.}}\par\nopagebreak}
+% \resumen: la hoja de repaso con la que cierra cada capítulo
+\newcommand{\resumen}{\clearpage\section{Resumen: lo importante}\label{res:\thechapter}}
+\newcommand{\preguntas}{\lugar{7cm}\section*{Autoevaluación}\addcontentsline{toc}{section}{Autoevaluación}Contestá sin mirar atrás. Las respuestas están al final del libro.}
+
+\begin{document}
+\frontmatter
+\begin{titlepage}\centering
+\vspace*{2.2cm}
+{\fontsize{30}{36}\selectfont\bfseries\textcolor{azul}{Introducción al\\[6pt]Procesamiento de Señales}\par}
+\vspace{.7cm}{\Large La teoría, explicada tema por tema\par}
+\vspace{1.3cm}
+\begin{tikzpicture}
+\begin{axis}[width=14cm,height=6.2cm,axis lines=none,xmin=-.2,xmax=12.4,ymin=-1.5,ymax=1.7,clip=false]
+\addplot[azul!35,very thick,domain=0:12.2,samples=200]{sin(deg(x*.9))+.45*sin(deg(x*2.1))};
+\addplot[ycomb,azul,thick,mark=*,mark size=2pt,domain=0:12,samples=31]{sin(deg(x*.9))+.45*sin(deg(x*2.1))};
+\addplot[black!50]coordinates{(-.2,0)(12.4,0)};
+\end{axis}\end{tikzpicture}
+\vfill
+{\large Capítulos 1 a 4: señales, sistemas, sistemas lineales y Fourier\par}
+\vspace{.4cm}{\small Ingeniería en Computación, UNLP. Basado en la teoría 2026 de la cátedra.\\Material de estudio hecho por alumnos, no por la cátedra.\par}
+\end{titlepage}
+
+\chapter*{Cómo usar este libro}
+Cada capítulo desarrolla un tema de la teoría: qué problema resuelve cada idea, su definición con la notación de la cátedra, la demostración, ejemplos resueltos y los errores habituales. Cierra con \textbf{Resumen: lo importante}, una hoja para repasar sin releer todo: páginas \pageref{res:1} (señales), \pageref{res:2} (sistemas), \pageref{res:3} (sistemas lineales) y \pageref{res:4} (frecuencia). Debajo de cada título dice qué diapositivas cubre, y al final hay una tabla con todas.
+
+\textbf{Un orden que funciona.} Leé el capítulo con lápiz, rehaciendo las demostraciones; mové el interactivo donde lo indica; intentá la práctica sin ayuda; y unos días después volvé al \emph{resumen} y a la \emph{autoevaluación}. En una primera lectura se pueden saltear las cajas grises.
+
+\textbf{Las cajas.} Azul: la idea o una definición. Verde: un ejemplo o una verificación. Gris: una demostración. Violeta: un repaso de otra materia. Ocre: una advertencia, o algo para mover. Rojo: un error típico.
+
+\textbf{Los interactivos.} Son páginas que se abren en el navegador, sin instalar nada. Los enlaces funcionan si tenés \textbf{la carpeta completa} de la materia, porque apuntan a los archivos de al lado. Si tu lector de PDF no los abre, entrá a mano:
+\begin{center}\small\renewcommand{\arraystretch}{1.3}\begin{tabular}{@{}lll@{}}\toprule
+Capítulo & Interactivo & Secciones\\\midrule
+\ref{cap:senales} & \texttt{resueltos/P1/interactivo.html} & Continuas, discretas, delta, periodicidad, energía\\
+\ref{cap:sistemas} & \texttt{resueltos/P2/interactivo.html} & Respuesta, pruebas, clasificar, cascada, mediana\\
+\ref{cap:lineales} & \texttt{resueltos/P3/interactivo.html} & Convolución, superposición, promedio, realización, desafío\\
+\ref{cap:fourier} & \texttt{resueltos/P4/interactivo.html} & Parecido, propiedades, serie, filtro, desafío\\\bottomrule
+\end{tabular}\end{center}
+
+\textbf{Notación de la cátedra}
+\begin{center}\small\renewcommand{\arraystretch}{1.25}\begin{tabular}{ll}\toprule
+SVIC, SVID & Señal de variable independiente continua, $x(t)$, y discreta, $x[n]$\\
+$u$, $\cajon$, $\tri$ & Escalón, cajón y triángulo\\
+$\delta(t)$, $\delta[n]$ & Delta de Dirac y delta de Kronecker\\
+$x_P$, $x_N$ & Partes par e impar («non»)\\
+$E_x$, $P_x$, $\langle x\rangle$ & Energía, potencia media y valor medio\\
+$\HH{\cdot}$ & Operador que representa a un sistema\\
+SLIT, SLID & Sistema lineal invariante en el tiempo, o al desplazamiento\\
+EA/SA & Estabilidad «entrada acotada, salida acotada»\\
+$h$, $*$ & Respuesta impulsional y convolución\\
+$x(t)\TF X(f)$ & $X$ es la transformada de Fourier (TF) de $x$\\
+$H(f)$, $c_k$ & Respuesta en frecuencia; coeficientes de la serie de Fourier (SF)\\
+$\peine$ & Peine: una delta en cada entero\\\bottomrule
+\end{tabular}\end{center}
+{\setlength{\parskip}{1pt}\tableofcontents}
+
+\mainmatter
+\input{capitulos/1-senales}
+\input{capitulos/2-sistemas}
+\input{capitulos/3-lineales}
+\input{capitulos/4-fourier}
+\backmatter
+\input{capitulos/respuestas}
+\input{capitulos/control}
+\end{document}

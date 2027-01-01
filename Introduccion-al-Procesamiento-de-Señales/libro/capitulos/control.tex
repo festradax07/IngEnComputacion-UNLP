@@ -1,0 +1,72 @@
+\chapter{Control: dónde está cada diapositiva}\label{cap:control}
+\markboth{Control}{}
+Para comprobar que no falte nada, y para estudiar con las dos cosas abiertas. Los números son los \textbf{impresos} en la diapositiva, que no siempre son los de la página del PDF.
+\newcommand{\tablacontrol}[1]{\begin{center}\small\renewcommand{\arraystretch}{1.15}\begin{tabular}{p{1.9cm}p{9.3cm}p{3.4cm}}\toprule Diapositivas & Contenido & En el libro\\\midrule #1\bottomrule\end{tabular}\end{center}}
+\newcommand{\se}[1]{sección \ref{#1}}
+\section*{Tema 1 (IPS2026\_Tema1)}
+\tablacontrol{1 a 5 & Presentación, cátedra, reglamento, contenidos & no corresponde\\
+6, 7 & Señal; error del lazo de GPS; señal más ruido & \se{sec:modelos}\\
+8 a 10 & Sistema; modelización; para qué & \se{sec:modelos}\\
+11 a 14 & Esquema moderno; muestreo y cuantización & \se{sec:digital}\\
+15 a 19 & Ejemplos: interferencia e imagen & \se{sec:digital} y \ref{sec:bloques}\\
+20 a 26 & Variables, rango, los cuatro tipos & \se{sec:clases}\\
+27 a 33 & Determinísticas, aleatorias, secuencias & \se{sec:clases}\\
+34 a 42 & Señales especiales, sinc y sind & \se{sec:especiales}\\
+43 a 47 & Deltas de Dirac y de Kronecker & \se{sec:deltas}\\
+48 a 58 & Transformaciones de la variable & \se{sec:transformar}\\
+59 a 62 & Partes par e impar & \se{sec:parimpar}\\
+63 a 67 & Periódicas en continuo & \se{sec:periodicas}\\
+68 a 71 & Periódicas en discreto & \se{sec:periodicasvid}\\
+72 a 75 & Energía y potencia & \se{sec:energia}\\
+76 & Promedio temporal & \se{sec:medio}\\}
+\section*{Tema 2 (IPS2026\_Tema2)}
+\tablacontrol{1 & Portada & no corresponde\\
+2, 3 & Operador; SISO y MIMO & \se{sec:operador}\\
+4 & Memoria: divisor, RC, logarítmico & \se{sec:memoria}\\
+5 a 7 & Linealidad & \se{sec:linealidad}\\
+8, 9 & Incrementalmente lineales & \se{sec:incremental}\\
+10 a 13 & Invarianza; sistemas variantes & \se{sec:invarianza}\\
+14 & Causalidad & \se{sec:causalidad}\\
+15 a 17 & Estabilidad; cuenta bancaria & \se{sec:estabilidad}\\
+18, 19 & Serie, paralelo, realimentación & \se{sec:combinacion}\\}
+\section*{Tema 3 (IPS2026\_Tema3)}
+\tablacontrol{1 & Portada & no corresponde\\
+2 a 7 & Representación con impulsos & \se{sec:impulsos}\\
+8 a 13 & Superposición, sistema variante, invarianza & \se{sec:superposicion}\\
+14 a 17 & Convolución discreta & \se{sec:discreta}\\
+18, 19 & Convolución continua: deducción & \se{sec:superposicion}\\
+20 a 22 & Convolución continua: cálculo & \se{sec:continua}\\
+23 a 25 & Propiedades & \se{sec:propconv}\\
+26, 27 & Causalidad & \se{sec:causalh}\\
+28 a 30 & Estabilidad & \se{sec:estableh}\\
+31, 32 & Ecuaciones diferenciales & \se{sec:edo}\\
+33 a 35 & Ecuaciones en diferencias & \se{sec:diferencias}\\
+36 & Ecuaciones de estado & \se{sec:estado}\\
+37 a 40 & Bloques, FIR, IIR, ARMA & \se{sec:bloques}\\
+41 & Forma directa I & \se{sec:directa1}\\
+42, 43 & Forma directa II & \se{sec:directa2}\\
+44, 45 & Realizaciones en continuo & \se{sec:realcont}\\}
+\section*{Tema 4 (IPS2026\_Tema4)}
+\tablacontrol{1 & Portada & no corresponde\\
+2 a 4 & Transformadas; exponenciales como autofunciones & \se{sec:porque}\\
+5, 6 & Definición e interpretación & \se{sec:tf}\\
+7, 8 & Existencia & \se{sec:existencia}\\
+9 & Simetrías & \se{sec:simetrias}\\
+10 a 14 & Propiedades & \se{sec:proptf}\\
+15 a 18 & Ejemplos de transformadas & \se{sec:pares}\\
+19, 20 & Modulación & \se{sec:proptf}\\
+21 & Serie de Fourier & \se{sec:sf}\\
+22 a 25 & Peine; TF de señales periódicas & \se{sec:peine}\\
+26 a 30 & Respuesta en frecuencia; circuito RC & \se{sec:respfrec}\\
+31 & Rayleigh y Parseval & \se{sec:parseval}\\
+32 & SLIT con entrada periódica & \se{sec:slitper}\\}
+\section*{Videos y audios}
+Hay 13 diapositivas con video o audio incrustado: en el tema 1, las 7, 15, 21, 34, 35, 41, 42, 48, 49, 51, 52 y 71; en el tema 3, la 17. Los temas 2 y 4 no tienen. Usan un reproductor Flash, así que los lectores de PDF actuales pueden no mostrarlos. Los videos se tuvieron en cuenta a partir de fotogramas; los audios, por sus datos (duración y frecuencia de muestreo), sin escucharlos. El video «¿Qué es la convolución?» que recomienda la diapositiva 25 del tema 3 está en el material adicional de la cátedra y \textbf{no} se usó.
+\section*{Diferencias con las diapositivas}
+Cuatro lugares donde el libro dice algo distinto. Ante la duda, preguntá en clase.
+\begin{itemize}
+\item \textbf{Tema 1, 44}: el triángulo que tiende a la delta debería ser $a\tri(ax)$ y no $2a\tri(ax)$, para que el área sea 1.
+\item \textbf{Tema 1, 69}: hay $N$ armónicos distintos contando la constante; $N-1$, sin contarla.
+\item \textbf{Tema 3, 35}: $h[2]$ está escrito para $N=1$; con $N\ge2$ se agrega $-a_2b_0$.
+\item \textbf{Tema 4, 16}: por dualidad, $\sgn(f)$ es la TF de $\frac j{\pi t}$, y no de $\frac1{j\pi t}$: falta un signo.
+\end{itemize}

@@ -1,0 +1,38 @@
+% Extras para guías y apuntes de señales. Se carga después de resueltos.sty
+\usetikzlibrary{shapes.geometric}
+% \lab{sección}{texto}: qué probar en el interactivo de la misma práctica
+\newtcolorbox{labcaja}{enhanced,colback=ocre!7,colframe=ocre!50,boxrule=.5pt,arc=2pt,top=3pt,bottom=3pt,before skip=7pt,after skip=7pt}
+\newcommand{\lab}[2]{\begin{labcaja}\textbf{\textcolor{ocre}{Probalo en el laboratorio, sección «#1».}} #2\end{labcaja}}
+\newcommand{\HH}[1]{\mathcal H\{#1\}}
+\newcommand{\tri}{\wedge}
+\newcommand{\si}{\textcolor{verde}{Sí}}
+\newcommand{\no}{\textcolor{rojo}{No}}
+
+% ---------- diagramas en bloque ----------
+\tikzset{caja/.style={draw=azul,thick,minimum size=5.6mm,fill=azul!7,inner sep=1pt},hilo/.style={thick,azul},
+  sumador/.style={circle,draw=azul,thick,inner sep=.4pt,fill=white},
+  gana/.style={draw=azul,thick,fill=azul!7,isosceles triangle,isosceles triangle apex angle=60,inner sep=0pt,minimum height=4mm}}
+\newcommand{\paso}{.95}% separación vertical entre retardos
+% \columna{x}{cantidad}{D o \int}: retardos en cascada colgando de (x,0)
+\newcommand{\columna}[3]{\draw[hilo](#1,0)--(#1,-#2*\paso);\fill[azul](#1,0)circle(1.6pt);
+  \foreach \k in {1,...,#2}{\node[caja] at (#1,{-(\k-.5)*\paso}){#3};}}
+% \rama{x}{nivel}{ganancia}{x del sumador}: toma la señal y la lleva al sumador. Sirve hacia los dos lados
+\newcommand{\rama}[4]{\pgfmathsetmacro{\medio}{(#1+#4)/2}\pgfmathtruncatemacro{\giro}{#4<#1?180:0}
+  \draw[hilo](#1,-#2*\paso)--(#4,-#2*\paso);\fill[azul](#1,-#2*\paso)circle(1.6pt);
+  \node[gana,shape border rotate=\giro] at (\medio,-#2*\paso){};\node[font=\scriptsize,above=2.2mm] at (\medio,-#2*\paso){$#3$};}
+% \subida{x}{nivel más bajo}{niveles con sumador}
+\newcommand{\subida}[3]{\draw[hilo](#1,-#2*\paso)--(#1,0);\foreach \k in {#3}{\node[sumador] at (#1,-\k*\paso){$+$};}}
+% \ganah{x}{ganancia}: ganancia en la línea principal
+\newcommand{\ganah}[2]{\node[gana] at (#1,0){};\node[font=\scriptsize,above=2.2mm] at (#1,0){$#2$};}
+% \lugar{5cm}: salta de página si queda menos que eso (evita títulos sueltos al pie)
+\newcommand{\lugar}[1]{\par\begingroup\dimen0=\pagegoal\advance\dimen0-\pagetotal
+  \ifdim\pagetotal>0pt\ifdim\dimen0<#1\relax\newpage\fi\fi\endgroup}
+\let\ejerciciobase\ejercicio
+\renewcommand{\ejercicio}{\lugar{5cm}\ejerciciobase}
+% ---------- Fourier ----------
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\TF}{\;\supset\;}% par transformado: x(t) \TF X(f)
+\newcommand{\peine}{\underline{\uparrow\mkern-3mu\uparrow\mkern-3mu\uparrow}}
+% \flecha[color]{f}{altura}{rótulo}: delta en un axis
+\newcommand{\flecha}[4][azul]{\draw[#1,very thick,-stealth](axis cs:#2,0)--(axis cs:#2,#3)node[font=\scriptsize,#1,right,inner sep=2pt]{#4};}

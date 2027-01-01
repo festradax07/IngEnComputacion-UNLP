@@ -1,0 +1,336 @@
+\chapter{Sistemas lineales}\label{cap:lineales}
+\begin{idea}Si un sistema es lineal e invariante, una sola medición lo describe por completo: se lo golpea con un impulso y se anota qué sale. Con esa señal, $h$, se calcula la respuesta a \emph{cualquier} entrada. La cuenta se llama \textbf{convolución}. El capítulo la construye desde cero, aprende a calcularla y después muestra cómo se fabrica el sistema.\end{idea}
+
+\section{Toda señal es una suma de impulsos}\label{sec:impulsos}\diapos{2 a 7}
+\textbf{El plan.} Para un sistema lineal, si la entrada es una suma de piezas simples, la salida es la suma de las respuestas a cada pieza. Hay que elegir bien las piezas: que sirvan para armar cualquier señal y que su respuesta sea fácil de describir. Las deltas cumplen las dos cosas.
+
+\textbf{En discreto.} Tomemos $x=\{2,-1,5,4,-3\}$ en $n=-2,\dots,2$. Una delta corrida y multiplicada es una señal con un solo valor no nulo, así que
+\[x[n]=2\,\delta[n+2]-1\,\delta[n+1]+5\,\delta[n]+4\,\delta[n-1]-3\,\delta[n-2]\]
+Para cada $n$ sobrevive un único término. Con una señal cualquiera pasa lo mismo:
+\[\resultado{x[n]=\sum_{k=-\infty}^\infty x[k]\,\delta[n-k]}\]
+\begin{ojo}Hay que leerla con cuidado. $x[k]$ es \textbf{un número}: la altura. $\delta[n-k]$ es \textbf{una señal}: dónde va esa altura. Con el cambio $m=n-k$ se obtiene la forma hermana $\sum_mx[n-m]\,\delta[m]$.\end{ojo}
+\begin{recordar}{Álgebra lineal: base y coordenadas}En $\mathbb R^3$, $(2,5,1)=2\,e_1+5\,e_2+1\,e_3$. Una transformación lineal queda definida por lo que le hace a cada $e_i$. Acá las señales son los vectores, las deltas corridas son la \textbf{base}, las muestras son las \textbf{coordenadas}, y el sistema lineal es la transformación.\end{recordar}
+
+\textbf{En continuo} la igualdad análoga es
+\[x(t)=\int_{-\infty}^\infty x(\sigma)\,\delta(t-\sigma)\,\dd\sigma\]
+\begin{demo}Es la extracción del capítulo~\ref{cap:senales}: la variable de integración es $\sigma$ y la delta está parada en $\sigma=t$, porque $\delta(t-\sigma)=\delta(\sigma-t)$ (la delta es par). Por eso extrae $x(t)$. También sale de $x(\sigma)\,\delta(t-\sigma)=x(t)\,\delta(t-\sigma)$: $x(t)$ no depende de $\sigma$, sale de la integral, y queda $x(t)\cdot1$.\end{demo}
+Es la misma idea, pero con una diferencia que la cátedra remarca: no es una suma contable, y las deltas de Dirac \textbf{no son una base} en el sentido de Álgebra. Ni siquiera se las puede multiplicar entre sí para preguntar si son ortogonales. La igualdad es distribucional. Una manera segura de imaginarla es aproximar $x$ por una escalera de pulsos de ancho $\epsilon$ y altura $x(k\epsilon)$, y hacer $\epsilon\to0$.
+
+\section{De la superposición a la respuesta impulsional}\label{sec:superposicion}\diapos{8 a 13 y 18, 19}
+\begin{pasos}
+\item \textbf{Aplicar el sistema} a la descomposición: $y[n]=\HH{\sum_kx[k]\,\delta[\cdot-k]}[n]$.
+\item \textbf{Linealidad.} El operador entra en la suma, y cada $x[k]$, que es un número, sale afuera:
+\[y[n]=\sum_kx[k]\,\bar h[n,k],\qquad\bar h[n,k]\triangleq\HH{\delta[\cdot-k]}[n]\]
+$\bar h[n,k]$ es la respuesta, mirada en $n$, a una delta \emph{aplicada en $k$}. Esto vale para todo sistema lineal, \textbf{también los variantes}.
+\item \textbf{Invarianza.} Golpear en $k$ da lo mismo que golpear en 0, pero corrido $k$: $\bar h[n,k]=\bar h[n-k,0]$. Alcanza con una sola señal: $h[n]\triangleq\bar h[n,0]$, y $\bar h[n,k]=h[n-k]$.
+\end{pasos}
+\begin{definicion}$h$ es la \textbf{respuesta impulsional}: la salida del sistema, partiendo del reposo, cuando la entrada es una delta aplicada en 0.\end{definicion}
+\[\resultado{y[n]=\sum_{k=-\infty}^\infty x[k]\,h[n-k]=\{x*h\}[n]}\qquad\resultado{y(t)=\int_{-\infty}^\infty x(\sigma)\,h(t-\sigma)\,\dd\sigma=\{x*h\}(t)}\]
+La continua sale con los mismos tres pasos, cambiando sumas por integrales y $\bar h[n,k]$ por $\bar h(t,\sigma)$, la respuesta a $\delta(t-\sigma)$. (Pasar el operador adentro de una suma infinita o de una integral pide algo más que la superposición de finitos términos: cierta continuidad del sistema. La cátedra la menciona como «más hipótesis adicionales», y los sistemas de esta materia la cumplen.)
+
+\subsection*{Un sistema variante, con números}
+Ejemplo de la cátedra. La entrada es $x[-1]=-2$, $x[0]=5$, $x[1]=2$. El sistema es lineal pero \emph{no} invariante, así que hay que dar una respuesta distinta para cada instante de aplicación:
+\begin{center}\small\renewcommand{\arraystretch}{1.25}\begin{tabular}{lccc}\toprule$n$ & $-1$ & 0 & 1\\\midrule
+$\bar h[n,-1]$ & 5 & 5 & 5\\$\bar h[n,0]$ & 3 & 5 & 4\\$\bar h[n,1]$ & 2 & 4 & 1\\\midrule
+$-2\cdot\bar h[n,-1]$ & $-10$ & $-10$ & $-10$\\$\phantom{-}5\cdot\bar h[n,0]$ & 15 & 25 & 20\\$\phantom{-}2\cdot\bar h[n,1]$ & 4 & 8 & 2\\\midrule
+$y[n]$ & \textbf9 & \textbf{23} & \textbf{12}\\\bottomrule\end{tabular}\end{center}
+Si fuera invariante, las tres primeras filas serían \textbf{la misma lista corrida}. No lo son: $5,5,5$ no es $3,5,4$ corrida.
+\ver{3}{superposicion}{Superposición}{Cada muestra de la entrada tiene un color y su propia respuesta; la salida es la pila de colores. El caso 2e es variante: las respuestas cambian de forma.}
+
+\section{Calcular la convolución discreta}\label{sec:discreta}\diapos{14 a 17}
+\subsection*{Por filas: copias corridas}
+Es leer la fórmula como está: una copia de $h$ por cada muestra de $x$. Conviene si $x$ tiene pocas.
+\begin{ejemplo}$x=\{1,2,3\}$ y $h=\{1,1\}$, las dos desde $n=0$:
+\begin{center}\small\begin{tabular}{lcccc}$n$ & 0 & 1 & 2 & 3\\\midrule
+$1\cdot h[n]$ & 1 & 1\\$2\cdot h[n-1]$ & & 2 & 2\\$3\cdot h[n-2]$ & & & 3 & 3\\\midrule$y[n]$ & \textbf1 & \textbf3 & \textbf5 & \textbf3\end{tabular}\end{center}\end{ejemplo}
+\subsection*{Por columnas: papeles deslizantes}
+Es calcular \emph{un} valor de $y$ por vez. La cátedra lo presenta con dos tiras de papel:
+\begin{pasos}
+\item Escribir $x[k]$ en una tira y dejarla fija.
+\item Escribir $h[k]$ en otra.
+\item \textbf{Reflejar} la segunda: $h[-k]$.
+\item \textbf{Correrla} hasta que su origen quede en $n$: $h[n-k]$.
+\item Multiplicar lo que se superpone y sumar. Eso es $y[n]$.
+\item Pasar al siguiente $n$.
+\end{pasos}
+\textbf{¿Por qué se refleja?} No es un truco. En $y[n]$, la muestra $x[k]$ entró hace $n-k$ pasos, y pesa $h[n-k]$. Cuanto más vieja la muestra (más a la izquierda), más avanzado está su efecto en $h$ (más a la derecha). Las dos corren en sentidos opuestos.
+
+\textbf{Ejemplo de la cátedra.} $x=\{-2,5,2\}$ en $n=-1,0,1$ y $h=\{3,5,4,3,2,1\}$ en $n=-1,\dots,4$.
+\begin{center}\small\renewcommand{\arraystretch}{1.25}\begin{tabular}{lccccl}\toprule
+$k$ & $-2$ & $-1$ & 0 & 1 &\\\midrule
+$x[k]$, fija & 0 & $-2$ & 5 & 2 &\\
+$h[0-k]$, reflejada & 3 & 4 & 5 & 3 & son $h[2],h[1],h[0],h[-1]$\\
+Producto & 0 & $-8$ & 25 & 6 & suma: $y[0]=\mathbf{23}$\\\bottomrule\end{tabular}\end{center}
+Para $n=-3$ las tiras no se tocan: $y[-3]=0$. Para $n=5$ solo coinciden $x[1]=2$ y $h[4]=1$: $y[5]=2$. Con todos los $n$,
+\[y=\{-6,\ 5,\ 23,\ 24,\ 19,\ 14,\ 9,\ 2\},\qquad n=-2,\dots,5\]
+\begin{verifica}Empieza en $-1+(-1)=-2$ y termina en $1+4=5$. Hay $3+6-1=8$ valores. La suma de $y$ es 90, igual a la de $x$ por la de $h$: $5\cdot18$. Este último control detecta casi cualquier error de cuenta.\end{verifica}
+
+\textbf{Un ejemplo con infinitas muestras.} Es el del video de la cátedra: $x[n]=\cajon_5[n]$ y $h[n]=3\big(\frac14\big)^nu[n]$. Se desliza $h$; la entrada vive en $-2\le k\le2$ y $h[n-k]$ exige $k\le n$. Hay tres casos:
+\begin{itemize}
+\item $n<-2$: no se tocan. $y=0$.
+\item $-2\le n\le2$: la ventana entra. $k$ va de $-2$ a $n$; con $m=n-k$, $y[n]=3\sum_{m=0}^{n+2}\big(\frac14\big)^m=4\Big(1-\big(\tfrac14\big)^{n+3}\Big)$.
+\item $n>2$: ya pasó toda la entrada, y lo acumulado se apaga: $y[n]=y[2]\,\big(\frac14\big)^{n-2}$.
+\end{itemize}
+Da $3;\ 3{,}75;\ 3{,}94;\ 3{,}98;\ 4{,}00$ y después $1{,}00;\ 0{,}25;\dots$: el sistema \textbf{se carga} mientras dura la entrada y \textbf{se descarga} cuando termina.
+\begin{recordar}{Análisis: suma geométrica}$\displaystyle\sum_{m=0}^Lr^m=\frac{1-r^{L+1}}{1-r}$ si $r\ne1$. El exponente es \emph{la cantidad de términos}. Si $\abs r<1$ y $L\to\infty$, queda $\frac1{1-r}$.\end{recordar}
+
+\section{Calcular la convolución continua}\label{sec:continua}\diapos{20 a 22}
+Los papeles son los mismos, y el paso 5 es un área. La dificultad es una sola: \textbf{encontrar los límites} de integración, que cambian con $t$.
+\begin{pasos}
+\item Dibujar $x(\sigma)$ y dejarla fija.
+\item Reflejar $h$ y correrla hasta $t$. Si $h$ vive en $[c,d]$, la ventana ocupa $[t-d,\ t-c]$.
+\item Anotar los valores de $t$ en los que un borde de la ventana cruza un quiebre de $x$. Son las fronteras entre tramos.
+\item En cada tramo, escribir la integral donde las dos se superponen, y resolver.
+\item Controlar que los tramos empalmen: si no hay deltas, $y$ es continua.
+\end{pasos}
+\begin{center}\begin{tikzpicture}
+\foreach \i/\t/\tit in {0/-.45/{entra: el área crece},1/.5/{adentro: constante},2/1.6/{sale: el área baja}}{
+\begin{axis}[senal,at={(\i*5.7cm,0)},width=5.9cm,height=3.6cm,xmin=-1.9,xmax=3.1,ymin=0,ymax=1.45,ytick=\empty,xtick=\empty,title={\tit},grid=none,xlabel={$\sigma$}]
+\pgfmathsetmacro{\iz}{max(-1,\t-.5)}\pgfmathsetmacro{\de}{min(1.5,\t+.5)}
+\edef\todo{\noexpand\addplot[draw=none,fill=verde,fill opacity=.3]coordinates{(\iz,0)(\iz,.7)(\de,.7)(\de,0)};
+\noexpand\addplot[rojo,very thick]coordinates{(\t-.5,0)(\t-.5,.7)(\t+.5,.7)(\t+.5,0)};}\todo
+\addplot[traza]coordinates{(-1.8,0)(-1,0)(-1,1)(1.5,1)(1.5,0)(2.9,0)};
+\end{axis}}\end{tikzpicture}
+
+{\small En azul, la señal fija; en rojo, la ventana; en verde, lo que se integra.}\end{center}
+
+\textbf{Ejemplo 1: dos cajones iguales}, $\cajon*\cajon$. La ventana ocupa $[t-\frac12,t+\frac12]$ y la fija, $[-\frac12,\frac12]$.
+\begin{itemize}
+\item $t<-1$ o $t>1$: no se tocan, 0.
+\item $-1<t<0$: se superponen entre $-\frac12$ y $t+\frac12$: área $1+t$.
+\item $0<t<1$: entre $t-\frac12$ y $\frac12$: área $1-t$.
+\end{itemize}
+Resulta $1-\abs t$ para $\abs t<1$: $\cajon*\cajon=\tri$. Con cajones de \emph{distinto} ancho queda un trapecio: la meseta aparece mientras el chico está entero adentro del grande, como en la figura.
+
+\textbf{Ejemplo 2: dos exponenciales}, el de la cátedra: $x=e^{-\alpha t}u(t)$, $h=e^{-\beta t}u(t)$.
+\begin{pasos}
+\item Los escalones fijan los límites: $u(\tau)$ pide $\tau>0$; $u(t-\tau)$ pide $\tau<t$. Si $t<0$ no hay superposición.
+\item Para $t>0$: $\displaystyle y(t)=\int_0^te^{-\alpha\tau}e^{-\beta(t-\tau)}\dd\tau=e^{-\beta t}\int_0^te^{(\beta-\alpha)\tau}\dd\tau$.
+\item Si $\alpha\neq\beta$, la integral es $\frac{e^{(\beta-\alpha)t}-1}{\beta-\alpha}$. Si $\alpha=\beta$, el integrando es 1 y da $t$.
+\end{pasos}
+\[y(t)=\begin{cases}\dfrac{e^{-\alpha t}-e^{-\beta t}}{\beta-\alpha}\,u(t)&\alpha\neq\beta\\[8pt]t\,e^{-\alpha t}\,u(t)&\alpha=\beta\end{cases}\]
+\begin{center}\begin{tikzpicture}\begin{axis}[senal,width=10cm,height=4cm,xmin=-.4,xmax=6.5,ymin=0,ymax=1.15,xlabel=$t$,ytick={1},legend style={font=\scriptsize,draw=none,fill=none,at={(.98,.95)},anchor=north east}]
+\addplot[base,domain=0:6.2,samples=80]{exp(-x)};\addplot[rojo!60,thick,domain=0:6.2,samples=80]{exp(-2*x)};\addplot[traza,domain=0:6.2,samples=80]{exp(-x)-exp(-2*x)};
+\legend{$x=e^{-t}u(t)$,$h=e^{-2t}u(t)$,$y=x*h$}\end{axis}\end{tikzpicture}\end{center}
+Empieza en 0 (todavía no hay superposición), sube y termina bajando al ritmo de la exponencial \textbf{más lenta}.
+\begin{verifica}El segundo caso es el límite del primero: por L'Hôpital, al derivar arriba y abajo respecto de $\beta$, queda $\frac{t\,e^{-\beta t}}1\to t\,e^{-\alpha t}$. Y el área: $\frac1{\beta-\alpha}\big(\frac1\alpha-\frac1\beta\big)=\frac1{\alpha\beta}$, el producto de las áreas.\end{verifica}
+
+\textbf{Ejemplo 3: carga de un capacitor.} Del capítulo~\ref{cap:sistemas}, con $v_C(0)=0$ y $a=\frac1{RC}$, $y(t)=\int_0^ta\,e^{-a(t-\sigma)}x(\sigma)\,\dd\sigma$. \emph{Ya era una convolución}, con $h(t)=a\,e^{-at}u(t)$. Para $x=u$ da $y(t)=(1-e^{-at})\,u(t)$.
+
+\textbf{Ejemplo 4: con deltas no se integra.} Si $h(t)=3\delta(t)-\delta(t-2)$, entonces $y(t)=3x(t)-x(t-2)$. Cada delta corre y escala.
+\begin{error}En $h(t-\sigma)$, olvidar reflejar los límites. Si $h$ vive en $[0,4]$, la ventana va de $t-4$ a $t$, no de $t$ a $t+4$.\end{error}
+\ver{3}{convolucion}{Convolución}{Deslizá la ventana en los casos de la práctica: el área pintada y los límites de integración se actualizan solos.}
+
+\section{Propiedades, con su demostración}\label{sec:propconv}\diapos{23 a 25}
+Se demuestran en discreto. En continuo se cambian sumas por integrales. Se supone que todas las sumas convergen.
+
+\textbf{Neutro y corrimiento}: $x*\delta=x$ es la sección~\ref{sec:impulsos}, y $x[n]*\delta[n-n_0]=x[n-n_0]$.
+
+\textbf{Conmutativa}: $x*h=h*x$. \emph{El sistema y la entrada son intercambiables}: se desliza la que convenga.
+\begin{demo}En $\sum_kx[k]\,h[n-k]$ se cambia $m=n-k$. Si $k$ recorre todos los enteros, $m$ también: queda $\sum_mx[n-m]\,h[m]$.\end{demo}
+\textbf{Asociativa}: $(x*h_1)*h_2=x*(h_1*h_2)$. \emph{Una cascada equivale a un solo sistema con $h=h_1*h_2$.}
+\begin{demo}$\displaystyle\big((x*h_1)*h_2\big)[n]=\sum_m\Big(\sum_kx[k]\,h_1[m-k]\Big)h_2[n-m]=\sum_kx[k]\sum_mh_1[m-k]\,h_2[n-m]$. Con $l=m-k$, la suma interior es $\sum_lh_1[l]\,h_2[(n-k)-l]=(h_1*h_2)[n-k]$. Lo que queda es $x*(h_1*h_2)$.\end{demo}
+Las dos juntas dan algo llamativo: $h_1*h_2=h_2*h_1$, es decir, \textbf{se puede cambiar el orden de una cascada}. La señal del medio cambia; la salida no.
+\begin{ojo}Vale para sistemas \textbf{lineales e invariantes}. Con uno que eleve al cuadrado y otro que multiplique por 2, el orden importa: $2x^2$ contra $(2x)^2=4x^2$.\end{ojo}
+\textbf{Distributiva}: $x*(h_1+h_2)=x*h_1+x*h_2$. \emph{Un paralelo equivale a $h=h_1+h_2$.} Sale de distribuir el producto dentro de la suma.
+
+\textbf{Soporte}: si $x$ vive en $[a,b]$ y $h$ en $[c,d]$, $y$ vive en $[a+c,\,b+d]$.
+\begin{demo}Para que un término no sea nulo hace falta $a\le k\le b$ y $c\le n-k\le d$. Sumando, $a+c\le n\le b+d$.\end{demo}
+De ahí, $\ell_y\le\ell_x+\ell_h$ en continuo y $N_y\le N_x+N_h-1$ en discreto: de $a+c$ a $b+d$ hay $(b-a)+(d-c)+1$ enteros. Es «$\le$» porque puede haber cancelaciones.
+
+\textbf{La cátedra pregunta: ¿puede ser $N_x=\infty$ y $N_y$ finito?} Sí, si las colas se cancelan. Con $x=u[n]$ y $h=\delta[n]-\delta[n-1]$, $y=u[n]-u[n-1]=\delta[n]$: entró una señal infinita y salió una sola muestra.
+
+\textbf{Suma o área}: $\sum_ny[n]=\big(\sum x\big)\big(\sum h\big)$, si $x$ y $h$ son absolutamente sumables.
+\begin{demo}$\sum_n\sum_kx[k]\,h[n-k]=\sum_kx[k]\sum_nh[n-k]$, y la suma interior es $\sum h$ para todo $k$: correr una señal no cambia su suma.\end{demo}
+\textbf{Derivada}: $\frac{\dd}{\dd t}(x*h)=\dot x*h=x*\dot h$. Se deriva \emph{una sola}. Como derivar es un sistema LIT, con $h=\delta'$, es la asociativa otra vez.
+
+\textbf{Aplicación: medir $h$ sin un impulso.} Un impulso ideal no se puede fabricar, pero un escalón sí: es una llave. Si $s=u*h$ es la respuesta al escalón, $\dot s=\dot u*h=\delta*h=h$:
+\[\resultado{h(t)=\frac{\dd s}{\dd t}\qquad\qquad h[n]=s[n]-s[n-1]}\]
+\begin{ejemplo}En el RC, $s=(1-e^{-at})u(t)$ y $\dot s=a\,e^{-at}u(t)$, que es la $h$ de antes. No aparece una delta porque $s$ no salta en 0.\end{ejemplo}
+
+\section{Causalidad en la respuesta impulsional}\label{sec:causalh}\diapos{26 y 27}
+\textbf{Teorema.} Un SLID es causal si y solo si $h[n]=0$ para $n<0$. En continuo, $h(t)=0$ para $t<0$.
+\begin{demo}\emph{Ida}: con entrada nula la salida es nula. $\delta[n]$ coincide con la entrada nula hasta $n=-1$; si el sistema es causal, las salidas coinciden hasta ahí, es decir, $h[n]=0$ si $n<0$. \emph{Vuelta}: en $y[n]=\sum_kx[k]\,h[n-k]$, los términos con $k>n$ tienen $n-k<0$ y se anulan. Solo queda $x[k]$ con $k\le n$.\end{demo}
+Eso recorta los límites de la cuenta:
+\begin{center}\small\renewcommand{\arraystretch}{2.9}\begin{tabular}{lll}\toprule
+ & \textbf{SLID} & \textbf{SLIT}\\\midrule
+$h$ causal & $\displaystyle\sum_{k=-\infty}^nx[k]\,h[n-k]$ & $\displaystyle\int_{-\infty}^tx(\sigma)\,h(t-\sigma)\,\dd\sigma$\\
+\quad o, con la otra fija & $\displaystyle\sum_{m=0}^\infty h[m]\,x[n-m]$ & $\displaystyle\int_0^\infty h(\lambda)\,x(t-\lambda)\,\dd\lambda$\\
+y además $x=0$ si $n,t<0$ & $\displaystyle\sum_{k=0}^nx[k]\,h[n-k]$ & $\displaystyle\int_0^tx(\sigma)\,h(t-\sigma)\,\dd\sigma$\\\bottomrule\end{tabular}\end{center}
+También se lee la memoria: un SLID no tiene memoria solo si $h[n]=K\,\delta[n]$. Y la cantidad de tiempo que $h$ tarda en apagarse es, literalmente, cuánto recuerda el sistema.
+
+\section{Estabilidad en la respuesta impulsional}\label{sec:estableh}\diapos{28 a 30}
+\textbf{Teorema.} Un SLID es estable EA/SA si y solo si $h$ es absolutamente sumable: $\displaystyle\sum_{k=-\infty}^\infty\abs{h[k]}\le K_h<\infty$.
+\begin{demo}\textbf{Alcanza.} Sea $\abs{x[n]}\le K_e$. Entonces
+\[\abs{y[n]}=\Big|\sum_kx[k]\,h[n-k]\Big|\le\sum_k\abs{x[k]}\,\abs{h[n-k]}\le K_e\sum_k\abs{h[n-k]}\le K_e\,K_h\]
+La primera desigualdad es la triangular; la segunda usa la cota de $x$. La cota final no depende de $n$.
+
+\textbf{Hace falta.} Se demuestra el contrarrecíproco: si $\sum\abs h=\infty$, hay una entrada acotada que lo hace explotar. Se la fabrica a medida, para que en $n=0$ todos los términos sumen con el mismo signo:
+\[x[n]=\frac{h[-n]}{\abs{h[-n]}}\quad(\text{y }0\text{ si }h[-n]=0)\]
+Con $h$ real vale $\pm1$ o 0: es acotada. Y $y[0]=\sum_kx[k]\,h[-k]=\sum_k\frac{h[-k]^2}{\abs{h[-k]}}=\sum_k\abs{h[-k]}=\infty$.\end{demo}
+\textbf{Para un SLIT}, la condición es $\int_{-\infty}^\infty\abs{h(\tau)}\,\dd\tau<\infty$. La cátedra deja la demostración de ejercicio:
+\begin{demo}\textbf{Alcanza}: $\abs{y(t)}\le\int\abs{x(t-\tau)}\,\abs{h(\tau)}\,\dd\tau\le K_eK_h$. \textbf{Hace falta}: con $h$ real se elige $x(t)=\operatorname{sgn}\big(h(-t)\big)$, acotada por 1, y $y(0)=\int x(\sigma)\,h(-\sigma)\,\dd\sigma=\int\abs{h(-\sigma)}\,\dd\sigma=\infty$.\end{demo}
+Si $h$ tiene deltas, cada una aporta el módulo de su área: $3\delta(t)-\delta(t-2)$ suma 4 y es estable. En cambio $\delta'(t)$, el derivador, no lo es.
+\begin{center}\small\renewcommand{\arraystretch}{1.3}\begin{tabular}{lccl}\toprule
+$h$ & Causal & Estable & Por qué\\\midrule
+$0{,}5^n\,u[n]$ & \si & \si & $\sum\abs h=2$\\
+$u[n]$, acumulador & \si & \no & la suma no converge\\
+$2^n\,u[-n]$ & \no & \si & vive a la izquierda y decae hacia allá: suma 2\\
+$e^{t}\,u(t)$ & \si & \no & crece\\
+$a\,e^{-at}u(t)$, RC & \si & \si & área 1\\\bottomrule\end{tabular}\end{center}
+\begin{error}Pensar que «$2^n$ crece, entonces es inestable». Importa de qué lado está el escalón: $2^nu[-n]$ solo tiene $1,\frac12,\frac14,\dots$ hacia la izquierda.\end{error}
+\textbf{«¿Y si el sistema fuera variante?»}, pregunta la cátedra. La cota de «alcanza» funciona igual con $\bar h[n,k]$, pero la suma ahora depende de $n$, y hay que pedir \emph{una misma cota para todos}: $\sum_k\abs{\bar h[n,k]}\le K_h$ para todo $n$. Con $y[n]=n\,x[n]$, $\bar h[n,k]=n\,\delta[n-k]$ y la suma vale $\abs n$: finita para cada $n$, pero sin cota común. Es inestable.
+
+\section{Ecuaciones diferenciales}\label{sec:edo}\diapos{31 y 32}
+Muchos sistemas físicos se modelan con ecuaciones lineales de coeficientes constantes (EDOLCC):
+\[\sum_{i=0}^Na_i\frac{\dd^iy}{\dd t^i}=\sum_{j=0}^Mb_j\frac{\dd^jx}{\dd t^j}\]
+\textbf{Son lineales e invariantes si parten del reposo.}
+\begin{demo}\emph{Lineal}: si $(x_1,y_1)$ y $(x_2,y_2)$ cumplen la ecuación, se multiplica la primera por $a$, la segunda por $b$ y se suman. Como derivar es lineal y los $a_i,b_j$ son constantes, $(ax_1+bx_2,\,ay_1+by_2)$ también la cumple, y sigue en reposo. \emph{Invariante}: si se corren $x$ e $y$, las derivadas se corren igual, y como los coeficientes no dependen de $t$, la ecuación sigue valiendo. En los dos casos, la solución desde el reposo es única, así que es \emph{la} salida.\end{demo}
+\textbf{Condiciones iniciales.} Una ecuación de orden $N$ necesita $N$: $y(t_0),\dot y(t_0),\dots,y^{(N-1)}(t_0)$. La solución tiene dos partes:
+\[y(t)=\underbrace{y_h(t)}_{\text{por las condiciones iniciales}}+\underbrace{y_p(t)}_{\text{forzada por la entrada}\,=\,x*h}\]
+En el RC se ve directo: $y_h=v_C(0)e^{-at}$, e $y_p=\int_0^ta\,e^{-a(t-\sigma)}x(\sigma)\dd\sigma$. Con condiciones nulas, $y_h\equiv0$.
+\begin{ojo}Los nombres no coinciden del todo con los de Análisis. Allá, «particular» es \emph{cualquier} solución, por ejemplo la constante 1 cuando $x=u$, y el $-e^{-at}$ se carga a la homogénea. Acá $y_p$ es la respuesta completa desde el reposo, $1-e^{-at}$: por eso la cátedra aclara que \textbf{incluye tanto el transitorio, $-e^{-at}$, como el permanente, 1}.\end{ojo}
+\textbf{Realizables: $N\ge M$.} Si $M>N$, la salida incluye derivadas de la entrada. Por ejemplo, $y=\dot x$. Un ruido de \un{1}{mV} a \un{1}{MHz} tiene una derivada de amplitud $10^{-3}\cdot2\pi\cdot10^6\approx$ \un{6283}{V/s}: el ruido rápido tapa todo.
+
+\subsection*{Cómo se obtiene $h(t)$}
+Hay que resolver la ecuación con $x=\delta$. Una manera que evita adivinar: resolver con el escalón y derivar. Para el primer orden, $\dot y+a\,y=b\,x$:
+\begin{pasos}
+\item Con $x=u$ y desde el reposo, $s(t)=\frac ba(1-e^{-at})\,u(t)$.
+\item $h=\dot s=b\,e^{-at}u(t)$.
+\item \textbf{Comprobar}: $\dot h=b\,\delta(t)-ab\,e^{-at}u(t)$, entonces $\dot h+a\,h=b\,\delta(t)$. \checkmark
+\end{pasos}
+Si a la derecha hay una derivada, $\dot y+a\,y=\dot x$, se deriva la respuesta a $x$: con $b=1$, $h=\frac{\dd}{\dd t}\big(e^{-at}u(t)\big)=\delta(t)-a\,e^{-at}u(t)$. Aparece una delta porque $N=M$: la entrada pasa directo. Con órdenes mayores conviene la transformada de Laplace (tema 8), donde $H(s)=\frac{b(s)}{a(s)}$ es un cociente de polinomios.
+
+\section{Ecuaciones en diferencias}\label{sec:diferencias}\diapos{33 a 35}
+\[\sum_{i=0}^Na_i\,y[n-i]=\sum_{j=0}^Mb_j\,x[n-j]\qquad\text{con condiciones iniciales }y[n_0-1],\dots,y[n_0-N]\]
+La linealidad y la invarianza desde el reposo se demuestran igual que antes. La gran ventaja es que \textbf{se resuelven iterando}: se despeja $y[n]$ y se calcula un valor tras otro, que es lo que hace un programa.
+\[y[n]=\frac1{a_0}\Big(-\sum_{i=1}^Na_i\,y[n-i]+\sum_{j=0}^Mb_j\,x[n-j]\Big)\]
+\textbf{Para $h$}: se pone $x=\delta$ y $h[-1]=\dots=h[-N]=0$. Con $a_0=1$ salen los valores de la cátedra:
+\begin{align*}h[0]&=b_0\\h[1]&=-a_1h[0]+b_1=-a_1b_0+b_1\\h[2]&=-a_1h[1]-a_2h[0]+b_2=a_1^2b_0-a_1b_1-a_2b_0+b_2\end{align*}
+(La diapositiva 35 escribe $h[2]$ sin el término $-a_2b_0$: es la cuenta con $N=1$.) Para $n>M$ no hay más entrada, y la recursión sigue sola con los $a_i$.
+\begin{ejemplo}$y[n]-\frac12y[n-1]=x[n]+x[n-1]$. $h[0]=1$; $h[1]=\frac12\cdot1+1=\frac32$; $h[2]=\frac34$, y desde ahí se reduce a la mitad en cada paso. Entonces $h[n]=\delta[n]+\frac32\big(\frac12\big)^{n-1}u[n-1]$.\end{ejemplo}
+\subsection*{Un ejemplo con todo: condición inicial y entrada}
+$y[n]-\frac12y[n-1]=x[n]$, con $x=u[n]$ e $y[-1]=c$.
+\begin{pasos}
+\item \textbf{Por la condición inicial}, con $x=0$: $y[0]=\frac c2$, $y[1]=\frac c4$, \dots: $y_h[n]=\frac c2\big(\frac12\big)^n$.
+\item \textbf{Respuesta impulsional}: $h[n]=\big(\frac12\big)^nu[n]$.
+\item \textbf{Forzada}, con $c=0$: $y_p[n]=\sum_{k=0}^n\big(\frac12\big)^k=2-\big(\frac12\big)^n$. El 2 es el permanente; $-\big(\frac12\big)^n$, el transitorio.
+\item \textbf{Total}: $y[n]=2+\big(\frac c2-1\big)\big(\frac12\big)^n$, para $n\ge0$.
+\end{pasos}
+\begin{verifica}En la ecuación, para $n=0$: $y[0]=\frac c2+1$, y la fórmula da $2+\frac c2-1$. \checkmark{} Si $c=2$, arranca ya en el valor final y no hay transitorio.\end{verifica}
+Más adelante la transformada Z convierte la ecuación en un cociente de polinomios, $H(z)=\frac{b(z)}{a(z)}$.
+
+\section{Ecuaciones de estado}\label{sec:estado}\diapos{36}
+\textbf{El estado es todo lo que hay que saber del pasado para poder seguir.} En un RC, la tensión del capacitor; en una ecuación en diferencias, lo que hay guardado en los retardos. En lugar de una ecuación de orden $N$, se escriben $N$ de primer orden, en matrices:
+\begin{center}\small\renewcommand{\arraystretch}{1.5}\begin{tabular}{lll}\toprule
+\textbf{SLIT} & $\dot s(t)=A\,s(t)+B\,x(t)$ & $y(t)=C\,s(t)+D\,x(t)$\\
+\textbf{SLID} & $s[n+1]=F\,s[n]+G\,x[n]$ & $y[n]=H\,s[n]+D\,x[n]$\\\bottomrule\end{tabular}\end{center}
+La primera dice cómo evoluciona el estado; la segunda, qué se ve. Con $p$ estados y una entrada y una salida, $s$ es $p\times1$; $A$ y $F$ son $p\times p$; $B$ y $G$, $p\times1$; $C$ y $H$, $1\times p$; $D$ es un número. En discreto alcanza con $p=\max\{N,M\}$. Ojo con las letras: acá $D$ es una ganancia, no el bloque de retardo, y $H$ es una matriz.
+\begin{ejemplo}El RC, con $s=v_C$: $\dot s=-a\,s+a\,x$, $y=s$. Es decir, $A=-a$, $B=a$, $C=1$, $D=0$.\end{ejemplo}
+\begin{ejemplo}$y[n]-\frac12y[n-1]=x[n]+x[n-1]$. Se define $v[n]=\frac12v[n-1]+x[n]$, con lo que $y[n]=v[n]+v[n-1]$ (se justifica en la sección~\ref{sec:directa2}). El estado es lo que se guarda, $s[n]=v[n-1]$. Entonces $s[n+1]=\frac12s[n]+x[n]$, e $y[n]=\frac12s[n]+x[n]+s[n]=\frac32s[n]+x[n]$. Con $x=\delta$: $s=0,1,\frac12,\dots$ e $y=1,\frac32,\frac34,\dots$, la misma $h$ de antes.\end{ejemplo}
+
+\section{Bloques, FIR e IIR}\label{sec:bloques}\diapos{37 a 40}
+Un SLID se construye con tres piezas: \textbf{ganancia} (multiplica), \textbf{sumador} y \textbf{retardo} $D$ (entrega la muestra anterior; en un programa, una variable que se guarda).
+\begin{center}\small\renewcommand{\arraystretch}{1.5}\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}p{6.3cm}p{5.5cm}}\toprule
+Tipo & Ejemplo de la cátedra & Respuesta impulsional\\\midrule
+\textbf{MA}, promedios móviles ($N=0$) & $y[n]=b_0x[n]+b_1x[n-1]$ & $b_0,\,b_1$ y nada más: finita, \textbf{FIR}\\
+\textbf{AR}, autorregresivo ($M=0$) & $y[n]-a\,y[n-1]=b_0x[n]$ & $b_0\,a^n\,u[n]$: infinita, \textbf{IIR}\\
+\textbf{ARMA} ($N,M>0$) & $a_0y[n]+a_1y[n-1]=b_0x[n]+b_1x[n-1]$ & $h[0]=\frac{b_0}{a_0}$, $h[1]=-\frac{a_1b_0}{a_0^2}+\frac{b_1}{a_0}$, \dots: IIR\\\bottomrule\end{tabular}\end{center}
+\textbf{Un FIR es siempre estable}: $\sum\abs h$ tiene finitos términos. \textbf{Un IIR hay que revisarlo}: el AR de la tabla suma $\abs{b_0}\sum\abs a^n$, que converge solo si $\abs a<1$. La contra del FIR es que puede necesitar muchos coeficientes para hacer lo que un IIR hace con dos.
+\begin{ojo}Un ARMA puede terminar siendo FIR si hay cancelaciones. Con $y[n]-y[n-1]=x[n]-x[n-3]$, $h$ es $1,1,1,0,0,\dots$: el promedio móvil de 3 (sin dividir) escrito en forma recursiva.\end{ojo}
+
+\subsection*{Un filtro que se puede entender entero}
+En el video de la diapositiva 15 del tema 1, a una señal de \un{5}{Hz} se le suma una interferencia de \un{50}{Hz} y se la muestrea a \un{500}{Hz}. ¿Cómo se quita? Un período de la interferencia son $500/50=10$ muestras. \textbf{Si se promedian 10 muestras seguidas, la interferencia se cancela entera}, porque la suma de un seno en un período completo es 0. La señal de \un{5}{Hz}, en cambio, casi no cambia en 10 muestras: pasa multiplicada por
+\[\frac1{10}\,\frac{\sen(\pi\cdot10\cdot5/500)}{\sen(\pi\cdot5/500)}=\frac{\operatorname{sind}_{10}(0{,}01)}{10}\approx0{,}984\]
+Es la función sind del capítulo~\ref{cap:senales}, que aparece al sumar las diez exponenciales. (La cátedra no dice en el video qué filtro usa; este es un FIR sencillo que cumple la función.)
+\ver{3}{promedio}{Promedio móvil}{Ajustá la ventana al período de un seno y mirá cómo lo borra por completo.}
+
+\section{Forma directa I}\label{sec:directa1}\diapos{41}
+Se copia la ecuación despejada en dos mitades. Una junta las entradas y la otra realimenta las salidas:
+\[w[n]=\sum_{j=0}^Mb_j\,x[n-j]\qquad\qquad y[n]=\frac1{a_0}\Big(w[n]-\sum_{i=1}^Na_i\,y[n-i]\Big)\]
+\begin{center}\begin{tikzpicture}[font=\small]
+\draw[hilo,-stealth](0,0)node[left]{$x[n]$}--(7,0)node[right]{$y[n]$};
+\columna{.5}{2}{$D$}\rama{.5}{1}{b_1}{2.6}\rama{.5}{2}{b_2}{2.6}\subida{2.6}{2}{0,1}\ganah{1.55}{b_0}
+\columna{6.2}{2}{$D$}\rama{6.2}{1}{-a_1}{3.7}\rama{6.2}{2}{-a_2}{3.7}\subida{3.7}{2}{0,1}\ganah{4.9}{1/a_0}\node[font=\scriptsize,above]at(3.15,.02){$w[n]$};
+\end{tikzpicture}\end{center}
+Cada columna es una cadena de retardos: la de la izquierda guarda entradas pasadas y la de la derecha, salidas pasadas. En total, $N+M$ retardos.
+\begin{error}Los signos: los $a_i$ se realimentan con signo \textbf{cambiado}, porque pasaron al otro lado de la igualdad. Los $b_j$ no.\end{error}
+
+\section{Forma directa II}\label{sec:directa2}\diapos{42 y 43}
+La forma I es una cascada de dos sistemas LIT: primero los $b$, después los $a$. Por la sección~\ref{sec:propconv}, \textbf{se pueden intercambiar} sin que la salida cambie. Primero los $a$, y se llama $v$ a la señal del medio:
+\[v[n]=\frac1{a_0}\Big(x[n]-\sum_{i\ge1}a_i\,v[n-i]\Big)\qquad\qquad y[n]=\sum_{j\ge0}b_j\,v[n-j]\]
+Ahora las dos cadenas de retardos parten de la misma señal, $v$, y guardan lo mismo: $v[n-1],v[n-2],\dots$ Entonces sobra una, y se juntan.
+\begin{center}\begin{tikzpicture}[font=\small]
+\draw[hilo,-stealth](0,0)node[left]{$x[n]$}--(5.6,0)node[right]{$y[n]$};
+\columna{2.9}{2}{$D$}\rama{2.9}{1}{-a_1}{.6}\rama{2.9}{2}{-a_2}{.6}\subida{.6}{2}{0,1}\ganah{1.7}{1/a_0}
+\rama{2.9}{1}{b_1}{4.9}\rama{2.9}{2}{b_2}{4.9}\subida{4.9}{2}{0,1}\ganah{3.9}{b_0}\node[font=\scriptsize,above]at(2.9,.02){$v[n]$};
+\end{tikzpicture}\end{center}
+Usa $\max(N,M)$ retardos en lugar de $N+M$: menos memoria. Lo que guardan esos retardos es el estado de la sección~\ref{sec:estado}. Si ese número es el mínimo posible, responde la cátedra, es tema de Control Moderno; con cancelaciones puede no serlo, como en el ARMA que era FIR.
+\begin{ejemplo}$y[n]-\frac12y[n-1]=x[n]+x[n-1]$ con $x=\delta$. \emph{Forma II}: $v=1,\frac12,\frac14,\dots$ e $y[n]=v[n]+v[n-1]=1,\frac32,\frac34,\dots$ \emph{Forma I}: $w=1,1,0,\dots$ e $y=1,\ \frac12+1=\frac32,\ \frac34,\dots$ Las señales internas son distintas; la salida, la misma.\end{ejemplo}
+\ver{3}{realizacion}{Realización}{Avanzá de a una muestra y mirá qué guarda cada retardo en las dos formas.}
+
+\section{Realizaciones en continuo}\label{sec:realcont}\diapos{44 y 45}
+El equivalente del retardo sería el derivador, pero amplifica el ruido. \textbf{Se usan integradores}, y para eso la ecuación se integra $N$ veces desde el reposo. Con $N=M=2$:
+\[a_2\,y+a_1\!\int\!y+a_0\!\iint\!y=b_2\,x+b_1\!\int\!x+b_0\!\iint\!x\]
+Se despeja $y$, y el resto es igual que en discreto: dos formas, y la II con una sola columna.
+\begin{center}\begin{tikzpicture}[font=\small]
+\draw[hilo,-stealth](0,0)node[left]{$x(t)$}--(5.6,0)node[right]{$y(t)$};
+\columna{2.9}{2}{$\int$}\rama{2.9}{1}{-a_1}{.6}\rama{2.9}{2}{-a_0}{.6}\subida{.6}{2}{0,1}\ganah{1.7}{1/a_2}
+\rama{2.9}{1}{b_1}{4.9}\rama{2.9}{2}{b_0}{4.9}\subida{4.9}{2}{0,1}\ganah{3.9}{b_2}
+\begin{scope}[xshift=9.3cm]\draw[hilo,-stealth](0,0)node[left]{$x(t)$}--(5.2,0);\node[right]at(4.2,-.95){$y(t)$};
+\columna{2.9}{1}{$\int$}\rama{2.9}{1}{-1}{.6}\subida{.6}{1}{0}\ganah{1.7}{a}\fill[white](3,-.2)rectangle(5.4,.2);\draw[hilo,-stealth](2.9,-.95)--(4.2,-.95);\end{scope}
+\end{tikzpicture}
+
+{\small Izquierda: forma II de orden 2. Derecha: el RC con un solo integrador, $y=\int a\,(x-y)$.}\end{center}
+\begin{ojo}\textbf{El orden de los coeficientes se invierte.} En discreto, arriba van $b_0$ y $a_0$. En continuo, arriba van los de mayor orden, $b_N$ y $a_N$, porque son los que quedaron sin integrar.\end{ojo}
+
+%======================================================================
+\resumen
+\textbf{Las ideas}
+\begin{itemize}
+\item Señal = suma de deltas. Por linealidad, salida = suma de respuestas a deltas. Por invarianza, todas son la misma $h$ corrida.
+\item Lineal variante: $y[n]=\sum_kx[k]\,\bar h[n,k]$. Lineal \emph{e invariante}: $y=x*h$.
+\item $h$ contiene todo: memoria, causalidad y estabilidad se leen ahí.
+\item Una ecuación con condiciones nulas es un SLIT o SLID. En discreto, $h$ sale iterando.
+\item El orden de una cascada LIT no importa, y de ahí sale la forma directa II.
+\end{itemize}
+\textbf{Las fórmulas, con sus condiciones}
+\begin{center}\small\renewcommand{\arraystretch}{1.55}\begin{tabular}{lll}\toprule
+Convolución & $\sum_kx[k]\,h[n-k]$;\quad$\int x(\sigma)\,h(t-\sigma)\,\dd\sigma$ & lineal e invariante, en reposo\\
+Causal y $x$ desde 0 & $\sum_{k=0}^n$;\quad$\int_0^t$ & solo si se cumplen las dos\\
+Con una delta & $x(t)*A\,\delta(t-t_0)=A\,x(t-t_0)$ & no hace falta integrar\\
+Soporte & $[a+c,\,b+d]$;\quad$N_x+N_h-1$ & como máximo\\
+Suma o área & $S_y=S_x\,S_h$ & absolutamente sumables\\
+Desde el escalón & $h=\dot s$;\quad$h[n]=s[n]-s[n-1]$ & \\
+Causal & $h=0$ para tiempos negativos & sí y solo sí\\
+Estable & $\sum\abs h<\infty$;\quad$\int\abs h<\infty$ & sí y solo sí\\
+Cascada, paralelo & $h_1*h_2$;\quad$h_1+h_2$ & LIT\\
+Primer orden & $\dot y+ay=bx\Rightarrow h=b\,e^{-at}u(t)$ & estable si $a>0$\\
+ & $y[n]-ay[n-1]=bx[n]\Rightarrow h=b\,a^nu[n]$ & estable si $\abs a<1$\\
+Retardos & forma I: $N+M$;\quad forma II: $\max(N,M)$ & \\\bottomrule\end{tabular}\end{center}
+\textbf{Un procedimiento para convolucionar}
+\begin{enumerate}[itemsep=1pt]
+\item ¿Hay deltas? Correr y escalar, sin integrar.
+\item Anotar el soporte y el área de la salida \emph{antes} de empezar.
+\item Dejar fija la más complicada; reflejar y correr la más simple.
+\item Buscar las fronteras, escribir un tramo por cada una, integrar o sumar.
+\item Controlar empalme, soporte y área.
+\end{enumerate}
+\textbf{Errores que cuestan puntos}: usar $x*h$ en un sistema variante; no reflejar; límites mal puestos con los escalones; mirar si «$2^n$ crece» sin ver de qué lado está; el signo de los $a_i$; en continuo, poner $b_0$ arriba.
+\practica{3}{El ejercicio 3 es el corazón del tema. Cuando lo tengas, probá el \href{../resueltos/P3/interactivo.html\#desafio}{desafío del laboratorio}.}
+
+\preguntas
+\begin{enumerate}[label=\textbf{3.\arabic*}]
+\item $x=\{2,1\}$ desde $n=-1$ y $h=\{1,0,3\}$ desde $n=2$. ¿Dónde empieza y termina $y$? ¿Cuánto suma? Después calculala.
+\item ¿Cuál es la $h$ de dos retardos unitarios en cascada?
+\item ¿Es causal $h[n]=3^n\,u[-n-1]$? ¿Es estable?
+\item La respuesta al escalón de un SLIT es $s(t)=(1-e^{-3t})\,u(t)$. ¿Cuál es $h(t)$?
+\item Hallá los cuatro primeros valores de $h$ para $y[n]+y[n-1]=x[n]$. ¿Es estable?
+\item Una ecuación tiene $N=2$ y $M=4$. ¿Cuántos retardos usa cada forma directa?
+\item ¿Por qué no se puede usar $y=x*h$ con $y[n]=n\,x[n]$, que es lineal?
+\item ¿Qué forma tiene $\cajon(t)*\cajon(t/3)$? Da su soporte, su altura máxima y su área.
+\item Calculá $e^{-t}u(t)*e^{-3t}u(t)$ y comprobá el área.
+\item Resolvé $y[n]-\frac13y[n-1]=x[n]$ con $x=0$ e $y[-1]=6$. ¿Es lineal ese sistema?
+\item Escribí las ecuaciones de estado de $y[n]-\frac14y[n-1]=x[n]$.
+\item Una interferencia de \un{60}{Hz} se muestrea a \un{480}{Hz}. ¿Cuántas muestras hay que promediar para borrarla?
+\end{enumerate}

@@ -1,0 +1,463 @@
+\documentclass[11pt]{article}
+\usepackage{../../../Plantilla-LaTeX/resueltos}
+\usepackage{../../../Plantilla-LaTeX/areas/ciencias}
+\usepackage{../../../Plantilla-LaTeX/areas/senales}
+\encabezado{Introducción al Procesamiento de Señales}{Práctica 3 resuelta}
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries\textcolor{azul}{Práctica 3 resuelta}}\\[4pt]
+  {\large Sistemas lineales. Respuesta al impulso. Convolución.}\\[2pt]
+  {\small Introducción al Procesamiento de Señales, UNLP. Guía 2026.}
+\end{center}
+
+\textbf{Cómo usar esta guía.} Intentá cada ejercicio con la práctica al lado. Si te trabás, leé solo su pista (sección~1). Recién después compará con la resolución (sección~2). Las cajas ocres dicen qué mover en \texttt{interactivo.html}, en esta misma carpeta. Es material de estudio hecho por alumnos, no por la cátedra.
+
+\textbf{De qué se trata.} Si un sistema es lineal e invariante, alcanza con saber qué le hace a \textbf{una} señal, el impulso, para saber qué le hace a \textbf{todas}. Esa respuesta se llama $h$, y la cuenta que la combina con la entrada es la convolución. Casi toda la práctica es aprender a hacer esa cuenta sin perderse en los límites.
+
+\subsection*{Lo que hay que saber}
+\begin{center}\small\renewcommand{\arraystretch}{1.75}
+\begin{tabular}{@{}lll@{}}\toprule
+ & \textbf{VIC (SLIT)} & \textbf{VID (SLID)}\\\midrule
+Convolución & $\displaystyle y(t)=\int_{-\infty}^{\infty}x(\sigma)\,h(t-\sigma)\,\dd\sigma$ & $\displaystyle y[n]=\sum_{k=-\infty}^{\infty}x[k]\,h[n-k]$\\
+Neutro & $x*\delta=x$ & $x*\delta=x$\\
+Correr & $x(t)*\delta(t-t_0)=x(t-t_0)$ & $x[n]*\delta[n-n_0]=x[n-n_0]$\\
+Soporte de $y$ & de $a+c$ a $b+d$; largo $\ell_x+\ell_h$ & de $a+c$ a $b+d$; largo $N_x+N_h-1$\\
+Área o suma & $A_y=A_x\,A_h$ & $\sum y=\sum x\cdot\sum h$\\
+Causal & $h(t)=0$ si $t<0$ & $h[n]=0$ si $n<0$\\
+Estable EA/SA & $\int\abs{h}\,\dd t<\infty$ & $\sum\abs{h[n]}<\infty$\\\bottomrule
+\end{tabular}\end{center}
+{\small Soportes: $x$ vive en $[a,b]$ y $h$ en $[c,d]$. Además, la convolución es conmutativa, asociativa y distributiva: $x*h=h*x$; $(x*h_1)*h_2=x*(h_1*h_2)$; $x*(h_1+h_2)=x*h_1+x*h_2$.}
+
+\begin{ojo}Las filas \emph{soporte} y \emph{área} son tu control en el examen. Cuestan diez segundos y detectan casi todos los errores de límites.\end{ojo}
+
+\newpage
+\section{Pistas}
+\begin{description}[leftmargin=1.3cm,itemsep=5pt,style=nextline,font=\normalfont\bfseries\color{azul}]
+\item[1a] $x_1$ es una sola delta de altura 2. ¿Cuál es la respuesta a una delta de altura 1? Después escribí $x_2$ como suma de deltas corridas.
+\item[1b] $x_2$ y $x_3$ son sumas de escalones corridos. ¿Cuánto hay que achicar $x_1$ para obtener cada uno? La altura de $x_1$ es 2,5.
+\item[1c, d] Derivar e integrar son sistemas LIT. Por la ayuda, se pueden hacer antes o después de S2.
+\item[2b] La delta entra en $k$. ¿En qué valores de $n$ no puede haber respuesta todavía?
+\item[2e] Solo importan $k=0,1,2$. Hacé una fila por cada $k$ y sumá las columnas.
+\item[3b] Dibujá la ventana reflejada con sus dos bordes, $t-d$ y $t-c$. Hay un caso nuevo cada vez que un borde cruza un quiebre de la otra señal.
+\item[3b vii] $\int_{-\infty}^t$ es convolucionar con $u(t)$. ¿Qué da $\delta(t-\frac12)*u(t)$?
+\item[3d] Integrá la definición en $t$ y cambiá el orden de las integrales.
+\item[4a i] Los dos escalones fijan los límites: $2\le m\le n$. Queda una geométrica de razón 8.
+\item[4a iv] ¿Cuánto suma $h$ completa?
+\item[4d] Escribí $y[n]=h[n-1]+2h[n-2]$ y despejá un valor por vez.
+\item[5c] ¿Cuántos períodos del seno entran en la ventana?
+\item[6] Despejá $y$. En la forma II, primero va la parte de $y$ y después la de $x$, con los mismos retardos.
+\item[7b] \texttt{x2} no es un escalón: termina donde termina el vector.
+\end{description}
+
+\newpage
+\section{Resoluciones paso a paso}
+
+%=====================================================================
+\ejercicio{1}{Aprovechando la linealidad}{superposición, respuesta impulsional}{2}
+
+\begin{idea}Conocés la respuesta a una sola entrada. Si lográs escribir la entrada nueva como \textbf{copias corridas y escaladas} de la conocida, la salida nueva son las mismas copias de la salida conocida. No hace falta saber qué hay adentro del sistema.\end{idea}
+
+\inciso{a}
+\begin{pasos}
+\item \textbf{Respuesta a la delta unitaria.} De la figura, $x_1[n]=2\delta[n]$ e $y_1[n]=\delta[n]+\frac12\delta[n-1]$. Por homogeneidad, si entra la mitad, sale la mitad:
+\[h_1[n]=\tfrac12y_1[n]=\tfrac12\delta[n]+\tfrac14\delta[n-1]\]
+\item \textbf{Escribir las entradas como deltas.} $x_2[n]=\delta[n]+\delta[n-1]+\frac12\delta[n-2]$ y $x_3[n]=\delta[n+1]+\delta[n]$.
+\item \textbf{Cambiar cada delta por su copia de $h_1$} y sumar por columnas. Por invarianza, $\delta[n-1]$ produce $h_1[n-1]$.
+\begin{center}\small\renewcommand{\arraystretch}{1.3}\begin{tabular}{lcccc@{\hskip 1.4cm}lccc}\toprule
+$n$ & 0 & 1 & 2 & 3 & $n$ & $-1$ & 0 & 1\\\midrule
+$1\cdot h_1[n]$ & $\frac12$ & $\frac14$ & & & $1\cdot h_1[n+1]$ & $\frac12$ & $\frac14$ &\\
+$1\cdot h_1[n-1]$ & & $\frac12$ & $\frac14$ & & $1\cdot h_1[n]$ & & $\frac12$ & $\frac14$\\
+$\frac12\cdot h_1[n-2]$ & & & $\frac14$ & $\frac18$ & & & &\\\midrule
+$y_2[n]$ & $\mathbf{\frac12}$ & $\mathbf{\frac34}$ & $\mathbf{\frac12}$ & $\mathbf{\frac18}$ & $y_3[n]$ & $\mathbf{\frac12}$ & $\mathbf{\frac34}$ & $\mathbf{\frac14}$\\\bottomrule
+\end{tabular}\end{center}
+\end{pasos}
+\[\resultado{y_2[n]=\tfrac12\delta[n]+\tfrac34\delta[n-1]+\tfrac12\delta[n-2]+\tfrac18\delta[n-3]}\qquad\resultado{y_3[n]=\tfrac12\delta[n+1]+\tfrac34\delta[n]+\tfrac14\delta[n-1]}\]
+\begin{verifica}Con la fila «suma» de la tabla: $\sum h_1=\frac34$. $\sum x_2=\frac52$ y $\sum y_2=\frac{15}8=\frac52\cdot\frac34$. $\sum x_3=2$ y $\sum y_3=\frac32=2\cdot\frac34$.\end{verifica}
+Esa tabla de copias corridas \textbf{ya es la convolución}. La fórmula solo la escribe en un renglón.
+\lab{Superposición}{Cargá 1a. Cada color es la respuesta a una muestra de la entrada, y la suma de los colores es la salida. Cambiá una muestra y mirá qué parte de $y$ se mueve.}
+
+\inciso{b} Ahora la entrada conocida es un escalón: $x_1(t)=2{,}5\,u(t)$.
+\begin{pasos}
+\item \textbf{Descomponer en escalones}, leyendo los saltos del gráfico. $x_2$ salta 1,5 en $t=0$ y 0,5 más en $t=2{,}5$. $x_3$ salta 1,5 en 0 y baja 1,5 en 3:
+\[x_2(t)=1{,}5\,u(t)+0{,}5\,u(t-2{,}5)\qquad x_3(t)=1{,}5\,u(t)-1{,}5\,u(t-3)\]
+\item \textbf{Pasar a copias de $x_1$.} Como $u(t)=x_1(t)/2{,}5$, los factores son $\frac{1{,}5}{2{,}5}=0{,}6$ y $\frac{0{,}5}{2{,}5}=0{,}2$.
+\item \textbf{Las salidas heredan los mismos factores y corrimientos}:
+\[y_2(t)=0{,}6\,y_1(t)+0{,}2\,y_1(t-2{,}5)\qquad y_3(t)=0{,}6\,y_1(t)-0{,}6\,y_1(t-3)\]
+\end{pasos}
+\[\resultado{y_2(t)=1{,}8\,(1-e^{-2t})\,u(t)+0{,}6\,\big(1-e^{-2(t-2{,}5)}\big)\,u(t-2{,}5)}\]
+\[\resultado{y_3(t)=1{,}8\,(1-e^{-2t})\,u(t)-1{,}8\,\big(1-e^{-2(t-3)}\big)\,u(t-3)}\]
+\begin{center}\begin{tikzpicture}
+\begin{axis}[senal,width=7.6cm,height=4.2cm,xmin=-.6,xmax=6.4,ymin=0,ymax=2.9,title={$y_2$: dos subidas},xlabel=$t$]
+\addplot[base] coordinates{(-.6,0)(0,0)(0,1.5)(2.5,1.5)(2.5,2)(6,2)};
+\addplot[traza,domain=0:2.5,samples=50]{1.8*(1-exp(-2*x))};\addplot[traza,domain=2.5:6,samples=50]{1.8*(1-exp(-2*x))+.6*(1-exp(-2*(x-2.5)))};
+\end{axis}
+\begin{axis}[senal,at={(8.6cm,0)},width=7.6cm,height=4.2cm,xmin=-.6,xmax=6.4,ymin=0,ymax=2.9,title={$y_3$: sube y se descarga},xlabel=$t$]
+\addplot[base] coordinates{(-.6,0)(0,0)(0,1.5)(3,1.5)(3,0)(6,0)};
+\addplot[traza,domain=0:3,samples=50]{1.8*(1-exp(-2*x))};\addplot[traza,domain=3:6,samples=50]{1.8*(1-exp(-2*x))-1.8*(1-exp(-2*(x-3)))};
+\end{axis}\end{tikzpicture}
+
+{\small En gris, la entrada. La salida nunca salta: se acerca con exponenciales.}\end{center}
+\begin{error}Escribir $u(t-2{,}5)$ pero olvidarse de correr la $t$ de adentro: $(1-e^{-2t})\,u(t-2{,}5)$. Eso prende de golpe una exponencial que ya venía andando. Hay que reemplazar \textbf{todas} las $t$.\end{error}
+
+\inciso{c} \textbf{S1} ya salió: $\resultado{h_1[n]=\tfrac12\delta[n]+\tfrac14\delta[n-1]}$.
+
+\textbf{S2.} La delta es la derivada del escalón: $\delta(t)=\frac{\dd}{\dd t}u(t)=\frac1{2{,}5}\,\frac{\dd x_1}{\dd t}$.
+\begin{center}\begin{tikzpicture}[font=\small,>=stealth]
+\foreach \y/\a/\b/\m in {.55/derivar/S2/{$\delta(t)$},-.55/S2/derivar/{$y_1(t)/2{,}5$}}{
+\node(x)at(0,\y){$u(t)$};\node[caja,minimum width=1.5cm](p)at(2,\y){\a};\node(w)at(4.3,\y){\m};\node[caja,minimum width=1.5cm](q)at(6.6,\y){\b};\node(z)at(8.6,\y){$h_2(t)$};
+\draw[hilo,->](x)--(p);\draw[hilo,->](p)--(w);\draw[hilo,->](w)--(q);\draw[hilo,->](q)--(z);}
+\node[rojo]at(10.6,0){mismo resultado};\end{tikzpicture}\end{center}
+Derivar es un sistema lineal e invariante. Por la ayuda, el orden no importa: en vez de derivar la entrada, derivamos la \textbf{salida}, que la tenemos.
+\begin{recordar}{Mate D: derivada de un producto con escalón}$\frac{\dd}{\dd t}[f(t)u(t)]=f'(t)u(t)+f(0)\,\delta(t)$. La delta aparece solo si $f(0)\ne0$, es decir, si hay un salto.\end{recordar}
+\[h_2(t)=\frac1{2{,}5}\frac{\dd}{\dd t}\big[3(1-e^{-2t})u(t)\big]=\frac1{2{,}5}\Big[6e^{-2t}u(t)+\underbrace{3(1-e^0)}_{0}\,\delta(t)\Big]\;\Rightarrow\;\resultado{h_2(t)=2{,}4\,e^{-2t}\,u(t)}\]
+\begin{verifica}El área de $h_2$ es $\frac{2{,}4}2=1{,}2$. Tiene que ser la ganancia en régimen permanente, y lo es: entra 2,5 y se estabiliza en 3, $\frac3{2{,}5}=1{,}2$.\end{verifica}
+
+\inciso{d} Una rampa es la integral del escalón: $x_4(t)=t\,u(t)=\int_{-\infty}^tu(\tau)\,\dd\tau=\frac1{2{,}5}\int_{-\infty}^tx_1(\tau)\,\dd\tau$. Integrar también es LIT, así que se integra la salida:
+\[y_4(t)=\frac1{2{,}5}\int_{-\infty}^ty_1(\tau)\,\dd\tau=1{,}2\int_0^t(1-e^{-2\tau})\,\dd\tau\;\Rightarrow\;\resultado{y_4(t)=\big(1{,}2\,t-0{,}6+0{,}6\,e^{-2t}\big)u(t)}\]
+Cuando la exponencial muere, queda $1{,}2\,(t-0{,}5)$: una rampa con la ganancia del sistema, atrasada medio segundo.
+
+%=====================================================================
+\ejercicio{2}{Respuesta al impulso}{sistemas lineales variantes, $\bar h[n,k]$}{2}
+
+\begin{idea}Acá el sistema es lineal pero \textbf{puede ser variante}: la respuesta a una delta puede cambiar de forma según cuándo llega. Por eso $\bar h[n,k]$ tiene dos índices: $k$ es cuándo golpeo y $n$ es cuándo miro.\end{idea}
+
+\inciso{a}
+\begin{pasos}
+\item Toda secuencia es suma de deltas: $x[n]=\sum_kx[k]\,\delta[n-k]$. En esa suma, $x[k]$ es un \textbf{número} (la altura) y $\delta[n-k]$ es la \textbf{señal}.
+\item Por linealidad, el operador entra en la suma y los números salen afuera: \[y[n]=\sum_kx[k]\,\HH{\delta[\,\cdot-k]}[n]\]
+\item La respuesta a $\delta[n-k]$ es, por definición, $\bar h[n,k]$:
+\end{pasos}
+\[\resultado{y[n]=\sum_{k=-\infty}^{\infty}x[k]\,\bar h[n,k]}\]
+
+\inciso{b} \textbf{Causal.} La delta aparece en $k$; antes no puede haber respuesta: $\resultado{\bar h[n,k]=0\ \text{ si } n<k}$. Alcanza, porque entonces la suma llega solo hasta $k=n$ y no usa entradas futuras. Y es necesario: si para algún $n<k$ no fuera cero, la delta en $k$ cambiaría la salida antes de llegar.
+
+\inciso{c} \textbf{Sin memoria.} $y[n]$ solo puede usar $x[n]$, así que de la suma sobrevive el término $k=n$: $\resultado{\bar h[n,k]=0\ \text{ si } n\ne k}$. Queda $y[n]=\bar h[n,n]\,x[n]$: una ganancia, que puede depender de $n$.
+
+\inciso{d} \textbf{Invariante.} La respuesta depende solo del \textbf{tiempo transcurrido} desde el golpe, $n-k$:
+\[\resultado{\bar h[n,k]=\bar h[n-k,0]\triangleq h[n-k]}\qquad\Rightarrow\qquad y[n]=\sum_kx[k]\,h[n-k]=\{x*h\}[n]\]
+La convolución es el caso particular de a) en que el sistema, además de lineal, es invariante.
+
+\inciso{e} $x[n]=u[n]-u[n-3]$ vale 1 en $n=0,1,2$. Entonces $y[n]=\bar h[n,0]+\bar h[n,1]+\bar h[n,2]$. Se arma una fila por cada $k$:
+\begin{itemize}
+\item $k=0$: la primera rama pide $-1\le n\le k$ con $k=0$: vale 1 en $n=-1,0$.
+\item $k=1$: altura $\frac11$ en $0\le n\le4$.\qquad $k=2$: altura $\frac12$ en $1\le n\le5$.
+\end{itemize}
+\begin{center}\small\renewcommand{\arraystretch}{1.3}\begin{tabular}{lccccccccc}\toprule
+$n$ & $-2$ & $-1$ & 0 & 1 & 2 & 3 & 4 & 5 & 6\\\midrule
+$\bar h[n,0]$ & 0 & 1 & 1 & 0 & 0 & 0 & 0 & 0 & 0\\
+$\bar h[n,1]$ & 0 & 0 & 1 & 1 & 1 & 1 & 1 & 0 & 0\\
+$\bar h[n,2]$ & 0 & 0 & 0 & $\frac12$ & $\frac12$ & $\frac12$ & $\frac12$ & $\frac12$ & 0\\\midrule
+$y[n]$ & \textbf{0} & \textbf{1} & \textbf{2} & $\mathbf{\frac32}$ & $\mathbf{\frac32}$ & $\mathbf{\frac32}$ & $\mathbf{\frac32}$ & $\mathbf{\frac12}$ & \textbf{0}\\\bottomrule
+\end{tabular}\end{center}
+\begin{ojo}La guía da ocho valores para $-2\le n\le6$, que son nueve instantes: le falta el último, $y[6]=0$. Los otros ocho coinciden.\end{ojo}
+No se puede usar la convolución: las filas no son la misma señal corrida. El sistema es variante. Tampoco es causal: la delta en 0 ya da salida en $-1$.
+\lab{Superposición}{Cargá 2e y compará los colores: cambian de ancho y de altura. Con 1a son todos iguales. Esa es la diferencia entre $\bar h[n,k]$ y $h[n-k]$.}
+
+%=====================================================================
+\ejercicio{3}{Convolución de señales VIC}{ventana deslizante, límites por tramos}{3}
+
+\inciso{a} Sea $y=x*h$.
+\begin{pasos}
+\item \textbf{i.} $\int x(\sigma-t_0)\,h(t-\sigma)\,\dd\sigma$. Con $\lambda=\sigma-t_0$ queda $\int x(\lambda)\,h\big((t-t_0)-\lambda\big)\dd\lambda=\resultado{y(t-t_0)}$.
+\item \textbf{ii.} La convolución es conmutativa, así que vale lo mismo con los papeles cambiados: $\resultado{y(t-t_1)}$.
+\item \textbf{iii.} Se aplican i y ii, una después de la otra: $\resultado{y(t-t_0-t_1)}$. Con $t_1=0$ se recupera i, y con $t_0=0$, ii.
+\end{pasos}
+Los corrimientos \textbf{se suman}. Conviene usarlo siempre: convolucioná señales centradas en 0 y corré el resultado al final.
+
+\inciso{b} \begin{idea}Se deja $x$ quieta, se refleja $h$ y se la hace pasar por encima. Para cada posición $t$, la salida es el \textbf{área del producto}. Lo único difícil son los límites, y salen del dibujo.\end{idea}
+\begin{center}\begin{tikzpicture}
+\begin{axis}[senal,width=13cm,height=4.1cm,xmin=-2.4,xmax=5,ymin=0,ymax=1.5,xtick={-1,1},xticklabels={$a$,$b$},ytick=\empty,xlabel=$\sigma$,grid=none]
+\addplot[traza]coordinates{(-2.4,0)(-1,0)(-1,1)(1,1)(1,0)(5,0)};
+\addplot[rojo,very thick]coordinates{(0,0)(0,.7)(2.6,.7)(2.6,0)};
+\addplot[draw=none,fill=verde,fill opacity=.25]coordinates{(0,0)(0,.7)(1,.7)(1,0)};
+\node[azul,font=\small]at(axis cs:-.6,1.18){$x(\sigma)$};\node[rojo,font=\small]at(axis cs:2.1,.9){$h(t-\sigma)$};
+\node[rojo,font=\small,anchor=north]at(axis cs:0,-.02){$t-d$};\node[rojo,font=\small,anchor=north]at(axis cs:2.6,-.02){$t-c$};
+\draw[-stealth,rojo,thick](axis cs:2.8,.35)--(axis cs:3.7,.35)node[right,font=\small]{crece $t$};
+\end{axis}\end{tikzpicture}\end{center}
+\textbf{Receta para los límites.} Si $x$ vive en $[a,b]$ y $h$ en $[c,d]$, la ventana $h(t-\sigma)$ ocupa $[t-d,\;t-c]$: al reflejar, el borde $d$ queda a la izquierda. Se integra donde se pisan:
+\[\text{desde }\max(a,\,t-d)\quad\text{hasta}\quad\min(b,\,t-c)\]
+Cada vez que un borde de la ventana cruza un quiebre de $x$, empieza un tramo nuevo.
+
+\textbf{i.} $x=\operatorname{sinc}(t)$, $h=\delta(t)$. La delta es el neutro: $\int\operatorname{sinc}(\sigma)\,\delta(t-\sigma)\,\dd\sigma$ extrae el valor en $\sigma=t$. \quad$\resultado{y(t)=\operatorname{sinc}(t)}$
+
+\textbf{ii.} $x=\cajon(t)$, $h=\cajon(t-1)$. Por a), es $\cajon*\cajon$ corrida 1.
+\begin{pasos}
+\item \textbf{Ventana} de $\cajon*\cajon$: ocupa $[t-\frac12,\,t+\frac12]$. La señal fija ocupa $[-\frac12,\frac12]$.
+\item \textbf{Entrando}, $-1<t<0$: el borde derecho ya pasó $-\frac12$ y el izquierdo todavía no. Se pisan en $[-\frac12,\,t+\frac12]$, de largo $t+1$.
+\item \textbf{Saliendo}, $0<t<1$: se pisan en $[t-\frac12,\,\frac12]$, de largo $1-t$. Si $\abs t>1$ no se tocan.
+\item Las dos alturas son 1, así que el área es el largo: $1-\abs t$, el triángulo $\tri(t)$. Se corre 1: \quad$\resultado{y(t)=\tri(t-1)}$
+\end{pasos}
+
+\textbf{iii.} $x=\cajon(t)$, $h=\cajon(t/2)$: un cajón de ancho 1 y otro de ancho 2, en $[-1,1]$. La ventana ocupa $[t-1,\,t+1]$.
+\begin{center}\small\renewcommand{\arraystretch}{1.35}\begin{tabular}{llll}\toprule
+Tramo & Qué pasa & Se integra en & $y(t)$\\\midrule
+$t<-\frac32$ & no se tocan & & 0\\
+$-\frac32<t<-\frac12$ & entra el borde derecho & $[-\frac12,\,t+1]$ & $t+\frac32$\\
+$-\frac12<t<\frac12$ & el cajón chico queda \textbf{adentro} & $[-\frac12,\,\frac12]$ & 1\\
+$\frac12<t<\frac32$ & sale el borde izquierdo & $[t-1,\,\frac12]$ & $\frac32-t$\\
+$t>\frac32$ & no se tocan & & 0\\\bottomrule\end{tabular}\end{center}
+Para escribirlo en una línea, cada tramo se multiplica por un cajón que lo prende:
+\[\resultado{y(t)=\big(t+\tfrac32\big)\cajon(t+1)+\cajon(t)+\big(\tfrac32-t\big)\cajon(t-1)}\]
+
+\textbf{iv.} $\cajon(t/2)=\cajon(t+\frac12)+\cajon(t-\frac12)$: dos cajones pegados. Por distributiva y por ii, cada uno da un triángulo:
+\[\resultado{y(t)=\tri(t+\tfrac12)+\tri(t-\tfrac12)}\]
+\emph{Coinciden.} En $-\frac12<t<\frac12$ están los dos: $\big(1-(t+\frac12)\big)+\big(1+(t-\frac12)\big)=1$. En $-\frac32<t<-\frac12$ está solo el primero, que sube: $1+(t+\frac12)=t+\frac32$. El otro lado es simétrico.
+\begin{center}\begin{tikzpicture}
+\begin{axis}[senal,width=7.4cm,height=4cm,xmin=-2.3,xmax=2.6,ymin=0,ymax=1.4,title={iii y iv: trapecio},xlabel=$t$,ytick={1}]
+\addplot[rojo,thick,dashed]coordinates{(-1.5,0)(-.5,1)(.5,0)};\addplot[ocre,thick,dashed]coordinates{(-.5,0)(.5,1)(1.5,0)};
+\addplot[traza]coordinates{(-2.2,0)(-1.5,0)(-.5,1)(.5,1)(1.5,0)(2.3,0)};\end{axis}
+\begin{axis}[senal,at={(8.6cm,0)},width=7.4cm,height=4cm,xmin=-2.3,xmax=2.6,ymin=0,ymax=2,title={v: tres parábolas},xlabel=$t$]
+\addplot[traza,domain=-1.5:-.5]{(x+1.5)^2};\addplot[traza,domain=-.5:.5]{1.5-2*x^2};\addplot[traza,domain=.5:1.5]{(x-1.5)^2};
+\addplot[traza]coordinates{(-2.2,0)(-1.5,0)};\addplot[traza]coordinates{(1.5,0)(2.3,0)};\end{axis}
+\end{tikzpicture}\end{center}
+
+\textbf{v.} $x=2\tri(t+1)$, $h=\cajon(t-1)$.
+\begin{pasos}
+\item \textbf{Partir el triángulo.} Está centrado en $-1$: $x(\sigma)=2(\sigma+2)$ en $[-2,-1]$ y $x(\sigma)=-2\sigma$ en $[-1,0]$. Los quiebres son $-2$, $-1$ y $0$.
+\item \textbf{Ventana.} $h$ vive en $[\frac12,\frac32]$, así que ocupa $[t-\frac32,\,t-\frac12]$, de ancho 1 y altura 1.
+\item \textbf{Entra}, $-\frac32<t<-\frac12$: $\displaystyle\int_{-2}^{t-\frac12}2(\sigma+2)\,\dd\sigma=(\sigma+2)^2\Big|_{-2}^{t-\frac12}=\big(t+\tfrac32\big)^2$.
+\item \textbf{Tiene el pico adentro}, $-\frac12<t<\frac12$. Hay que partir en $-1$, porque ahí cambia la fórmula de $x$:
+\[\int_{t-\frac32}^{-1}2(\sigma+2)\,\dd\sigma+\int_{-1}^{t-\frac12}(-2\sigma)\,\dd\sigma=\Big[1-\big(t+\tfrac12\big)^2\Big]+\Big[1-\big(t-\tfrac12\big)^2\Big]=\tfrac32-2t^2\]
+\item \textbf{Sale}, $\frac12<t<\frac32$: $\displaystyle\int_{t-\frac32}^0(-2\sigma)\,\dd\sigma=\big(t-\tfrac32\big)^2$.
+\end{pasos}
+\[\resultado{y(t)=\big(t+\tfrac32\big)^2\cajon(t+1)+\big(\tfrac32-2t^2\big)\cajon(t)+\big(t-\tfrac32\big)^2\cajon(t-1)}\]
+\begin{verifica}Tiene que ser continua, porque la ventana se mueve de a poco. En $t=-\frac12$: $1^2=1$ y $\frac32-\frac12=1$. En $t=\frac12$, lo mismo. Si los tramos no pegan, hay un límite mal.\end{verifica}
+\lab{Convolución}{Cargá 3b~v y arrastrá $t$. El área pintada es el valor de $y(t)$. Frená justo cuando un borde toca $-2$, $-1$ o $0$: esos son los cambios de tramo.}
+
+\textbf{vi.} $h=\delta(t-\frac12)-\delta(t-\frac32)$. Convolucionar con una delta corrida es correr. No hay integral:
+\[2\tri\big(t+1-\tfrac12\big)-2\tri\big(t+1-\tfrac32\big)\;\Rightarrow\;\resultado{y(t)=2\tri\big(t+\tfrac12\big)-2\tri\big(t-\tfrac12\big)}\]
+
+\textbf{vii.} Integrar $y$ desde $-\infty$ da \textbf{exactamente la señal de v}.
+\begin{pasos}
+\item Integrar es convolucionar con el escalón: $\int_{-\infty}^ty(\tau)\,\dd\tau=\{y*u\}(t)$.
+\item Por asociativa, se puede integrar solo $h$: $(x*h_{\text{vi}})*u=x*(h_{\text{vi}}*u)$.
+\item $h_{\text{vi}}*u=u(t-\frac12)-u(t-\frac32)=\cajon(t-1)$, que es la $h$ de v. Por eso coinciden.
+\end{pasos}
+\emph{Comprobación directa} en el primer tramo: ahí $y_{\text{vi}}=2(\tau+\frac32)$, y $\int_{-3/2}^t2(\tau+\frac32)\,\dd\tau=(t+\frac32)^2$.
+\begin{idea}Es un método: si una de las señales está hecha de tramos constantes, se la deriva (quedan deltas), se convoluciona sin integrales y se integra el resultado al final. Es el mismo truco de 1c y 1d.\end{idea}
+
+\textbf{viii.} $x=e^{-\alpha t}u(t)$, $h=e^{-\beta t}u(t)$.
+\begin{pasos}
+\item \textbf{Los escalones ponen los límites.} $u(\sigma)$ pide $\sigma>0$ y $u(t-\sigma)$ pide $\sigma<t$. Si $t<0$ no hay intervalo: $y=0$. Si $t>0$, se integra de 0 a $t$.
+\item \textbf{Sacar lo que no depende de $\sigma$}: $\displaystyle y(t)=\int_0^te^{-\alpha\sigma}e^{-\beta(t-\sigma)}\,\dd\sigma=e^{-\beta t}\int_0^te^{(\beta-\alpha)\sigma}\,\dd\sigma$.
+\item \textbf{Si $\alpha\ne\beta$}: $e^{-\beta t}\,\dfrac{e^{(\beta-\alpha)t}-1}{\beta-\alpha}$. \quad\textbf{Si $\alpha=\beta$}, el integrando es 1 y la integral da $t$.
+\end{pasos}
+\[\resultado{y(t)=\frac{e^{-\alpha t}-e^{-\beta t}}{\beta-\alpha}\,u(t)\ \ (\alpha\neq\beta)}\qquad\resultado{y(t)=t\,e^{-\alpha t}\,u(t)\ \ (\alpha=\beta)}\]
+\begin{error}Usar la primera fórmula con $\alpha=\beta$: queda $\frac00$. Se separa el caso \emph{antes} de integrar. El límite $\beta\to\alpha$ (L'Hôpital) da la segunda, así que no hay contradicción.\end{error}
+
+\inciso{c} \textbf{Soporte.} $y$ empieza en $a+c$ y termina en $b+d$: los comienzos se suman y los finales también. Por lo tanto, el largo es $\resultado{\ell_y=\ell_x+\ell_h}$.
+\begin{center}\small\renewcommand{\arraystretch}{1.3}\begin{tabular}{lcccc}\toprule
+Inciso & $x$ & $h$ & $y$ & largo\\\midrule
+ii & $[-\frac12,\frac12]$ & $[\frac12,\frac32]$ & $[0,2]$ & $1+1=2$\\
+iii, iv & $[-\frac12,\frac12]$ & $[-1,1]$ & $[-\frac32,\frac32]$ & $1+2=3$\\
+v & $[-2,0]$ & $[\frac12,\frac32]$ & $[-\frac32,\frac32]$ & $2+1=3$\\
+vi & $[-2,0]$ & $\{\frac12\}$ y $\{\frac32\}$ & $[-\frac32,\frac32]$ & $2+1=3$\\
+i, viii & infinito & & infinito & infinito\\\bottomrule\end{tabular}\end{center}
+Es una cota: $\ell_y\le\ell_x+\ell_h$. Si las señales cambian de signo, puede haber cancelaciones y dar menos (un caso, en 4a~iv).
+
+\lugar{3cm}\inciso{d} \textbf{Área.}
+\begin{pasos}
+\item Se integra la definición: $\displaystyle A_y=\int\!\!\int x(\sigma)\,h(t-\sigma)\,\dd\sigma\,\dd t$.
+\item Se cambia el orden y se saca $x(\sigma)$, que no depende de $t$: $\displaystyle\int x(\sigma)\Big[\int h(t-\sigma)\,\dd t\Big]\dd\sigma$.
+\item El corchete es el área de $h$ corrida, y correr no cambia el área: vale $A_h$ para todo $\sigma$. Sale afuera: $\resultado{A_y=A_x\,A_h}$.
+\end{pasos}
+\begin{recordar}{Mate C: teorema de Fubini}Se puede cambiar el orden de una integral doble si la función es absolutamente integrable. Acá alcanza con que $x$ y $h$ lo sean.\end{recordar}
+\begin{center}\small\renewcommand{\arraystretch}{1.25}\begin{tabular}{lccl}\toprule
+Inciso & $A_x$ & $A_h$ & $A_y$, calculada sobre el resultado\\\midrule
+i & 1 & 1 & 1, el área de sinc\\
+ii & 1 & 1 & 1, un triángulo\\
+iii, iv & 1 & 2 & $\frac12+1+\frac12=2$\\
+v & 2 & 1 & $\frac13+\big(\frac32-\frac16\big)+\frac13=2$\\
+vi & 2 & $1-1=0$ & $2-2=0$\\
+viii ($\alpha,\beta>0$) & $\frac1\alpha$ & $\frac1\beta$ & $\frac1{\beta-\alpha}\big(\frac1\alpha-\frac1\beta\big)=\frac1{\alpha\beta}$\\\bottomrule\end{tabular}\end{center}
+{\small En i, sinc no es absolutamente integrable y Fubini no lo justifica, pero $h=\delta$ hace que el resultado sea inmediato. En viii con $\alpha=\beta$, $\int_0^\infty te^{-\alpha t}\dd t=\frac1{\alpha^2}$.}
+
+%=====================================================================
+\ejercicio{4}{Convolución de señales VID}{sumas geométricas, deconvolución}{2}
+
+\begin{recordar}{Mate B/C: suma geométrica finita}$\displaystyle\sum_{m=p}^{q}r^m=\frac{r^{q+1}-r^p}{r-1}$ si $r\neq1$: el siguiente al último, menos el primero, sobre $r-1$.\end{recordar}
+
+\inciso{a} \textbf{i.} $x=0{,}5^nu[n]$, $h=4^nu[n-2]$.
+\begin{pasos}
+\item \textbf{Límites.} En $\sum_mh[m]\,x[n-m]$, $u[m-2]$ pide $m\ge2$ y $u[n-m]$ pide $m\le n$. Hay términos solo si $n\ge2$: de ahí sale $u[n-2]$.
+\item \textbf{Juntar potencias de $m$}: $\displaystyle\sum_{m=2}^n4^m\,0{,}5^{\,n-m}=0{,}5^n\sum_{m=2}^n\Big(\frac4{0{,}5}\Big)^m=0{,}5^n\sum_{m=2}^n8^m$.
+\item \textbf{Geométrica} de razón 8: $0{,}5^n\,\dfrac{8^{n+1}-64}7$. Como $0{,}5^n8^n=4^n$:
+\end{pasos}
+\[\resultado{y[n]=\tfrac87\big(4^n-8\cdot0{,}5^n\big)\,u[n-2]}\]
+\begin{verifica}En $n=2$ hay un solo término: $h[2]\,x[0]=16$. La fórmula da $\frac87(16-2)=16$.\end{verifica}
+
+\textbf{ii.} $x=\delta[n+2]$: corre $h$ dos lugares a la izquierda. Se reemplaza \textbf{toda} $n$ por $n+2$ en $a^{-n}u[-n]$:
+\[\resultado{y[n]=a^{-(n+2)}\,u[-n-2]=\frac{a^{-n}}{a^2}\,u[-n-2]}\]
+Es una exponencial que vive en $n\le-2$ y se apaga hacia la izquierda, porque $0<a<1$.
+
+\textbf{iii.} $x=1$: $\displaystyle y[n]=\sum_mh[m]\cdot1=\sum_m\cajon_5[m]$. Son cinco unos, para cualquier $n$. \quad$\resultado{y[n]=5}$\\
+Una constante sale multiplicada por la \textbf{suma de $h$}.
+
+\textbf{iv.} $x=u[n]$, $h=n\cajon_7[n]$, que vale $-3,-2,-1,0,1,2,3$.
+\begin{pasos}
+\item Convolucionar con $u[n]$ es \textbf{acumular}: $u[n-m]$ deja pasar los $m\le n$, así que $y[n]=\sum_{m\le n}h[m]$.
+\begin{center}\small\begin{tabular}{lccccccccc}\toprule
+$n$ & $-4$ & $-3$ & $-2$ & $-1$ & 0 & 1 & 2 & 3 & 4\\\midrule
+$h[n]$ & 0 & $-3$ & $-2$ & $-1$ & 0 & 1 & 2 & 3 & 0\\
+$y[n]$ & 0 & $\mathbf{-3}$ & $\mathbf{-5}$ & $\mathbf{-6}$ & $\mathbf{-6}$ & $\mathbf{-5}$ & $\mathbf{-3}$ & \textbf{0} & \textbf{0}\\\bottomrule\end{tabular}\end{center}
+\item En fórmula, $\sum_{k=-3}^nk$ es una aritmética de $n+4$ términos, con promedio $\frac{n-3}2$:
+\end{pasos}
+\[\resultado{y[n]=\frac{(n+4)(n-3)}2\,\big(u[n+3]-u[n-3]\big)}\]
+La entrada es infinita y la salida dura \textbf{seis} muestras, porque $h$ suma 0. Es la respuesta a la pregunta de la teoría: un ejemplo con $N_x=\infty$ y $N_y$ finito.
+
+\textbf{v.} $x=\cajon_3[n]$, $h=\cajon_3[n-1]$. Tres copias de $1,1,1$, corridas de a una, suman $1,2,3,2,1$. Ese es $\tri_3[n]$, y el corrimiento lo centra en 1. \quad$\resultado{y[n]=\tri_3[n-1]}$
+
+\inciso{b} Si $x$ vive en $\{a,\dots,b\}$ y $h$ en $\{c,\dots,d\}$, $y$ vive en $\{a+c,\dots,b+d\}$, igual que en VIC. Lo que cambia es \textbf{contar}: de $a$ a $b$ hay $b-a+1$ muestras.
+\[(b+d)-(a+c)+1=(b-a+1)+(d-c+1)-1\;\Rightarrow\;\resultado{N_y\le N_x+N_h-1}\]
+En v: $3+3-1=5$. En iv, la cancelación hace que sea menor que la cota.
+
+\inciso{c} \textbf{Corrimiento}: $x[n-n_0]*h[n-n_1]=y[n-n_0-n_1]$, con $n_0,n_1\in\mathbb Z$. \textbf{Suma}:
+\[\sum_ny[n]=\sum_kx[k]\Big(\sum_nh[n-k]\Big)=\Big(\sum_nx[n]\Big)\Big(\sum_nh[n]\Big)\]
+si las dos son absolutamente sumables. Mismas demostraciones que en 3a y 3d, con sumas en lugar de integrales. En v: $3\cdot3=9=1+2+3+2+1$.
+\lab{Convolución}{Elegí «Discreta» y cargá 4a~iv: mirá cómo la cuenta se va a cero cuando la ventana cubre toda $h$. Abajo figuran siempre el soporte y el control de sumas.}
+
+\inciso{d} De las figuras, $x[n]=\delta[n-1]+2\delta[n-2]$, e $y$ vale $1,4,5,2$ en $n=2,3,4,5$.
+\begin{pasos}
+\item \textbf{Una ecuación por cada $n$}: $y[n]=\sum_kx[k]\,h[n-k]=h[n-1]+2\,h[n-2]$.
+\item \textbf{Despejar el valor nuevo}: $h[n-1]=y[n]-2\,h[n-2]$. Se arranca con $h[-1]=0$.
+\begin{center}\small\begin{tabular}{cll}\toprule
+$n$ & Cuenta & Resultado\\\midrule
+1 & $h[0]=0-2\,h[-1]$ & $h[0]=0$\\
+2 & $h[1]=1-2\cdot0$ & $h[1]=1$\\
+3 & $h[2]=4-2\cdot1$ & $h[2]=2$\\
+4 & $h[3]=5-2\cdot2$ & $h[3]=1$\\
+5 & $h[4]=2-2\cdot1$ & $h[4]=0$, y de ahí en más todo 0\\\bottomrule\end{tabular}\end{center}
+\end{pasos}
+\[\resultado{h[n]=\delta[n-1]+2\,\delta[n-2]+\delta[n-3]}\]
+\begin{verifica}Sumas: $3\cdot4=12=1+4+5+2$. Largos: $N_h=4-2+1=3$.\end{verifica}
+\begin{ojo}¿Para qué dan $h[-1]=0$? Sin ese dato hay infinitas soluciones: a $h$ se le puede sumar $C(-2)^n$, y como $C(-2)^{n-1}+2C(-2)^{n-2}=0$, la salida no cambia. El dato fija $C=0$.\end{ojo}
+
+%=====================================================================
+\ejercicio{5}{Promedio móvil}{FIR, causalidad, respuesta a una senoidal}{2}
+
+\inciso{a} Cada $\delta[n-m]$ de $h$ produce una copia de $x$ corrida $m$ lugares:
+\[\resultado{y[n]=\frac1{2N+1}\sum_{m=-N}^{N}x[n-m]}=\frac{x[n-N]+\dots+x[n]+\dots+x[n+N]}{2N+1}\]
+Restando $y[n]-y[n-1]$ se cancela casi todo y queda una forma equivalente, con dos sumas por muestra para cualquier $N$: $y[n]=y[n-1]+\frac{x[n+N]-x[n-N-1]}{2N+1}$.
+
+\inciso{b} \textbf{No es causal} si $N>0$: $h[n]\neq0$ para $-N\le n<0$, y la fórmula usa hasta $x[n+N]$. Con datos del mundo físico hay dos salidas:
+\begin{itemize}
+\item \textbf{Tiempo real: esperar.} Se entrega $y[n-N]=\frac1{2N+1}\sum_{i=0}^{2N}x[n-i]$, que usa solo muestras ya recibidas. Es el mismo promedio con $N$ muestras de retardo.
+\item \textbf{Datos grabados}: ya están todas las muestras, y «futuro» es solo otra posición del vector.
+\end{itemize}
+
+\inciso{c} $x[n]=A+\sen(2\pi n/M)$, con $M=2N+1$. Por linealidad, cada parte por separado.
+\begin{pasos}
+\item \textbf{La constante}: el promedio de $2N+1$ valores iguales a $A$ es $A$.
+\item \textbf{El seno}: su período es $M$, justo el largo de la ventana. Siempre se promedia \textbf{un período completo}, y los valores de un período suman 0. Para demostrarlo, $\sen\theta=\operatorname{Im}e^{j\theta}$ y una geométrica de $M$ términos con $r=e^{j2\pi/M}\ne1$:
+\[\sum_{i=0}^{M-1}r^i=\frac{r^M-1}{r-1}=\frac{e^{j2\pi}-1}{r-1}=0\]
+\end{pasos}
+\[\resultado{y[n]=A}\]
+Un promedio de largo $M$ \textbf{borra} una interferencia de período $M$. Así se saca un zumbido de \un{50}{Hz}.
+
+\inciso{d} Ahora el período $K$ no coincide con la ventana.
+\begin{pasos}
+\item $\sen(\alpha-\beta)+\sen(\alpha+\beta)=2\sen\alpha\cos\beta$. Agrupando los términos $m$ y $-m$ sale el mismo seno, multiplicado por un número:
+\[y[n]=A+D_K\,\sen\!\Big(\frac{2\pi n}K\Big),\qquad D_K=\frac1M\Big[1+2\sum_{m=1}^N\cos\frac{2\pi m}K\Big]=\frac{\sen(\pi M/K)}{M\,\sen(\pi/K)}\]
+\item Con $A=1$, $N=2$ ($M=5$):
+\begin{center}\small\begin{tabular}{lcccccc}\toprule
+$K$ & 3 & 4 & \textbf{5} & 6 & 7 & 20\\\midrule
+$D_K$ & $-0{,}20$ & $-0{,}20$ & \textbf{0} & $0{,}20$ & $0{,}36$ & $0{,}90$\\\bottomrule\end{tabular}\end{center}
+\end{pasos}
+La constante pasa siempre igual y el seno sale con la misma frecuencia y otra amplitud. Con $K=3$ y 4 sale \textbf{invertido}. Si $K$ es grande, la señal es lenta y casi no se entera: es un \textbf{pasabajos}. El número $D_K$ es la respuesta en frecuencia, la protagonista de las prácticas que siguen.
+\lab{Promedio móvil}{Poné $N=2$ y recorré $K$ de 3 a 20. Después, con $K=7$, buscá el $N$ que borra el seno.}
+
+%=====================================================================
+\ejercicio{6}{Realización de sistemas}{diagramas en bloque, FIR e IIR}{2}
+
+\begin{idea}Una realización es un dibujo que se puede construir: sumadores, ganancias y memoria ($D$ en discreto, $\int$ en continuo). La \textbf{forma I} copia la ecuación despejada: una cadena de retardos para $x$ y otra para $y$. La \textbf{forma II} invierte el orden de las dos mitades, que no cambia nada porque son LIT, y entonces las dos cadenas guardan \textbf{lo mismo}: alcanza con una.\end{idea}
+
+\textbf{Receta de la forma II (discreta).} Con $v[n]$, la señal del medio:
+\[v[n]=\frac1{a_0}\Big(x[n]-\sum_{i\ge1}a_i\,v[n-i]\Big)\qquad y[n]=\sum_jb_j\,v[n-j]\]
+
+\inciso{a, b} \textbf{S1}: $2y[n]+y[n-1]-4y[n-3]=x[n]+3x[n-5]$. Despejando,
+\[y[n]=\tfrac12\big(x[n]+3x[n-5]-y[n-1]+4y[n-3]\big)\]
+\[\text{Forma II:}\quad v[n]=\tfrac12\big(x[n]-v[n-1]+4v[n-3]\big),\qquad y[n]=v[n]+3v[n-5]\]
+\begin{center}\begin{tikzpicture}[font=\small,scale=.94]
+\node at(3.6,1){\textbf{S1, forma I: 8 retardos}};
+\draw[hilo,-stealth](0,0)node[left]{$x[n]$}--(7.5,0)node[right]{$y[n]$};
+\columna{.7}{5}{$D$}\rama{.7}{5}{3}{2.5}\subida{2.5}{5}{0}
+\columna{6.7}{3}{$D$}\rama{6.7}{1}{-1}{3.9}\rama{6.7}{3}{4}{3.9}\subida{3.9}{3}{0,1}\ganah{5.2}{\frac12}
+\begin{scope}[xshift=10cm]
+\node at(2.7,1){\textbf{S1, forma II: 5 retardos}};
+\draw[hilo,-stealth](0,0)node[left]{$x[n]$}--(5.6,0)node[right]{$y[n]$};
+\columna{3}{5}{$D$}\rama{3}{1}{-1}{.9}\rama{3}{3}{4}{.9}\subida{.9}{3}{0,1}\ganah{1.9}{\frac12}
+\rama{3}{5}{3}{4.8}\subida{4.8}{5}{0}\node[font=\scriptsize,above]at(3,.02){$v[n]$};
+\end{scope}\end{tikzpicture}\end{center}
+
+\textbf{S2}: $y[n]=x[n]-x[n-1]+2x[n-2]-3x[n-4]$. No hay $y$ atrasada, así que no hay realimentación, $v=x$ y las dos formas son \textbf{el mismo dibujo}.
+\begin{center}\begin{tikzpicture}[font=\small]
+\draw[hilo,-stealth](0,0)node[left]{$x[n]$}--(5,0)node[right]{$y[n]$};
+\columna{1}{4}{$D$}\rama{1}{1}{-1}{3.6}\rama{1}{2}{2}{3.6}\rama{1}{4}{-3}{3.6}\subida{3.6}{4}{0,1,2}
+\end{tikzpicture}\end{center}
+
+\textbf{Continuos.} Se usan integradores y no derivadores, porque derivar amplifica el ruido. Hay que integrar la ecuación tantas veces como el orden, en reposo, hasta que no queden derivadas.
+
+\textbf{S3}, con $a=\frac1{RC}$. Se integra una vez: $y=a\int x-a\int y$. \quad Forma II: $v=x-a\int v$, \ $y=a\int v$.
+
+\textbf{S4}: $\ddot y+\dot y-2y=x$. Se integra dos veces: $y=\iint x-\int y+2\iint y$. \quad Forma II: $v=x-\int v+2\iint v$, \ $y=\iint v$.
+\begin{center}\begin{tikzpicture}[font=\small]
+\node at(3.2,.9){\textbf{S3, forma I}};
+\draw[hilo](0,0)node[left]{$x(t)$}--(.7,0);\draw[hilo,-stealth](2.3,0)--(6.5,0)node[right]{$y(t)$};
+\columna{.7}{1}{$\int$}\rama{.7}{1}{a}{2.3}\subida{2.3}{1}{}\columna{5.7}{1}{$\int$}\rama{5.7}{1}{-a}{3.9}\subida{3.9}{1}{0}
+\begin{scope}[xshift=9.6cm]\node at(2.6,.9){\textbf{S3, forma II}};
+\draw[hilo](0,0)node[left]{$x(t)$}--(2.7,0);\draw[hilo,-stealth](4.5,0)--(5.4,0)node[right]{$y(t)$};
+\columna{2.7}{1}{$\int$}\rama{2.7}{1}{-a}{.9}\subida{.9}{1}{0}\rama{2.7}{1}{a}{4.5}\subida{4.5}{1}{}\node[font=\scriptsize,above]at(2.7,.02){$v$};\end{scope}
+\begin{scope}[yshift=-3cm]\node at(3.2,.9){\textbf{S4, forma I}};
+\draw[hilo](0,0)node[left]{$x(t)$}--(.7,0);\draw[hilo,-stealth](2.3,0)--(6.5,0)node[right]{$y(t)$};
+\columna{.7}{2}{$\int$}\draw[hilo](.7,-2*\paso)--(2.3,-2*\paso);\subida{2.3}{2}{}\columna{5.7}{2}{$\int$}\rama{5.7}{1}{-1}{3.9}\rama{5.7}{2}{2}{3.9}\subida{3.9}{2}{0,1}
+\begin{scope}[xshift=9.6cm]\node at(2.6,.9){\textbf{S4, forma II}};
+\draw[hilo](0,0)node[left]{$x(t)$}--(2.7,0);\draw[hilo,-stealth](4.5,0)--(5.4,0)node[right]{$y(t)$};
+\columna{2.7}{2}{$\int$}\rama{2.7}{1}{-1}{.9}\rama{2.7}{2}{2}{.9}\subida{.9}{2}{0,1}\draw[hilo](2.7,-2*\paso)--(4.5,-2*\paso);\subida{4.5}{2}{}\node[font=\scriptsize,above]at(2.7,.02){$v$};\end{scope}\end{scope}
+\end{tikzpicture}\end{center}
+\begin{error}Equivocar los signos de la realimentación. Los $a_i$ pasan al otro lado de la igualdad: en S1, $+y[n-1]$ se realimenta con $-1$ y $-4y[n-3]$ con $+4$. Los $b_j$ van con su signo.\end{error}
+
+\inciso{c} Contando sumadores de dos entradas:
+\begin{center}\small\begin{tabular}{lccccl}\toprule
+ & \multicolumn{2}{c}{Retardos o integradores} & \multicolumn{2}{c}{Sumadores} &\\
+ & Forma I & Forma II & Forma I & Forma II & Por qué\\\midrule
+S1 & $5+3=8$ & $\max(5,3)=5$ & 3 & 3 & comparte retardos\\
+S2 & 4 & 4 & 3 & 3 & no hay parte de $y$\\
+S3 & $1+1=2$ & 1 & 1 & 1 & comparte el integrador\\
+S4 & $2+2=4$ & 2 & 2 & 2 & comparte los dos\\\bottomrule\end{tabular}\end{center}
+La forma II usa $\max(N,M)$ memorias en lugar de $N+M$. Los sumadores \textbf{no cambian}: son los mismos términos, ordenados de otra manera.
+
+\inciso{d} \textbf{S2 es FIR.} Su $h$ se lee directo, $h=\{1,-1,2,0,-3\}$, y después es 0.
+
+\textbf{S1 es IIR.} Con $x=\delta$ y reposo, $h=\frac12,-\frac14,\frac18,\frac{15}{16},-\frac{31}{32},\dots$ y no termina. Si terminara, habría una última muestra no nula $h[L]$, con $L\ge3$. En $n=L+3>5$ la entrada ya es 0 y la ecuación quedaría $-4h[L]=0$: contradicción.
+\begin{ojo}«Tiene realimentación» hace sospechar IIR, pero no lo demuestra: la forma recursiva del promedio móvil (5a) tiene $y[n-1]$ y es FIR. Lo que define es si $h$ termina. Además, S1 no es estable: su $h$ crece como $1{,}34^n$. Cómo verlo sin simular se aprende con la transformada Z.\end{ojo}
+\lab{Realización}{Avanzá S1 de a una muestra y mirá qué guarda cada retardo en las dos formas. Las salidas coinciden siempre; los contenidos, no.}
+
+%=====================================================================
+\ejercicio{7}{Convoluciones en Octave}{\texttt{conv}, índices, efectos de borde}{1}
+
+\begin{idea}\texttt{conv} recibe dos listas de números y no sabe en qué instante empieza cada una. Ponerle el eje a la salida es tarea tuya: el primer instante es la suma de los primeros. Por eso \texttt{n2} va de \texttt{2*n(1)} a \texttt{2*n(end)}.\end{idea}
+Los scripts están en \texttt{octave/}.
+
+\inciso{a} \texttt{ej7a.m}. \textbf{i.} $x$ es un cajón de 11 muestras y $h$ un triángulo de 19. La salida va de $-14$ a $14$ ($11+19-1=29$ muestras) y su máximo es $y[0]=10+2(9+8+7+6+5)=80$. Control: $11\cdot100=1100=\sum y$.
+
+\textbf{ii.} Con un intervalo más grande solo se agregan ceros. Con uno más chico que $[-9,9]$, Octave da error: los 19 valores de \texttt{h} no entran.
+
+\textbf{iii.} Correr $x$ en $K=5$ corre la salida 5 lugares: es 3a. Pero \texttt{circshift} es \textbf{circular}: lo que sale por la derecha vuelve a entrar por la izquierda. El cajón llega hasta 5 y el vector hasta 20, así que con $K>15$ aparece un pedazo del otro lado y el resultado ya no es un corrimiento.
+
+\inciso{b} \texttt{ej7b.m}. El sistema tiene $h[n]=e^{-0{,}2n}u[n-1]$, y una entrada constante 1 se estabiliza en $\sum h=\frac1{e^{0{,}2}-1}\approx4{,}52$.
+\begin{itemize}
+\item \textbf{\texttt{y1}}: sube durante el pulso y después decae.
+\item \textbf{\texttt{y3}}: sube a 4,52 y, desde $n=20$, sube a $1{,}5\cdot4{,}52\approx6{,}77$.
+\item \textbf{\texttt{y2}}: debería quedarse en 4,52 para siempre, pero se cae a partir de $n_2=61$. \textbf{No es el sistema, es el recorte.} \texttt{x2} termina en $n=60$: para \texttt{conv} es un pulso de 61 muestras, y lo que se ve es la respuesta a que la entrada se apague.
+\end{itemize}
+Regla: si $x$ se cortó en $N_2$ y el sistema es causal, los valores de la salida \textbf{son confiables solo hasta $N_2$}. Mirando los números, $y_2[61]$ todavía da bien, porque $h[0]=0$ y la muestra que falta no pesa; la caída se nota en 62. A \texttt{y3} le pasa lo mismo.
+\begin{center}\begin{tikzpicture}\begin{axis}[senal,width=14cm,height=4.3cm,xmin=-6,xmax=112,ymin=0,ymax=5.8,xlabel=$n_2$]
+\addplot[base,domain=0:105]{4.5167};
+\addplot[draw=none,fill=rojo,fill opacity=.07]coordinates{(61,0)(61,5.4)(105,5.4)(105,0)};
+\addplot[traza,domain=0:61,samples=80]{4.5167*(1-exp(-.2*x))};\addplot[rojo,very thick,domain=61:105,samples=60]{4.5167*exp(-.2*(x-61))};
+\node[rojo,font=\small]at(axis cs:86,3.3){efecto del recorte};\node[azul,font=\small]at(axis cs:30,3.5){respuesta al escalón};
+\end{axis}\end{tikzpicture}\end{center}
+
+\inciso{c} \texttt{ej7c.m}. \texttt{conv([1 2],[1 2 1])} devuelve \texttt{1 4 5 2}. El camino inverso es \texttt{deconv([1 4 5 2],[1 2])}, que devuelve \texttt{1 2 1}. Los instantes se cuentan aparte: $y$ empieza en 2 y $x$ en 1, así que $h$ empieza en $2-1=1$.
+\end{document}

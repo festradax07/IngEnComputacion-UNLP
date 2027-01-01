@@ -1,0 +1,400 @@
+\documentclass[11pt]{article}
+\usepackage{../../../Plantilla-LaTeX/resueltos}
+\usepackage{../../../Plantilla-LaTeX/areas/ciencias}
+\usepackage{../../../Plantilla-LaTeX/areas/senales}
+\encabezado{Introducción al Procesamiento de Señales}{Práctica 4 resuelta}
+\renewcommand{\cajon}{\mathord{\sqcap}}\renewcommand{\tri}{\mathord{\wedge}}
+
+\hypersetup{allcolors=azul}
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries\textcolor{azul}{Práctica 4 resuelta}}\\[4pt]
+  {\large Transformada y serie de Fourier. Respuesta en frecuencia.}\\[2pt]
+  {\small Introducción al Procesamiento de Señales, UNLP. Guía 2026.}
+\end{center}
+
+\textbf{Cómo usar esta guía.} Intentá cada ejercicio con la práctica al lado. Si te trabás, leé solo su pista (sección~1). Recién después compará con la resolución (sección~2). Las cajas ocres dicen qué mover en \texttt{interactivo.html}, en esta misma carpeta. La teoría está en el capítulo 4 de \href{../../libro/IPS-libro.pdf}{el libro}. Es material de estudio hecho por alumnos, no por la cátedra.
+
+\textbf{De qué se trata.} En la práctica 3, pasar una señal por un sistema costaba una convolución. Acá se cambia de punto de vista: si la señal se escribe como suma de exponenciales $e^{j2\pi ft}$, a cada una el sistema solo la multiplica por un número, $H(f)$. La convolución se vuelve un producto. El precio es aprender a ir y volver entre $x(t)$ y $X(f)$, y casi nunca hace falta integrar: alcanzan seis pares y seis propiedades.
+
+\subsection*{Lo que hay que saber}
+$x(t)\TF X(f)$ se lee «$X$ es la TF de $x$».
+\begin{center}\small\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}ll@{\hskip 1cm}ll@{}}\toprule
+\multicolumn{2}{@{}l}{\textbf{Propiedades}} & \multicolumn{2}{l}{\textbf{Pares}}\\\midrule
+Correr en el tiempo & $x(t-t_0)\TF X(f)\,e^{-j2\pi ft_0}$ & Cajón & $\cajon(t)\TF\sinc(f)$\\
+Correr en frecuencia & $x(t)\,e^{j2\pi f_0t}\TF X(f-f_0)$ & Triángulo & $\tri(t)\TF\sinc^2(f)$\\
+Escala & $x(at)\TF\frac1{\abs a}X\big(\frac fa\big)$ & Gaussiana & $e^{-\pi t^2}\TF e^{-\pi f^2}$\\
+Derivar & $\dot x(t)\TF j2\pi f\,X(f)$ & Exponencial & $e^{-\alpha t}u(t)\TF\frac1{\alpha+j2\pi f}$\\
+Convolución & $x*y\TF X\,Y$ & Delta & $\delta(t)\TF1$, \ $1\TF\delta(f)$\\
+Producto & $x\,y\TF X*Y$ & Coseno & $\cos2\pi f_0t\TF\frac12[\delta(f+f_0)+\delta(f-f_0)]$\\
+Dualidad & $X(-t)\TF x(f)$ & Seno & $\sen2\pi f_0t\TF\frac j2[\delta(f+f_0)-\delta(f-f_0)]$\\\bottomrule
+\end{tabular}\end{center}
+Tres lecturas directas, que salen de poner $f=0$ o $t=0$ en las definiciones, y de Parseval:
+\[X(0)=\int x(t)\,\dd t\qquad\qquad x(0)=\int X(f)\,\dd f\qquad\qquad\int\abs{x(t)}^2\dd t=\int\abs{X(f)}^2\dd f\]
+
+\section{Pistas}
+{\small
+\begin{description}[style=sameline,leftmargin=1.5cm,font=\bfseries\color{azul},itemsep=0pt,parsep=0pt,topsep=2pt]
+\item[1a iv] Un triángulo es un cajón convolucionado con otro.
+\item[1b iii] $x_P(t)=\frac12\big(x(t)+x(-t)\big)$, y reflejar en $t$ refleja en $f$. ¿Cuánto vale $X(-f)$ si $x$ es real?
+\item[1e i] De $j2\pi f\,X(f)=1$ no se puede despejar en $f=0$. ¿Qué se puede agregar que al multiplicarlo por $f$ dé 0?
+\item[1f] Las tres salen de la tabla de arriba, mirando solo el dibujo de $x(t)$.
+\item[2a] Antes de nada, sacá factor común para ver centro y ancho: $\cajon\big(\frac t4-5\big)=\cajon\big(\frac{t-20}4\big)$.
+\item[2a iii] Completá cuadrados.
+\item[2a xii] Izquierda: un cajón más dos triángulos. Derecha: derivá hasta que queden cajones y deltas.
+\item[2b] Las mismas propiedades, al revés. Corrimientos en $f$ son exponenciales en $t$.
+\item[3e] Separá la entrada por frecuencias: 0, 1 y 1,5. Compará con la salida frecuencia por frecuencia.
+\item[3g iv] Derivá $H(f)$ respecto de $f$ y usá $-j2\pi t\,x(t)\TF X'(f)$.
+\item[3g vi] Es periódica. Escribila en serie de Fourier y usá $H$ en cada armónico.
+\item[4] $p_T$ es un peine, y la TF de un peine es otro peine.
+\item[5b] ¿Cuánto vale $H(2{,}5)$?
+\item[6b] Con $\Delta T=0{,}5$, ¿qué vale $e^{-j2\pi fn\Delta T}$ en $f=2$?
+\end{description}}
+
+\newpage
+\section{Resoluciones paso a paso}
+%=====================================================================
+\ejercicio{1}{TF y sus propiedades}{definición, simetrías, derivación, valor medio, Parseval}{2}
+\begin{idea}$X(f)$ mide \textbf{cuánto se parece} la señal a una oscilación de frecuencia $f$: se multiplica por esa oscilación y se integra. Si van juntas, todo suma; si no, lo positivo y lo negativo se cancelan.\end{idea}
+
+\inciso{a} \textbf{i.} El integrando es $\tri(t)\cos(2\pi ft)$: un coseno encerrado en un triángulo.
+\begin{center}\begin{tikzpicture}
+\foreach \i/\f/\v in {0/.5/{0{,}405},1/1/0,2/3/0,3/5/0}{\edef\todo{\noexpand\begin{axis}[senal,at={(\i*4.15cm,0)},width=4.9cm,height=3.7cm,xmin=-1.25,xmax=1.35,ymin=-1.1,ymax=1.35,xtick={-1,1},ytick=\noexpand\empty,title={$f=\pgfmathprintnumber[use comma]{\f}$: área \v}]
+\noexpand\addplot[draw=none,fill=verde,fill opacity=.25,domain=-1:1,samples=161]{(1-abs(x))*cos(360*\f*x)}\noexpand\closedcycle;
+\noexpand\addplot[base,thin]coordinates{(-1,0)(0,1)(1,0)(0,-1)(-1,0)};\noexpand\addplot[traza,thick,domain=-1:1,samples=161]{(1-abs(x))*cos(360*\f*x)};\noexpand\end{axis}}\todo}
+\end{tikzpicture}\end{center}
+\textbf{ii.} En el \textbf{área neta} de cada dibujo, que es $V(f)$. Con $f=0{,}5$ casi todo queda del lado positivo: hay contenido en esa frecuencia. Con $f=1$, 3 y 5 las partes se cancelan. El triángulo es una señal lenta: su contenido está cerca de $f=0$.
+
+\textbf{iii.} Las oscilaciones se hacen tan finas que $v(t)$ casi no cambia entre una semionda positiva y la negativa siguiente, y se cancelan de a pares: $V(f)\to0$.
+
+\textbf{iv.} $\tri=\cajon*\cajon$ (práctica 3), y convolucionar en $t$ es multiplicar en $f$:
+\[\resultado{V(f)=\sinc^2(f)}\]
+\begin{center}\begin{tikzpicture}\begin{axis}[senal,width=14cm,height=4.3cm,xmin=-5.6,xmax=5.8,ymin=0,ymax=1.2,xlabel=$f$,ytick={1},xtick={-5,...,5}]
+\addplot[traza,domain=-5.5:5.501,samples=400]{(sin(deg(pi*x))/(pi*x))^2};
+\addplot[only marks,mark=*,rojo,mark size=2pt]coordinates{(.5,.405)(1,0)(3,0)(5,0)};\node[rojo,font=\scriptsize,right]at(axis cs:.55,.45){$V(0{,}5)=4/\pi^2\approx0{,}405$};\end{axis}\end{tikzpicture}\end{center}
+\begin{verifica}$V(0)=1$ es el área del triángulo. Para $f$ grande $\abs{V(f)}\le\frac1{(\pi f)^2}$, que tiende a 0, como dice iii.\end{verifica}
+\lab{Parecido}{Cargá el triángulo y mové $f$. El área pintada es la altura del punto en el espectro de abajo.}
+
+\inciso{b} $x(t)=e^{-t}\cajon(t-\frac12)$ vale $e^{-t}$ en $(0,1)$ y 0 afuera.
+
+\textbf{i.} $\displaystyle X(f)=\int_0^1e^{-t}e^{-j2\pi ft}\dd t=\int_0^1e^{-(1+j2\pi f)t}\dd t\;\Rightarrow\;\resultado{X(f)=\frac{1-e^{-1}e^{-j2\pi f}}{1+j2\pi f}}$
+
+\textbf{ii.} Reflejando y promediando, las dos viven en $(-1,1)$:
+\[x_P(t)=\tfrac12e^{-\abs t}\,\cajon\big(\tfrac t2\big)\qquad\qquad x_N(t)=\tfrac12\sgn(t)\,e^{-\abs t}\,\cajon\big(\tfrac t2\big)\]
+En $X_P$ la parte con seno se cancela por paridad, y en $X_N$, la parte con coseno. Con $\omega=2\pi f$, e integrando por partes dos veces:
+\begin{align*}X_P(f)&=\int_0^1e^{-t}\cos(\omega t)\,\dd t=\frac{1-e^{-1}(\cos\omega-\omega\sen\omega)}{1+\omega^2}\\X_N(f)&=-j\int_0^1e^{-t}\sen(\omega t)\,\dd t=j\,\frac{e^{-1}(\sen\omega+\omega\cos\omega)-\omega}{1+\omega^2}\end{align*}
+\textbf{iii.} $x(-t)\TF X(-f)$, y como $x$ es real, $X(-f)=X^*(f)$ (inciso c). Entonces
+\[X_P=\frac{X(f)+X^*(f)}2=\Re\{X(f)\}\qquad\qquad X_N=\frac{X(f)-X^*(f)}2=j\operatorname{Im}\{X(f)\}\]
+Para verificarlo se multiplica i arriba y abajo por $1-j\omega$. El numerador es $(1-e^{-1}\cos\omega+j\,e^{-1}\sen\omega)(1-j\omega)$, y
+\begin{itemize}
+\item parte real: $1-e^{-1}\cos\omega+\omega\,e^{-1}\sen\omega$, el numerador de $X_P$; \checkmark
+\item parte imaginaria: $e^{-1}\sen\omega-\omega+\omega\,e^{-1}\cos\omega$, el de $X_N$. \checkmark
+\end{itemize}
+
+\inciso{c}
+\begin{pasos}
+\item Conjugar la definición. El conjugado entra en la integral, y $x^*=x$ por ser real:
+\[X^*(f)=\int x^*(t)\,e^{+j2\pi ft}\dd t=\int x(t)\,e^{-j2\pi(-f)t}\dd t=X(-f)\]
+\item \textbf{Parte real e imaginaria.} Si $X(f)=R(f)+jI(f)$, lo anterior dice $R(-f)+jI(-f)=R(f)-jI(f)$. Igualando: $R(-f)=R(f)$, par; $I(-f)=-I(f)$, impar.
+\item \textbf{Módulo y fase.} Un número y su conjugado tienen igual módulo y ángulos opuestos: $\abs{X(-f)}=\abs{X(f)}$ y $\angle X(-f)=-\angle X(f)$. El ángulo se conoce a menos de vueltas enteras: de ahí el $2k\pi$.
+\end{pasos}
+Consecuencia práctica: con $x$ real alcanza con calcular $X$ para $f\ge0$.
+
+\inciso{d} \textbf{i.} Con los pares de la tabla, y $y(t)=-2\pi f_0\sen(2\pi f_0t)$:
+\[\resultado{X(f)=A\,\delta(f)+\tfrac12\delta(f-f_0)+\tfrac12\delta(f+f_0)}\qquad\resultado{Y(f)=j\pi f_0\,\big[\delta(f-f_0)-\delta(f+f_0)\big]}\]
+\textbf{ii.} \emph{La propiedad}: se deriva la fórmula de síntesis, donde $t$ solo aparece en la exponencial:
+\[\dot x(t)=\frac{\dd}{\dd t}\int X(f)\,e^{j2\pi ft}\dd f=\int\underbrace{j2\pi f\,X(f)}_{\text{su TF}}\,e^{j2\pi ft}\dd f\]
+\emph{Se cumple acá}: se multiplica $X$ por $j2\pi f$ y se usa $g(f)\,\delta(f-a)=g(a)\,\delta(f-a)$. La delta en 0 queda por 0; la de $f_0$, por $j2\pi f_0$; la de $-f_0$, por $-j2\pi f_0$. Queda $Y(f)$. \checkmark
+
+\textbf{iii.} El valor medio $A$ desaparece: la derivada de una constante es 0. En frecuencia es la delta en $f=0$, que se multiplica por $j2\pi\cdot0$. Por eso \textbf{al derivar se pierde información}: de $y$ no se puede recuperar $A$.
+
+\textbf{iv.} De potencia las dos: son periódicas, con energía infinita. $P_x=A^2+\frac12$ y $P_y=\frac{(2\pi f_0)^2}2=2\pi^2f_0^2$. En la TF se ve en \textbf{las deltas}: una señal de energía tiene $\int\abs X^2\dd f$ finita, y $\delta^2$ no está definida.
+
+\inciso{e} \textbf{i.}
+\begin{pasos}
+\item $\dot u(t)=\delta(t)$. Transformando, $j2\pi f\,U(f)=1$.
+\item Para $f\neq0$, $U(f)=\frac1{j2\pi f}$. En $f=0$ la ecuación no dice nada, y además $f\,\delta(f)=0$: se puede sumar $c\,\delta(f)$ con cualquier $c$ sin que la ecuación lo note. Es la información que se pierde al derivar.
+\item \textbf{Hallar $c$.} $u(t)-\frac12$ es impar, entonces su TF es impar y no puede tener una delta en 0, que es par. Toda la delta viene de la constante $\frac12$: $c=\frac12$.
+\end{pasos}
+\[\resultado{U(f)=\tfrac12\,\delta(f)+\frac1{j2\pi f}}\]
+El valor medio es $\frac12$, y es el área de la delta en $f=0$.
+
+\textbf{ii.} $\sgn(t)=2u(t)-1$: $\;\resultado{\sgn(t)\TF\frac1{j\pi f}}$. La delta se cancela, porque el valor medio es 0.
+
+\textbf{iii.} $\int_{-\infty}^tf(\lambda)\,\dd\lambda=\{f*u\}(t)$, y la convolución pasa a producto:
+\[\{f*u\}(t)\TF F(f)\,U(f)=\resultado{\frac{F(f)}{j2\pi f}+\tfrac12F(0)\,\delta(f)}\]
+$F(0)$ es el \textbf{área} de $f$. Si es 0, la integral vuelve a 0 y no hay delta. Si no es 0, la integral termina en un escalón de altura $F(0)$, con valor medio $\frac12F(0)$: es la delta. En cambio, si $f$ tiene \emph{valor medio} no nulo (como $1$ o $u$), la integral crece sin límite, $F$ ya trae una delta en 0, y aparecerían $\delta(f)\cdot\frac1f$ y $\delta(f)\cdot\delta(f)$, que no están definidos: \textbf{la propiedad no se puede usar}.
+
+\inciso{f} Sacando factor común, $2\cajon\big(\frac{t-1}4\big)$ ocupa $(-1,3)$ con altura 2. Se le resta un cajón en $(\frac12,\frac32)$.
+\begin{center}\begin{tikzpicture}\begin{axis}[senal,width=9cm,height=3.6cm,xmin=-2,xmax=4.3,ymin=0,ymax=2.6,xlabel=$t$,xtick={-1,.5,1.5,3},xticklabels={$-1$,$\frac12$,$\frac32$,3},ytick={1,2}]
+\addplot[traza]coordinates{(-1.9,0)(-1,0)(-1,2)(.5,2)(.5,1)(1.5,1)(1.5,2)(3,2)(3,0)(4,0)};\end{axis}\end{tikzpicture}\end{center}
+\begin{itemize}
+\item[i)] $X(0)$ es el área de $x$: $2\cdot4-1=\mathbf7$.
+\item[ii)] $\int X(f)\,\dd f=x(0)$, y 0 está en el tramo de altura 2: $\mathbf2$.
+\item[iii)] Por Parseval es la energía: $2^2\cdot3+1^2\cdot1=\mathbf{13}$.
+\end{itemize}
+\begin{error}En iii, hacer $2^2\cdot4-1^2\cdot1=15$. La energía no es lineal: primero se arma la señal, después se eleva al cuadrado.\end{error}
+
+%=====================================================================
+\ejercicio{2}{Al derecho y al revés}{pares y propiedades}{2}
+\begin{idea}Casi ninguna se integra. El método es siempre el mismo: \textbf{1)} reconocer el par de tabla; \textbf{2)} sacar factor común para ver escala y centro; \textbf{3)} aplicar primero la escala y después el corrimiento.\end{idea}
+
+\inciso{a}\textbf{i.} $\cajon\big(\frac t4-5\big)=\cajon\big(\frac{t-20}4\big)$: ancho 4, centro 20. $\cajon\big(\frac t4\big)\TF4\sinc(4f)$ y el corrimiento agrega fase: $\;\resultado{4\sinc(4f)\,e^{-j40\pi f}}$
+
+\textbf{ii.} Dos piezas: un cajón centrado en 1 y un triángulo con escala $\frac12$ centrado en $-1$:
+\[\resultado{\sinc(f)\,e^{-j2\pi f}+2\sinc^2(2f)\,e^{j2\pi f}}\]
+
+\textbf{iii.} \emph{Completar cuadrados}: $-3t^2+2t=-3\big(t-\frac13\big)^2+\frac13$. Es una gaussiana centrada en $\frac13$, por $e^{1/3}$. Para usar el par se escribe $e^{-3t^2}=e^{-\pi(at)^2}$ con $a=\sqrt{3/\pi}$, y su TF es $\frac1ae^{-\pi f^2/a^2}$:
+\[\resultado{e^{1/3}\sqrt{\tfrac\pi3}\;e^{-j2\pi f/3}\;e^{-\pi^2f^2/3}}\]
+\textbf{iv.} $e^{-j\pi t}=e^{j2\pi(-\frac12)t}$: una sola frecuencia, $-\frac12$. $\;\resultado{\delta(f+\tfrac12)}$ No es par en módulo, porque la señal no es real.
+
+\textbf{v.} $\pi t=2\pi\cdot\frac12t$: $\;\resultado{\delta(f)+\tfrac12\big[\delta(f+\tfrac12)+\delta(f-\tfrac12)\big]}$
+
+\textbf{vi.} $\sinc^2(t)\cdot\sinc(t)$: producto en $t$, convolución en $f$. Por dualidad (las dos son pares), $\{\tri*\cajon\}(f)$. La ventana $\cajon$ ocupa $[f-\frac12,f+\frac12]$ y se calcula el área del triángulo que queda adentro:
+\begin{itemize}
+\item $\abs f<\frac12$: el pico queda adentro. Desde 1, el área total, se restan las dos esquinas: $1-\frac12\big(\frac12-f\big)^2-\frac12\big(\frac12+f\big)^2=\frac34-f^2$.
+\item $\frac12<\abs f<\frac32$: queda un triangulito de base y altura $\frac32-\abs f$: $\frac12\big(\frac32-\abs f\big)^2=\frac{f^2}2-\frac{3\abs f}2+\frac98$.
+\end{itemize}
+\[\resultado{\cajon(f)\big(\tfrac34-f^2\big)+\cajon(\abs f-1)\,\tfrac12\big(\tfrac32-\abs f\big)^2}\]
+\textbf{vii.} $\delta(5t-2)=\frac15\,\delta\big(t-\frac25\big)$: $\;\resultado{\tfrac15\,e^{-j4\pi f/5}}$. Módulo constante: una delta tiene todas las frecuencias por igual.
+
+\textbf{viii.} Tres señales convolucionadas, tres transformadas que se multiplican. $\delta(3t)=\frac13\delta(t)\TF\frac13$:
+$\;\resultado{\tfrac13\sinc^3(f)\,e^{-j4\pi f}}$
+
+\textbf{ix y x.} Es modulación: $\cajon\big(\frac t2\big)\TF2\sinc(2f)$, y multiplicar por un seno o coseno de frecuencia $f_0=\frac12$ hace dos copias corridas $\pm\frac12$. Como $2\big(f\pm\frac12\big)=2f\pm1$:
+\[\text{ix: }\resultado{j\,\big[\sinc(2f+1)-\sinc(2f-1)\big]}\qquad\qquad\text{x: }\resultado{\sinc(2f+1)+\sinc(2f-1)}\]
+ix es real e impar en $t$: su TF es imaginaria e impar. x es real y par: su TF es real y par.
+
+\textbf{xi.} $e^{-(t-1)}u(t-1)$ es $e^{-t}u(t)$ corrida 1, entera; y $\cajon(t-3)$, un cajón corrido 3. Las fases se suman:
+$\;\resultado{\dfrac{\sinc(f)\,e^{-j8\pi f}}{1+j2\pi f}}$
+
+\textbf{xii, izquierda.} Un cajón de ancho 4 y altura 1, con dos triángulos encima, centrados en $\pm1$: $\cajon\big(\frac t4\big)+\tri(t+1)+\tri(t-1)$. Los dos corrimientos opuestos suman $2\cos(2\pi f)$:
+\[\resultado{4\sinc(4f)+2\sinc^2(f)\cos(2\pi f)}\]
+\textbf{xii, derecha.} $x$ vale $t^2$ en $(0,1)$ y 1 después. Se deriva hasta llegar a piezas conocidas:
+\begin{pasos}
+\item $\dot x(t)=2t\,\cajon(t-\frac12)$. No hay delta, porque $x$ no salta.
+\item $\ddot x(t)=2\,\cajon(t-\frac12)-2\,\delta(t-1)$. La delta sale del salto de $\dot x$, que cae de 2 a 0 en $t=1$.
+\item Transformar: $\ddot x\TF2\sinc(f)\,e^{-j\pi f}-2e^{-j2\pi f}$.
+\item \textbf{Integrar dos veces.} $\ddot x$ tiene área $2-2=0$: no aparece delta. $\dot x$ tiene área 1: aparece $\frac12\delta(f)$. Dividiendo por $(j2\pi f)^2=-4\pi^2f^2$:
+\end{pasos}
+\[\resultado{X(f)=\tfrac12\,\delta(f)+\frac{e^{-j2\pi f}-\sinc(f)\,e^{-j\pi f}}{2\,\pi^2f^2}}\]
+\begin{error}Derivar, dividir por $j2\pi f$ y olvidarse de $\frac12\delta(f)$. Control: $x$ tiene valor medio $\frac12$ (vale 1 de un lado y 0 del otro), así que su TF \textbf{tiene} que tener $\frac12\delta(f)$.\end{error}
+
+\textbf{Los gráficos.} En azul, el módulo, salvo donde la TF es real o imaginaria pura y se dibuja entera. Un corrimiento en $t$ no cambia el módulo.
+\newcommand{\esq}[6]{\begin{axis}[senal,at={(#1*5.45cm,-#2*3.5cm)},width=5.9cm,height=3.6cm,xmin=-3.2,xmax=3.4,ymin=#4,ymax=#5,ytick=\empty,xtick={-2,-1,1,2},title={\footnotesize #3}]#6\end{axis}}
+\newcommand{\sn}[1]{(sin(deg(pi*(#1)))/(pi*(#1)))}
+\begin{center}\begin{tikzpicture}
+\esq00{i: $\abs X$, máx. 4}{0}{4.8}{\addplot[traza,thick,domain=-3.001:3,samples=300]{abs(4*\sn{4*x})};}
+\esq10{ii: $\abs X$, máx. 3}{0}{3.6}{\addplot[traza,thick,domain=-3.001:3,samples=300]{sqrt(\sn{x}^2+4*\sn{2*x}^4+4*\sn{x}*\sn{2*x}^2*cos(deg(4*pi*x)))};}
+\esq20{iii: $\abs X$, máx. 1,43}{0}{1.75}{\addplot[traza,thick,domain=-3:3,samples=100]{1.428*exp(-3.29*x^2)};}
+\esq01{iv}{0}{1.3}{\flecha{-.5}{1}{1}}
+\esq11{v}{0}{1.3}{\flecha{0}{1}{1}\flecha{-.5}{.5}{}\flecha{.5}{.5}{$\frac12$}}
+\esq21{vi: real, máx. $\frac34$}{0}{.95}{\addplot[traza,thick,domain=-.5:.5]{.75-x^2};\addplot[traza,thick,domain=.5:1.5]{.5*(1.5-x)^2};\addplot[traza,thick,domain=-1.5:-.5]{.5*(1.5+x)^2};}
+\esq02{vii: $\abs X=\frac15$}{0}{.3}{\addplot[traza,thick]coordinates{(-3,.2)(3,.2)};}
+\esq12{viii: $\abs X$, máx. $\frac13$}{0}{.42}{\addplot[traza,thick,domain=-3.001:3,samples=200]{abs(\sn{x})^3/3};}
+\esq22{ix: Im$\{X\}$}{-1.35}{1.5}{\addplot[traza,thick,domain=-3.001:3,samples=200]{\sn{2*x+1}-\sn{2*x-1}};}
+\esq03{x: real, máx. 1,33}{-.35}{1.6}{\addplot[traza,thick,domain=-3.001:3,samples=200]{\sn{2*x+1}+\sn{2*x-1}};}
+\esq13{xi: $\abs X$, máx. 1}{0}{1.25}{\addplot[traza,thick,domain=-3.001:3,samples=300]{abs(\sn{x})/sqrt(1+(2*pi*x)^2)};}
+\esq23{xii izq.: real, máx. 6}{-1.5}{7.2}{\addplot[traza,thick,domain=-3.001:3,samples=300]{4*\sn{4*x}+2*\sn{x}^2*cos(deg(2*pi*x))};}
+\end{tikzpicture}\end{center}
+La de xii derecha tiene una flecha de área $\frac12$ en $f=0$ y, a los costados, decae: lejos del origen el término $e^{-j2\pi f}$ domina y $\abs X\approx\frac1{2\pi^2f^2}$.
+\lab{Propiedades}{Elegí una señal base y mové corrimiento, escala y modulación. Mirá cuáles cambian el módulo y cuáles solo la fase.}
+
+\inciso{b}\textbf{i.} Dos términos. $\cajon(2f)$ viene de $\frac12\sinc\big(\frac t2\big)$. El otro es $\frac1{2\pi}\cdot j2\pi f\,\cajon(f)$: la derivada de $\sinc(t)$, dividida por $2\pi$.
+\[\resultado{x(t)=\tfrac12\sinc\big(\tfrac t2\big)+\tfrac1{2\pi}\sinc'(t)}\qquad\sinc'(t)=\frac{\cos(\pi t)-\sinc(t)}t\]
+\textbf{ii.} $\sinc(2f-1)=\sinc\big(2(f-\frac12)\big)$: $\frac12\cajon\big(\frac t2\big)$, con un corrimiento $\frac12$ en frecuencia: $\;\resultado{\tfrac12\,\cajon\big(\tfrac t2\big)\,e^{j\pi t}}$
+
+\textbf{iii.} Dos deltas simétricas son un coseno: $2e^{-j2\pi t}+2e^{j2\pi t}+4\;\Rightarrow\;\resultado{4\,\big(1+\cos(2\pi t)\big)}$
+
+\textbf{iv.} Por Euler, $\frac12e^{j\pi/3}e^{j2\pi f\cdot4}+\frac12e^{-j\pi/3}e^{-j2\pi f\cdot4}$. Y $e^{j2\pi f\cdot4}$ es la TF de $\delta(t+4)$:
+\[\resultado{\tfrac12e^{j\pi/3}\,\delta(t+4)+\tfrac12e^{-j\pi/3}\,\delta(t-4)}\]
+\textbf{v.} $\tri(f)$ viene de $\sinc^2(t)$; las copias en $\pm10$ son $\sinc^2(t)\cdot2\cos(20\pi t)$: $\;\resultado{2j\,\sinc^2(t)\cos(20\pi t)}$. Es imaginaria: $X$ es imaginaria pero \emph{par}, y para una señal real tendría que ser impar.
+
+%=====================================================================
+\ejercicio{3}{Respuesta en frecuencia de un SLIT}{autofunciones, $Y=HX$, ecuaciones diferenciales}{3}
+\begin{idea}Entra una oscilación de frecuencia $f_0$ y sale \textbf{la misma oscilación}, con otra amplitud y otra fase. Un SLIT no puede crear frecuencias nuevas. Conocer el sistema es conocer ese par (amplitud, fase) para cada frecuencia: eso es $H(f)$.\end{idea}
+
+\inciso{a} Se usa la convolución con $h$ fija y $x$ corrida:
+\[y(t)=\int h(\tau)\,A\,e^{j(2\pi f_0(t-\tau)+\theta)}\dd\tau=A\,e^{j(2\pi f_0t+\theta)}\underbrace{\int h(\tau)\,e^{-j2\pi f_0\tau}\dd\tau}_{H(f_0)}=\resultado{A\,H(f_0)\,e^{j(2\pi f_0t+\theta)}}\]
+Lo que permite el truco es que $e^{a-b}=e^ae^{-b}$: la parte con $t$ no depende de $\tau$ y sale de la integral.
+
+\inciso{b} $\resultado{Y(f)=H(f)\,X(f)}$, por la propiedad de convolución:
+\begin{align*}Y(f)&=\int\!\Big[\int x(\tau)\,h(t-\tau)\,\dd\tau\Big]e^{-j2\pi ft}\dd t=\int x(\tau)\Big[\underbrace{\int h(t-\tau)\,e^{-j2\pi ft}\dd t}_{H(f)\,e^{-j2\pi f\tau}}\Big]\dd\tau\\&=H(f)\int x(\tau)\,e^{-j2\pi f\tau}\dd\tau=H(f)\,X(f)\end{align*}
+Hace falta que exista $H(f)$. Alcanza con que $\int\abs h\,\dd t<\infty$, es decir, que el sistema sea \textbf{estable EA/SA}: entonces $\abs{H(f)}\le\int\abs h$.
+
+\inciso{c} $x(t)\TF X(f)=Ae^{j\theta}\,\delta(f-f_0)$. Entonces $Y(f)=H(f)\,Ae^{j\theta}\,\delta(f-f_0)=H(f_0)\,Ae^{j\theta}\,\delta(f-f_0)$, y antitransformando queda $y(t)=A\,H(f_0)\,e^{j(2\pi f_0t+\theta)}$.
+
+\inciso{d}
+\begin{pasos}
+\item Euler: $x(t)=\frac A2e^{j(2\pi f_0t+\theta)}+\frac A2e^{-j(2\pi f_0t+\theta)}$.
+\item Por linealidad y a): $y(t)=\frac A2H(f_0)e^{j(2\pi f_0t+\theta)}+\frac A2H(-f_0)e^{-j(2\pi f_0t+\theta)}$.
+\item Como $h$ es real, $H(-f_0)=H^*(f_0)$ (1c): los dos términos son conjugados, y su suma es el doble de la parte real.
+\item Se escribe $H(f_0)=\abs{H(f_0)}e^{j\angle H(f_0)}$:
+\end{pasos}
+\[\resultado{y(t)=\underbrace{A\,\abs{H(f_0)}}_{B}\cos\big(2\pi f_0t+\underbrace{\theta+\angle H(f_0)}_{\phi}\big)}\]
+Esta fórmula es la que se usa en todo el resto de la práctica. Vale igual con seno.
+
+\inciso{e} Se pone todo en cosenos y se separa por frecuencia. $\sen(3\pi t-\frac\pi2)=-\cos(3\pi t)$ y $-\sen(2\pi t)=\cos(2\pi t+\frac\pi2)$.
+\begin{center}\small\renewcommand{\arraystretch}{1.4}\begin{tabular}{llll}\toprule
+$f$ & Entra & Sale & Conclusión\\\midrule
+0 & 1 & 2 & $H(0)=2$\\
+1 & $4\cos(2\pi t)$ & $2\cos(2\pi t+\frac\pi2)$ & $H(1)=\frac24e^{j\pi/2}=\frac j2$, \ $H(-1)=-\frac j2$\\
+1,5 & $-8\cos(3\pi t)$ & nada & $H(1{,}5)=H(-1{,}5)=0$\\\bottomrule\end{tabular}\end{center}
+De las demás frecuencias no se sabe nada, porque no entraron.
+
+\inciso{f} Ese par solo muestra $H$ en cinco puntos: infinitos sistemas coinciden ahí. En cambio, $\delta(t)\TF1$ tiene \textbf{todas} las frecuencias, y $Y(f)=H(f)$. El escalón también: $U(f)=\frac1{j2\pi f}+\frac12\delta(f)$ no se anula en ninguna, y se puede despejar $H$. En el tiempo es $h=\dot s$, lo que se usó en la práctica 3.
+
+\inciso{g} Transformando la ecuación, $j2\pi f\,Y+3Y=X$:
+\[\resultado{H(f)=\frac1{3+j2\pi f}}\qquad\resultado{h(t)=e^{-3t}u(t)}\qquad\abs{H(f)}=\frac1{\sqrt{9+4\pi^2f^2}}\qquad\angle H(f)=-\operatorname{tg}^{-1}\Big(\frac{2\pi f}3\Big)\]
+Deja pasar las frecuencias bajas: es un \textbf{pasabajos}.
+
+\textbf{i.} $f_0=1$: $\;\resultado{y(t)=\dfrac{\cos\big(2\pi t-\operatorname{tg}^{-1}\frac{2\pi}3\big)}{\sqrt{9+4\pi^2}}}\approx0{,}144\cos(2\pi t-1{,}125)$
+
+\textbf{ii.} Cada término por su lado, con $f=1{,}5$ ($2\pi f=3\pi$) y $f=2{,}5$ ($2\pi f=5\pi$). $\sqrt{9+9\pi^2}=3\sqrt{1+\pi^2}$:
+\[\resultado{y(t)=\frac{\cos(3\pi t-\operatorname{tg}^{-1}\pi)}{3\sqrt{1+\pi^2}}+\frac{\sen\big(5\pi t-\operatorname{tg}^{-1}\frac{5\pi}3\big)}{\sqrt{9+25\pi^2}}}\]
+\textbf{iii.} $Y(f)=\dfrac1{(2+j2\pi f)(3+j2\pi f)}$. Fracciones simples con $s=j2\pi f$: $\frac1{(s+2)(s+3)}=\frac1{s+2}-\frac1{s+3}$. $\;\resultado{y(t)=(e^{-2t}-e^{-3t})\,u(t)}$
+
+\textbf{iv.} $Y(f)=\dfrac1{(3+j2\pi f)^2}$: no hay fracciones simples. De la propiedad $-j2\pi t\,x(t)\TF X'(f)$ con $x=e^{-3t}u(t)$: $X'(f)=\frac{-j2\pi}{(3+j2\pi f)^2}$. Dividiendo por $-j2\pi$: $\;\resultado{y(t)=t\,e^{-3t}\,u(t)}$
+
+\textbf{v.} Conviene escribir $\cajon(t)=u(t+\frac12)-u(t-\frac12)$ y buscar la respuesta al escalón. $s(t)=\int_0^te^{-3\lambda}\dd\lambda=\frac13(1-e^{-3t})\,u(t)$, así que $y(t)=s(t+\frac12)-s(t-\frac12)$. Por tramos:
+\[\resultado{y(t)=\frac{1-e^{-3(t+\frac12)}}3\,\cajon(t)+\frac{(1-e^{-3})\,e^{-3(t-\frac12)}}3\,u(t-\tfrac12)}\]
+En frecuencia es lo mismo: $Y=\sinc(f)\,H(f)=\frac{e^{j\pi f}-e^{-j\pi f}}{j2\pi f}\cdot\frac1{3+j2\pi f}$, y los dos exponentes son los dos corrimientos.
+
+\textbf{vi.} Un peine de período $T=3$. Sus coeficientes de SF son todos $c[n]=\frac1T\int_T\delta(t)e^{-j2\pi nt/3}\dd t=\frac13$. El sistema multiplica cada armónico por $H\big(\frac n3\big)$:
+\[d[n]=\frac13\cdot\frac1{3+j2\pi n/3}=\frac1{9+j2\pi n}\]
+Juntando $n$ con $-n$, que son conjugados, queda un coseno de amplitud $2\abs{d[n]}$:
+\[\resultado{y(t)=\frac19+2\sum_{k=1}^\infty\frac{\cos\big(\frac{2\pi kt}3-\operatorname{tg}^{-1}\frac{2\pi k}9\big)}{\sqrt{81+4\pi^2k^2}}}\]
+\begin{verifica}En el tiempo la salida es una copia de $h$ cada 3 segundos. En $0<t<3$ se suman las colas de todas las anteriores: $y(t)=\sum_{m\ge0}e^{-3(t+3m)}=\frac{e^{-3t}}{1-e^{-9}}$. Su promedio en un período es $\frac13\cdot\frac13=\frac19$, el término constante. Sumando la serie con Python se obtienen los mismos valores.\end{verifica}
+
+%=====================================================================
+\ejercicio{4}{TF de señales periódicas y SF}{peine, coeficientes, potencia}{2}
+\begin{idea}Una señal periódica es un \textbf{molde} $q$ repetido. Repetir en el tiempo es convolucionar con un peine; en frecuencia, eso es multiplicar por otro peine. Resultado: el espectro del molde, \textbf{mirado solo en los múltiplos de} $\frac1T$.\end{idea}
+
+\inciso{a} $p_T(t)=\frac1T\,\peine\big(\frac tT\big)=\sum_k\delta(t-kT)$. Con $\peine(t)\TF\peine(f)$ y la propiedad de escala, $p_T(t)\TF\frac1T\cdot T\,\peine(Tf)=\peine(Tf)=\frac1T\sum_n\delta\big(f-\frac nT\big)$. Entonces $P=Q\cdot P_T$:
+\[\resultado{P(f)=\frac1T\sum_{n=-\infty}^\infty Q\Big(\frac nT\Big)\,\delta\Big(f-\frac nT\Big)}\]
+\inciso{b} $c[n]=\frac1T\int_Tp(t)\,e^{-j2\pi nt/T}\dd t$. En ese período $p=q$, y afuera $q=0$: la integral se puede extender a todo el eje y es la TF de $q$ en $f=\frac nT$. $\;\resultado{c[n]=\tfrac1T\,Q\big(\tfrac nT\big)}$
+
+\inciso{c} Comparando: $\;\resultado{P(f)=\sum_nc[n]\,\delta\big(f-\tfrac nT\big)}$. El coeficiente es el área de la delta.
+
+\inciso{d} Correr agrega fase: $\;\resultado{r[n]=c[n]\,e^{-j2\pi nt_1/T}}$. Con $t_1=\frac T2$, $e^{-j\pi n}=(-1)^n$: cambian de signo los impares. El módulo no cambia nunca.
+
+\inciso{e} Se reemplaza la serie en $P=\frac1T\int_T p\,p^*\dd t$. Aparecen los productos $c[n]c^*[m]\,\frac1T\int_Te^{j2\pi(n-m)t/T}\dd t$; esa integral vale 1 si $n=m$ y 0 si no:
+\[\resultado{P=\sum_{n=-\infty}^\infty\abs{c[n]}^2}\qquad\qquad\resultado{\langle p\rangle=c[0]}\]
+
+\inciso{f} En iii a vi se usa b): hallar $Q$, evaluar en $\frac nT$ y dividir por $T$.
+
+\textbf{i.} $e^{-j10\pi t}$ ya es una exponencial, de frecuencia $-5$. $T=\frac15$, y es el armónico $n=-1$: $c[n]=\delta[n+1]$, $P=1$.
+
+\textbf{ii.} $T=2$ y, por Euler, $\cos(\pi t+\frac\pi4)=\frac12e^{j\pi/4}e^{j\pi t}+\frac12e^{-j\pi/4}e^{-j\pi t}$: $c[\pm1]=\frac12e^{\pm j\pi/4}$, $P=\frac14+\frac14=\frac12$.
+
+\textbf{iii.} $Q=4\sinc(4f)$, $T=8$: $c[n]=\frac48\sinc\big(\frac{4n}8\big)=\frac12\sinc\big(\frac n2\big)$. $P=\frac48=\frac12$ (vale 1 la mitad del tiempo).
+
+\textbf{iv.} Es iii corrida $4=\frac T2$. Por d), $c[n]=\frac12\sinc\big(\frac n2\big)(-1)^n$, y $P=\frac12$.
+
+\textbf{v.} El mismo molde con $T=12$: $c[n]=\frac4{12}\sinc\big(\frac{4n}{12}\big)=\frac13\sinc\big(\frac n3\big)$, $P=\frac13$.
+
+\textbf{vi.} $Q=4\sinc^2(4f)$, $T=8$: $c[n]=\frac12\sinc^2\big(\frac n2\big)$. $P=\frac18\int_{-4}^4\big(1-\frac{\abs t}4\big)^2\dd t=\frac18\cdot\frac83=\frac13$.
+
+\newcommand{\cof}[5]{\begin{axis}[senal,at={(#1*5.45cm,-#2*3.3cm)},width=5.9cm,height=3.4cm,xmin=-7.6,xmax=8,ymin=0,ymax=#4,xtick={-6,-3,3,6},ytick=\empty,title={\footnotesize #3}]#5\end{axis}}
+\begin{center}\begin{tikzpicture}
+\cof00{i: $\abs c$; fase 0}{1.35}{\addplot[vid]coordinates{(-1,1)};\node[font=\scriptsize,left]at(axis cs:-1.2,1){1};}
+\cof10{ii: $\abs c$; fase $\pm45^\circ$}{.68}{\addplot[vid]coordinates{(-1,.5)(1,.5)};\node[font=\scriptsize,right]at(axis cs:1.2,.5){$\frac12$};}
+\cof20{iii: $\abs c$}{.68}{\addplot+[vid,domain=1:7,samples=7]{abs(.5*sin(90*x)/(pi/2*x))};\addplot+[vid,domain=-7:-1,samples=7]{abs(.5*sin(90*x)/(pi/2*x))};\addplot[vid]coordinates{(0,.5)};\addplot[only marks,mark=*,rojo,mark size=1.9pt]coordinates{(-7,.045)(-3,.106)(3,.106)(7,.045)};}
+\cof01{iv: $\abs c$}{.68}{\addplot+[vid,domain=1:7,samples=7]{abs(.5*sin(90*x)/(pi/2*x))};\addplot+[vid,domain=-7:-1,samples=7]{abs(.5*sin(90*x)/(pi/2*x))};\addplot[vid]coordinates{(0,.5)};\addplot[only marks,mark=*,rojo,mark size=1.9pt]coordinates{(-5,.0637)(-1,.318)(1,.318)(5,.0637)};}
+\cof11{v: $\abs c$}{.45}{\addplot+[vid,domain=1:7,samples=7]{abs(sin(60*x)/(pi*x))};\addplot+[vid,domain=-7:-1,samples=7]{abs(sin(60*x)/(pi*x))};\addplot[vid]coordinates{(0,.333)};\addplot[only marks,mark=*,rojo,mark size=1.9pt]coordinates{(-5,.055)(-4,.069)(4,.069)(5,.055)};}
+\cof21{vi: $\abs c$; fase 0}{.68}{\addplot+[vid,domain=1:7,samples=7]{.5*(sin(90*x)/(pi/2*x))^2};\addplot+[vid,domain=-7:-1,samples=7]{.5*(sin(90*x)/(pi/2*x))^2};\addplot[vid]coordinates{(0,.5)};}
+\end{tikzpicture}
+
+{\small Fase: 0 en los puntos azules y $\pi$ en los rojos, que son los coeficientes negativos.}\end{center}
+iii y iv tienen \textbf{el mismo módulo}: solo la fase sabe dónde está el cajón. vi decae como $\frac1{n^2}$, más rápido que iii, porque no tiene saltos.
+\begin{error}Escribir $c[n]=Q(n/T)$ sin el $\frac1T$. Control rápido: $c[0]$ tiene que ser el valor medio. En v, el cajón de 4 cada 12 da $\frac13$.\end{error}
+
+\inciso{g} Por c), $P(f)=\sum c[n]\,\delta(f-\frac nT)$:
+\begin{center}\small\renewcommand{\arraystretch}{1.55}\begin{tabular}{ll@{\hskip 1cm}ll}
+i & $\delta(f+5)$ & iv & $\sum_n\frac12\sinc(\frac n2)(-1)^n\,\delta(f-\frac n8)$\\
+ii & $\frac12e^{-j\pi/4}\delta(f+\frac12)+\frac12e^{j\pi/4}\delta(f-\frac12)$ & v & $\sum_n\frac13\sinc(\frac n3)\,\delta(f-\frac n{12})$\\
+iii & $\sum_n\frac12\sinc(\frac n2)\,\delta(f-\frac n8)$ & vi & $\sum_n\frac12\sinc^2(\frac n2)\,\delta(f-\frac n8)$\end{tabular}\end{center}
+\lab{Serie}{Dejá el cajón de ancho 4 y cambiá $T$ de 8 a 12: la curva punteada, que es $Q$, conserva la forma, y las líneas se juntan.}
+
+%=====================================================================
+\ejercicio{5}{Señales periódicas a través de sistemas}{$d[n]=c[n]H(n/T)$, sistemas que no son SLIT}{3}
+
+\inciso{a} La entrada es $x(t)=\sum c[n]\,e^{j2\pi nt/T}$. Por linealidad se trata cada término por separado, y por 3a cada uno sale multiplicado por $H$ en su frecuencia:
+\[y(t)=\sum_nc[n]\,H\big(\tfrac nT\big)\,e^{j2\pi nt/T}\qquad\Rightarrow\qquad\resultado{d[n]=c[n]\,H\big(\tfrac nT\big)}\]
+Todos los términos se repiten cada $T$, así que $y$ también. Sin Fourier: $y(t+T)$ es la respuesta a $x(t+T)=x(t)$, por invarianza; la misma entrada da la misma salida. El período \emph{fundamental} de $y$ puede ser menor que $T$, como se ve en b.
+
+\inciso{b} $h(t)=\cajon\big(\frac52(t-\frac15)\big)$ es un cajón de ancho $\frac25$ que va de 0 a 0,4: la salida es el área de la entrada en los últimos 0,4 segundos.
+\[H(f)=\tfrac25\sinc\big(\tfrac{2f}5\big)\,e^{-j2\pi f/5}\qquad\text{con ceros en }f=\pm2{,}5;\ \pm5;\dots\]
+\textbf{i.} Las frecuencias son 1 y $\frac52$. El período fundamental es el menor $T$ con $T\cdot1$ y $T\cdot\frac52$ enteros: $\mathbf{T=2}$. Con frecuencia fundamental $\frac12$, son los armónicos 2 y 5:
+\[\resultado{c[\pm2]=c[\pm5]=\tfrac12}\qquad X_1(f)=\tfrac12\big[\delta(f+1)+\delta(f-1)+\delta(f+\tfrac52)+\delta(f-\tfrac52)\big]\]
+El período no se ve en la separación entre dos líneas cualesquiera, sino en el \textbf{máximo divisor común} de sus posiciones: $\frac12$. La línea de $f=\frac12$ no está, y sin embargo el período es 2.
+
+\textbf{ii.} $H(2{,}5)=\frac25\sinc(1)e^{-j\pi}=0$: \textbf{el sistema borra el armónico 5}. Y $H(1)=\frac25\sinc(0{,}4)\,e^{-j2\pi/5}\approx0{,}303\,e^{-j2\pi/5}$.
+\[\resultado{d[\pm2]=\tfrac15\sinc(0{,}4)\,e^{\mp j2\pi/5}\approx0{,}151\,e^{\mp j2\pi/5}}\qquad y_1(t)\approx0{,}303\cos\big(2\pi(t-\tfrac15)\big)\]
+\[Y_1(f)\approx0{,}151\,\big[e^{-j2\pi/5}\,\delta(f-1)+e^{j2\pi/5}\,\delta(f+1)\big]\]
+\begin{center}\begin{tikzpicture}
+\begin{axis}[senal,width=7.9cm,height=3.7cm,xmin=-3.4,xmax=3.7,ymin=0,ymax=.68,xtick={-2.5,-1,1,2.5},ytick=\empty,title={$X_1(f)$, con $\abs{H}$ punteada},xlabel=$f$]
+\addplot[base,domain=-3.3:3.301,samples=200]{abs(sin(deg(.4*pi*x))/(pi*x))};\flecha{-2.5}{.5}{}\flecha{-1}{.5}{}\flecha{1}{.5}{$\frac12$}\flecha{2.5}{.5}{$\frac12$}\end{axis}
+\begin{axis}[senal,at={(8.4cm,0)},width=7.9cm,height=3.7cm,xmin=-3.4,xmax=3.7,ymin=0,ymax=.68,xtick={-2.5,-1,1,2.5},ytick=\empty,title={$\abs{Y_1(f)}$},xlabel=$f$]\flecha{-1}{.151}{}\flecha{1}{.151}{0,151}\end{axis}
+\end{tikzpicture}\end{center}
+La salida solo tiene $f=1$: su período fundamental es $\mathbf{T=1}$. (Como serie de período 1, son los coeficientes $n=\pm1$.) En el tiempo se entiende: un período del coseno de $\un{2{,}5}{Hz}$ dura 0,4 segundos, justo la ventana, y su área es 0.
+
+\textbf{iii.} $q$ es un cajón de ancho $\frac25$ que se repite cada $\frac45$: un tren de pulsos, la mitad del tiempo en 1. $Q=\frac25\sinc\big(\frac{2f}5\big)$ y $\frac1T=\frac54$:
+\[\resultado{c[n]=\tfrac12\sinc\big(\tfrac n2\big)}\qquad\resultado{X_2(f)=\sum_n\tfrac12\sinc\big(\tfrac n2\big)\,\delta\big(f-\tfrac{5n}4\big)}\]
+\textbf{iv.} $H\big(\frac{5n}4\big)=\frac25\sinc\big(\frac n2\big)e^{-j\pi n/2}$:
+\[\resultado{d[n]=\tfrac15\sinc^2\big(\tfrac n2\big)\,e^{-j\pi n/2}}\]
+\textbf{En el tiempo}: $\sinc^2$ avisa que es un triángulo. Cada pulso de ancho 0,4, convolucionado con una ventana de 0,4, da un triángulo de altura 0,4 centrado en 0,2. Como los triángulos miden 0,8 y se repiten cada 0,8, quedan pegados: una onda triangular entre 0 y 0,4.
+\begin{center}\begin{tikzpicture}\begin{axis}[senal,width=13cm,height=3.7cm,xmin=-.9,xmax=2.6,ymin=0,ymax=1.3,xlabel=$t$,xtick={-.6,.2,1,1.8},ytick={.4,1}]
+\addplot[base]coordinates{(-.85,1)(-.6,1)(-.6,0)(-.2,0)(-.2,1)(.2,1)(.2,0)(.6,0)(.6,1)(1,1)(1,0)(1.4,0)(1.4,1)(1.8,1)(1.8,0)(2.2,0)(2.2,1)(2.5,1)};
+\addplot[traza]coordinates{(-.85,.15)(-.6,.4)(-.2,0)(.2,.4)(.6,0)(1,.4)(1.4,0)(1.8,.4)(2.2,0)(2.5,.3)};\end{axis}\end{tikzpicture}
+
+{\small En gris, la entrada $x_2$; en azul, la salida.}\end{center}
+\begin{verifica}$d[0]=\frac15$ es el valor medio de un triángulo de altura 0,4 que toca el cero: $\frac{0{,}4}2=0{,}2$. \checkmark\end{verifica}
+\lab{Filtro}{Cargá los dos casos de 5b. Mirá qué líneas del espectro caen en los ceros de $H$.}
+
+\inciso{c} La entrada tiene $T=1$ y $c[\pm1]=\frac12$. La salida, con $\cos a\cos b=\frac12[\cos(a-b)+\cos(a+b)]$:
+\[y(t)=\cos(\pi t)\cos(2\pi t)=\tfrac12\cos(\pi t)+\tfrac12\cos(3\pi t)\qquad\resultado{T=2,\quad d[\pm1]=d[\pm3]=\tfrac14}\]
+Un SLIT solo podría devolver $f=1$. Acá $f=1$ \textbf{desapareció} y aparecieron 0,5 y 1,5. El sistema es lineal pero variante en el tiempo.
+
+\inciso{d} $y(t)=\cos^2(2\pi t)=\frac12+\frac12\cos(4\pi t)$:
+\[\resultado{T=\tfrac12,\quad d[0]=\tfrac12,\quad d[\pm1]=\tfrac14}\]
+Aparecen una continua y el doble de la frecuencia, $f=2$. El sistema es invariante pero no lineal. Falla la otra mitad de «SLIT», y también se rompe la regla.
+
+%=====================================================================
+\ejercicio{6}{TF y SF con Octave}{integral numérica, Gibbs}{2}
+Los scripts están en \texttt{octave/}. Hay que correrlos desde esa carpeta, porque usan \texttt{tri.m} y \texttt{caj.m}.
+
+\inciso{a} $\tri\big(\frac t2\big)$ es un triángulo que va de $-2$ a 2: $\;\resultado{X(f)=2\sinc^2(2f)}$. Es real y no negativa: la fase es 0.
+
+\inciso{b} \texttt{ej6ab.m}. El error máximo en $-2\le f\le2$, comparando con a):
+\begin{center}\small\begin{tabular}{lcccc}\toprule$\Delta T$ & 0,02 & 0,2 & 0,4 & 0,5\\\midrule Error máximo & 0,0001 & 0,009 & 0,106 & \textbf{2}\\\bottomrule\end{tabular}\end{center}
+\textbf{Qué pasa con $\Delta T=0{,}5$.} En $f=2$ la exponencial vale $e^{-j2\pi\cdot2\cdot n/2}=e^{-j2\pi n}=1$ para todo $n$: la suma da lo mismo que en $f=0$, es decir 2, cuando la TF verdadera es 0. No es redondeo. En general, $f$ y $f+\frac1{\Delta T}$ dan exactamente la misma suma, y la cuenta \textbf{repite el espectro cada $\frac1{\Delta T}$}:
+\[\hat X(f)=\sum_kX\Big(f-\frac k{\Delta T}\Big)\]
+Con $\Delta T=0{,}5$ las copias están cada 2 Hz y entran en el gráfico. Con 0,2 están cada 5 Hz, y quedan afuera. Es el primer encuentro con el muestreo, el tema 6.
+\begin{center}\begin{tikzpicture}\begin{axis}[senal,width=13cm,height=4cm,xmin=-2.3,xmax=2.5,ymin=0,ymax=2.5,xlabel=$f$,ytick={2}]
+\addplot[base,domain=-2.2:2.201,samples=200]{2*(sin(deg(2*pi*x))/(2*pi*x))^2};
+\addplot[rojo,very thick,domain=-2.2:2.2,samples=300]{.5*(1+1.5*cos(deg(pi*x))+1*cos(deg(2*pi*x))+.5*cos(deg(3*pi*x)))};\end{axis}\end{tikzpicture}
+
+{\small En gris, la TF verdadera. En rojo, la suma con $\Delta T=0{,}5$: las copias aparecen en los bordes.}\end{center}
+Sobre la \textbf{fase}: donde el módulo es casi 0 (en $f=\pm0{,}5;\ \pm1;\dots$) Octave puede mostrar cualquier ángulo. Es el ángulo de un error de redondeo y no significa nada. Cambiar $df$ no cambia el error: solo dibuja más puntos de la misma curva.
+
+\inciso{c} \texttt{ej6cd.m}. Los coeficientes coinciden con $\frac12\sinc\big(\frac k2\big)$, con una diferencia de 0,001. Los pares no nulos dan $10^{-3}$ en vez de 0, porque en los bordes del cajón la suma cuenta un punto de menos (o de más, según cómo se defina \texttt{caj} justo en el salto).
+
+\inciso{d} Con más armónicos los flancos se empinan, pero \textbf{el pico junto al salto no se achica}:
+\begin{center}\small\begin{tabular}{lcccc}\toprule$K$ & 1 & 5 & 19 & 101\\\midrule Máximo de la reconstrucción & 1,137 & 1,094 & 1,090 & 1,089\\\bottomrule\end{tabular}\end{center}
+Es el \textbf{fenómeno de Gibbs}: el sobrepico se acerca al salto y se angosta, pero queda en un 9\,\% de la altura. (La tabla usa los coeficientes exactos. El script los aproxima e imprime hasta 0,002 menos: 1,136; 1,093; 1,089; 1,087.) En el salto mismo la serie vale $\frac12$, el promedio de los dos lados.
+\begin{center}\begin{tikzpicture}\foreach \i/\K in {0/5,1/19}{\edef\todo{\noexpand\begin{axis}[senal,at={(\i*8.2cm,0)},width=8cm,height=4cm,xmin=-4.2,xmax=4.5,ymin=-.2,ymax=1.35,xlabel=$t$,ytick={1},title={$K=\K$}]\noexpand\addplot[base]coordinates{(-4,0)(-2,0)(-2,1)(2,1)(2,0)(4,0)};\noexpand\addplot[traza,thick]table{gibbs-\K.dat};\noexpand\end{axis}}\todo}\end{tikzpicture}\end{center}
+
+\inciso{e} \texttt{ej6e.m}. Cada coeficiente se multiplica por $H\big(\frac k8\big)$, con $H(f)=\frac{j2\pi f}{(1+j2\pi f)^2}$.
+\begin{itemize}
+\item $H(0)=0$: la salida \textbf{no tiene valor medio}, aunque la entrada lo tenga. Para $f$ grande, $H\to0$. Es un pasabanda, con máximo $\frac12$ en $f=\frac1{2\pi}\approx0{,}16$.
+\item La salida responde solo a los \textbf{saltos} de la entrada: una joroba positiva después de cada subida y una negativa después de cada bajada.
+\item Con $K$ chico ya se parece mucho: el error máximo es 0,14 con $K=1$, 0,064 con $K=5$ y 0,020 con $K=19$. No hay Gibbs, porque la salida no salta: sus coeficientes decaen como $\frac1{k^2}$.
+\end{itemize}
+\begin{center}\begin{tikzpicture}\begin{axis}[senal,width=13cm,height=4.2cm,xmin=-4.2,xmax=4.4,ymin=-.5,ymax=1.2,xlabel=$t$,ytick={-.3,.3,1}]\addplot[base]coordinates{(-4,0)(-2,0)(-2,1)(2,1)(2,0)(4,0)};\addplot[traza]table{salida6e.dat};\addplot[rojo,thick,dashed,mark=none]table{salida6e-1.dat};\end{axis}\end{tikzpicture}
+
+{\small En gris, la entrada. En azul, la salida con $K=101$. En rojo, con $K=1$: un seno.}\end{center}
+\begin{verifica}Antitransformando, la respuesta al escalón es $s(t)=t\,e^{-t}u(t)$. La salida exacta es la suma de $s$ corrida a cada subida menos $s$ corrida a cada bajada. Reconstruyendo con 400 armónicos da lo mismo.\end{verifica}
+\lab{Serie}{Subí $K$ y mirá el pico de al lado del salto. Con el triángulo no aparece.}
+\end{document}

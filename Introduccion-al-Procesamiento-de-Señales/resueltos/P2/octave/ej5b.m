@@ -1,5 +1,5 @@
 % Ejercicio 5b: filtro de mediana (ejercicio 4). Necesita el paquete signal:
-%   pkg install -forge signal     (una sola vez)
+%   sudo apt install octave-signal   (una sola vez; en Windows: pkg install -forge signal)
 clear all; close all; clc;
 pkg load signal
 N = 10;  n = -N:N;

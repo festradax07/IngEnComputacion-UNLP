@@ -1,0 +1,58 @@
+\chapter{Respuestas de las autoevaluaciones}
+\markboth{Respuestas}{}
+\section*{Capítulo 1. Señales}
+\begin{description}[style=sameline,leftmargin=1.1cm,font=\bfseries\color{azul}]
+\item[1.1] $3t+6=3(t+2)$: centrado en $-2$, de ancho $\frac13$.
+\item[1.2] La primera: $\delta(4t-8)=\frac14\delta(t-2)$, y 2 está fuera de $[-1,1]$: da \textbf{0}. La segunda: $-\frac{\dd}{\dd t}t^3$ en $t=1$: da $\mathbf{-3}$.
+\item[1.3] Discreta: $\frac\Omega{2\pi}=\frac27$, $N=7$. Continua: $T=\frac{2\pi}{4\pi/7}=\frac72$.
+\item[1.4] Sí. $1{,}7\pi=2\pi-0{,}3\pi$, entonces $\cos(1{,}7\pi n)=\cos(2\pi n-0{,}3\pi n)=\cos(0{,}3\pi n)$, porque $n$ es entero y el coseno es par.
+\item[1.5] La primera, de energía: $\sum_{n\ge0}\big(\frac19\big)^n=\frac98$; su potencia es 0. La segunda, de potencia: $3^2+\frac{4^2}2=17$; su energía es infinita.
+\item[1.6] No. En $t=0$, $x(-t)=-x(t)$ da $x(0)=-x(0)$, y eso obliga a $x(0)=0$.
+\item[1.7] $q=\frac{2{,}56}{256}=$ \un{10}{mV}; el error máximo es la mitad, \un{5}{mV}.
+\item[1.8] Es la propiedad de escala con $c=-1$: $\delta(-t)=\frac1{\abs{-1}}\delta(t)$. O directamente: con $x=-t$, $\int f(t)\,\delta(-t)\,\dd t=\int f(-x)\,\delta(x)\,\dd x=f(0)$.
+\item[1.9] Cada $4\cdot0{,}1=$ \un{0{,}4}{ms}.
+\item[1.10] Al sumar 1 a $t$, el numerador cambia de signo $N$ veces y el denominador, una: el factor es $(-1)^{N-1}$. Con $N=5$ es $1$; con $N=4$ es $-1$ y hay que avanzar 2 para volver.
+\end{description}
+\section*{Capítulo 2. Sistemas}
+\begin{description}[style=sameline,leftmargin=1.1cm,font=\bfseries\color{azul}]
+\item[2.1] Con memoria (usa $x[n-1]$), causal, invariante, lineal y estable ($\abs y\le2K_e$).
+\item[2.2] Sin memoria, causal, invariante. No lineal: con $x=0$ da $y=1$. Estable: $0<y\le e^{K_e}$.
+\item[2.3] No. $\sen(t^2)$ está acotada por 1, pero su derivada, $2t\cos(t^2)$, crece sin límite.
+\item[2.4] Que no es lineal. De las otras propiedades no se puede asegurar nada.
+\item[2.5] Porque usa solo el instante presente, y nunca el futuro. La recíproca no vale: $y[n]=x[n-1]$ es causal y tiene memoria.
+\item[2.6] No está demostrado: falta el argumento con entradas cualesquiera. Un saturador, por ejemplo, pasa todas las pruebas si las señales son chicas.
+\item[2.7] No. La diferencia de salidas es $K\log\frac{x_1}{x_2}$: depende del cociente de las entradas, no de la diferencia.
+\item[2.8] Si entra $x(t-t_0)$, las ramas dan $y_1(t-t_0)$ e $y_2(t-t_0)$. Su suma es $y(t-t_0)$.
+\item[2.9] $h[n]=(-1)^nu[n]$ está acotada, pero el sistema no es estable: con $x[n]=(-1)^nu[n]$ la salida es $(-1)^n(n+1)$, que crece. Una sola entrada que se porte bien no alcanza.
+\item[2.10] $2e^{-1}\approx0{,}74$.
+\end{description}
+\section*{Capítulo 3. Sistemas lineales}
+\begin{description}[style=sameline,leftmargin=1.1cm,font=\bfseries\color{azul}]
+\item[3.1] Empieza en $-1+2=1$ y termina en $0+4=4$. Suma $3\cdot4=12$. $y=\{2,1,6,3\}$ desde $n=1$.
+\item[3.2] $\delta[n-1]*\delta[n-1]=\delta[n-2]$.
+\item[3.3] No es causal: vive en $n\le-1$. Es estable: $\frac13+\frac19+\dots=\frac12$.
+\item[3.4] $h=\dot s=3e^{-3t}u(t)$. No aparece una delta porque $s(0)=0$.
+\item[3.5] $h=1,-1,1,-1,\dots=(-1)^nu[n]$. No es estable: $\sum\abs h=\infty$.
+\item[3.6] Forma I: $2+4=6$. Forma II: $\max(2,4)=4$.
+\item[3.7] Porque es variante: la respuesta a $\delta[n-k]$ es $k\,\delta[n-k]$, distinta para cada $k$. Vale $y[n]=\sum_kx[k]\,\bar h[n,k]$, con $\bar h[n,k]=k\,\delta[n-k]$.
+\item[3.8] Un trapecio. Los anchos son 1 y 3: soporte $[-2,2]$, meseta de altura 1 en $[-1,1]$, área $1\cdot3=3$.
+\item[3.9] $\frac12\big(e^{-t}-e^{-3t}\big)u(t)$. Área: $\frac12\big(1-\frac13\big)=\frac13=1\cdot\frac13$.
+\item[3.10] $y[0]=2$, y cada valor es un tercio del anterior: $y[n]=2\big(\frac13\big)^n$. Con esa condición inicial no es lineal (sale algo sin que entre nada), sino incrementalmente lineal.
+\item[3.11] Con $s[n]=y[n-1]$: $s[n+1]=\frac14s[n]+x[n]$, $\;y[n]=\frac14s[n]+x[n]$.
+\item[3.12] $480/60=8$ muestras, o un múltiplo de 8.
+\end{description}
+\section*{Capítulo 4. Análisis en frecuencia}
+\begin{description}[style=sameline,leftmargin=1.1cm,font=\bfseries\color{azul}]
+\item[4.1] Ancho 2, centro 3: $2\sinc(2f)\,e^{-j6\pi f}$.
+\item[4.2] $X(0)$ es el área: base 4, altura 3, da 6. La otra es $x(0)=3$.
+\item[4.3] $X^*(2)=1-3j$.
+\item[4.4] $2\cos(6\pi t)$.
+\item[4.5] Por Parseval, la de $\cajon(f)$: 1.
+\item[4.6] $\frac{2\cdot2}{4+4\pi^2f^2}=\frac1{1+\pi^2f^2}$. En $f=0$ da 1, y el área es $2\int_0^\infty e^{-2t}\dd t=1$.
+\item[4.7] Frecuencias 2 y 3: la fundamental es 1 y $T=1$. $c_0=1$, $c_{\pm2}=1$, $c_3=-\frac j2$, $c_{-3}=\frac j2$. $P=1+1+1+\frac14+\frac14=3{,}5$.
+\item[4.8] No. Sus líneas están en múltiplos de $\frac1{0{,}5}=$ \un{2}{Hz}.
+\item[4.9] Está justo en la frecuencia de corte: $\frac1{\sqrt2}\cos(20\pi t-45^\circ)$.
+\item[4.10] No. Un SLIT no puede crear una frecuencia que no entró.
+\item[4.11] Porque no tiene saltos: $\sinc^2$ cae como $\frac1{f^2}$ y $\sinc$, como $\frac1f$. Un salto necesita mucha frecuencia alta.
+\item[4.12] $h=\delta(t-t_0)$, entonces $H(f)=e^{-j2\pi ft_0}$. Ninguna: el módulo es 1. Solo cambia la fase.
+\end{description}
