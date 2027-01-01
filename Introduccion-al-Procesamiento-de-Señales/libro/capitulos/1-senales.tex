@@ -1,0 +1,359 @@
+\chapter{Señales}\label{cap:senales}
+\begin{idea}Una señal es una función que lleva información. Este capítulo arma el vocabulario para describirla: de qué depende, qué valores toma, cómo se la mueve, si se repite y cuánto «pesa». También presenta la delta, la herramienta que en el capítulo~\ref{cap:lineales} permite describir un sistema completo con una sola señal.\end{idea}
+
+\section{Señales, sistemas y modelos}\label{sec:modelos}\diapos{6 a 10}
+\begin{definicion}Una \textbf{señal} es una función de una o más variables independientes que lleva información o que representa una magnitud física.\end{definicion}
+El ejemplo de la cátedra es el error de fase de un lazo de enganche en un receptor de GPS. El modelo da una curva suave: sube hasta unos 0,07 ciclos y en menos de medio segundo vuelve a cero. Las mediciones la siguen, pero con saltitos, y si se mide de nuevo los saltitos son otros. ¿Cómo se comparan? Con un \textbf{modelo}: se supone que lo medido es una parte que se puede describir con una fórmula, más otra que no se puede predecir y se llama \emph{ruido}:
+\[y(t)=\underbrace{x(t)}_{\text{determinística}}+\underbrace{\eta(t)}_{\text{aleatoria}}\]
+Buena parte del procesamiento de señales consiste en recuperar $x$ cuando solo se dispone de $y$.
+
+\begin{definicion}Un \textbf{sistema} es una colección de uno o más objetos cuyas magnitudes físicas representativas interactúan entre sí.\end{definicion}
+Lo importante de un sistema no es de qué está hecho, sino \textbf{qué ecuación cumple}. Dos ejemplos muy distintos:
+
+\textbf{Circuito LC serie}, con entrada $v_i$ y salida $v_o$, la tensión del capacitor.
+\begin{pasos}
+\item Ley de Kirchhoff de tensiones: $v_i=L\,\dfrac{\dd i}{\dd t}+v_o$.
+\item La corriente carga el capacitor: $i=C\,\dfrac{\dd v_o}{\dd t}$. Se reemplaza: $\;LC\,\dfrac{\dd^2v_o}{\dd t^2}=v_i-v_o$.
+\end{pasos}
+\textbf{Rueda de un auto sin amortiguador}: una masa $m$ sobre un resorte $k$, empujada por una fuerza $f$. La segunda ley de Newton da $m\,\dfrac{\dd^2y}{\dd t^2}=f-ky$.
+
+Son \textbf{la misma ecuación} con otras letras: derivada segunda de la salida igual a entrada menos salida, con constantes. Por eso las dos oscilan, una con pulsación $\omega_0=1/\sqrt{LC}$ y la otra con $\omega_0=\sqrt{k/m}$. Quien sabe resolver una sabe resolver la otra.
+\begin{verifica}Para comprobar que oscilan, se anula la entrada y se prueba $v_o=\cos(\omega_0t)$: $LC\cdot(-\omega_0^2)\cos(\omega_0t)=-\cos(\omega_0t)$ exige $\omega_0^2=\frac1{LC}$.\end{verifica}
+\textbf{Modelizar} es hacer esa traducción: elegir qué señales importan, qué sistema las vincula y \emph{para qué}. El mismo motor se modela distinto si se quiere controlar su velocidad o estudiar su temperatura. Un modelo no es verdadero ni falso: es útil o no para una finalidad.
+
+\textbf{¿Para qué sirve todo esto?} Para (1) analizar y comprender un comportamiento, (2) extraer información o \emph{procesar}, y (3) sintetizar, es decir, construir algo que se comporte como uno quiere. La materia trabaja sobre todo 1 y 2. Se usa en control automático, comunicaciones, electrónica de potencia, bioingeniería, geofísica, sensado remoto y radar.
+
+\section{Del mundo analógico a la computadora}\label{sec:digital}\diapos{11 a 14}
+El esquema que se repite en casi toda la ingeniería en computación es un lazo:
+\begin{center}\begin{tikzpicture}[font=\small,>=stealth,every node/.style={align=center}]
+\node[caja,minimum width=2.6cm,minimum height=.9cm](f)at(0,0){Sistema físico};\node[caja,minimum width=1.8cm,minimum height=.9cm](s)at(3.4,0){Sensor};
+\node[caja,minimum width=1.8cm,minimum height=.9cm](ad)at(6.3,0){A/D};\node[caja,minimum width=2.2cm,minimum height=.9cm](c)at(9.4,0){Computadora};
+\node[caja,minimum width=1.8cm,minimum height=.9cm](da)at(6.3,-1.5){D/A};\node[caja,minimum width=1.8cm,minimum height=.9cm](a)at(3.4,-1.5){Actuador};
+\draw[hilo,->](f)--(s);\draw[hilo,->](s)--(ad);\draw[hilo,->](ad)--(c);\draw[hilo,->](c)|-(da);\draw[hilo,->](da)--(a);\draw[hilo,->](a)-|(f);
+\draw[hilo,rojo,->](0,1.1)node[above]{ruidos y perturbaciones}--(f);\end{tikzpicture}\end{center}
+La computadora solo maneja listas finitas de números con una cantidad finita de dígitos. Entrar en ella exige \textbf{dos recortes independientes}:
+\begin{itemize}
+\item \textbf{Muestrear}: quedarse con los valores en instantes separados por $T$, el intervalo de muestreo. $x[n]=x(nT)$. Es un recorte del eje horizontal.
+\item \textbf{Cuantizar}: redondear cada valor al nivel permitido más cercano. Es un recorte del eje vertical.
+\end{itemize}
+\begin{center}\begin{tikzpicture}
+\pgfmathdeclarefunction{suave}{1}{\pgfmathparse{1.9*cos(deg(.75*#1))+.5*sin(deg(1.5*#1))}}
+\begin{axis}[senal,width=5.9cm,height=4.3cm,xmin=-.4,xmax=6.9,ymin=-2.6,ymax=3,title={analógica $x(t)$},xlabel=$t$,xtick=\empty,ytick={-2,-1,0,1,2}]\addplot[traza,domain=0:6.3,samples=80]{suave(x)};\end{axis}
+\begin{axis}[senal,at={(5.5cm,0)},width=5.9cm,height=4.3cm,xmin=-.4,xmax=6.9,ymin=-2.6,ymax=3,title={muestreada $x[n]$},xlabel=$n$,xtick=\empty,ytick={-2,-1,0,1,2}]\addplot[base,domain=0:6.3,samples=80]{suave(x)};\addplot+[vid,domain=0:6,samples=7]{suave(x)};\end{axis}
+\begin{axis}[senal,at={(11cm,0)},width=5.9cm,height=4.3cm,xmin=-.4,xmax=6.9,ymin=-2.6,ymax=3,title={digital $x_Q[n]$},xlabel=$n$,xtick=\empty,ytick={-2,-1,0,1,2}]\addplot[base,domain=0:6.3,samples=80]{suave(x)};\addplot+[vid,rojo,mark options={rojo},domain=0:6,samples=7]{round(suave(x))};\end{axis}
+\end{tikzpicture}
+
+{\small Muestrear elige los instantes. Cuantizar lleva cada punto a la línea horizontal más cercana.}\end{center}
+\begin{ejemplo}Un conversor de 10 bits que mide de 0 a \un{5}{V} tiene $2^{10}=1024$ niveles, separados $q=\frac5{1024}\approx$ \un{4{,}9}{mV}. Al redondear, el error no supera la mitad de un nivel: $\frac q2\approx$ \un{2{,}4}{mV}. Cada bit más divide ese error por dos.\end{ejemplo}
+El error de cuantización no se puede deshacer. El muestreo, sorprendentemente, a veces sí: si la señal no varía demasiado rápido, las muestras alcanzan para reconstruirla entera. Ese es el teorema del muestreo, el tema 6.
+
+\subsection*{Dos ejemplos de procesamiento}\diapos{15 a 19}
+\textbf{Quitar una interferencia.} En el video de la cátedra, a un seno de \un{5}{Hz} se le suma una interferencia, $0{,}8\sen(2\pi50t)$, y ruido. Se toman 500 muestras por segundo, se filtra con un programa y se reconstruye la señal analógica, ya limpia. En la sección~\ref{sec:bloques} se arma un filtro capaz de hacerlo, sumando diez números y dividiendo.
+
+\textbf{Difuminar y realzar una imagen.} Una fila de la imagen es una señal: intensidad en función del píxel. Veamos qué pasa en el borde entre una zona oscura (10) y una clara (100).
+\begin{center}\small\renewcommand{\arraystretch}{1.3}\begin{tabular}{lcccccc}\toprule
+Fila original & 10 & 10 & 10 & 100 & 100 & 100\\
+Difuminada: promedio con los dos vecinos & 10 & 10 & 40 & 70 & 100 & 100\\
+Realzada: original menos difuminada & 0 & 0 & $-30$ & 30 & 0 & 0\\\bottomrule\end{tabular}\end{center}
+El promedio \textbf{suaviza el salto}: deja pasar lo que cambia despacio (baja frecuencia) y atenúa lo que cambia rápido. La diferencia hace lo contrario: da cero donde la imagen es pareja y \textbf{marca los bordes} (alta frecuencia). La palabra \emph{frecuencia} se vuelve precisa en los temas 4 y 5; por ahora alcanza con «qué tan rápido cambia».
+
+\section{Clases de señales}\label{sec:clases}\diapos{20 a 33}
+Una señal es $f:\mathcal D\to\mathcal R$. Se la clasifica con cuatro preguntas independientes.
+
+\subsection*{¿De cuántas variables depende?}
+De una (1D): un audio, una temperatura en el tiempo. De dos: una imagen, $I(x,y)$. De tres: un video, $I(x,y,t)$, o un corte tomográfico en volumen. En esta materia, \textbf{una}. La variable no tiene por qué ser el tiempo: en un espectro de radio FM es la frecuencia.
+
+La cantidad de variables no es lo mismo que la cantidad de \textbf{valores}. El valor puede ser real, $A\cos(3\pi t)$; complejo, $Ae^{j3\pi t}$; o un vector. Un video color depende de tres variables y vale un vector de tres componentes: rojo, verde y azul.
+
+\subsection*{¿Cómo es el dominio?}
+\textbf{SVIC}, señal de variable independiente continua: $\mathcal D$ es $\mathbb R$ o un intervalo. \textbf{SVID}, de variable independiente discreta: $\mathcal D$ es $\mathbb Z$ o un tramo de $\mathbb Z$. Una SVID puede venir de muestrear una SVIC o ser discreta de nacimiento, como la cantidad de alumnos por año.
+\begin{ojo}Entre dos muestras, una SVID \textbf{no vale cero: no está definida}. $x[1{,}5]$ no existe. Por eso se dibuja con puntos sueltos, y se escribe con corchetes.\end{ojo}
+
+\subsection*{¿Cómo es el rango?}
+\textbf{Continuo}: los valores ocupan un intervalo de $\mathbb R$ (una tensión, la presión dentro del corazón). \textbf{Discreto}: una cantidad contable de valores (una señal binaria, los fotones que llegan a un detector, los autos que pasan en verde). Combinando dominio y rango salen los cuatro nombres:
+\begin{center}\small\renewcommand{\arraystretch}{1.3}\begin{tabular}{lll}\toprule
+ & \textbf{Amplitud continua} & \textbf{Amplitud discreta}\\\midrule
+\textbf{Tiempo continuo (SVIC)} & Analógica & Cuantizada\\
+\textbf{Tiempo discreto (SVID)} & Muestreada & Digital\\\bottomrule\end{tabular}\end{center}
+
+\subsection*{¿Se puede predecir?}
+Una \textbf{realización} es la señal que se obtiene al hacer una vez el experimento.
+\begin{itemize}
+\item \textbf{Determinística}: una fórmula sin azar la describe en todo instante. Si se repite el experimento, sale igual. Ejemplo: $A\cos(2\pi f_0t+\phi)$ con $A$, $f_0$ y $\phi$ constantes.
+\item \textbf{Aleatoria}: para describirla hacen falta variables aleatorias. Cada realización es distinta, y el conjunto de todas se llama \textbf{proceso estocástico}.
+\end{itemize}
+Puede alcanzar con \emph{una} variable aleatoria: si en $A\cos(2\pi f_0t+\phi)$ la fase $\phi$ se sortea entre $-\pi$ y $\pi$, cada vez que se enciende el generador aparece la misma onda, corrida distinto. Conocida la fase, el resto es predecible. O pueden hacer falta \emph{infinitas}: en el ruido \emph{iid} (independiente e idénticamente distribuido) cada instante es un sorteo nuevo, y conocer el pasado no ayuda.
+
+La tensión eficaz de línea es un buen ejemplo: dos registros de quince minutos no se parecen punto a punto, pero los dos fluctúan alrededor de \un{220}{V} con una dispersión parecida. En una señal aleatoria no se predice el valor: se describe su \textbf{estadística}.
+
+Existen también las señales caóticas y las fractales, como el atractor de Lorenz, que parecen azarosas de otra manera. No se usan en IPS.
+
+\section{Las señales con las que se arma todo}\label{sec:especiales}\diapos{34 a 42}
+\subsection*{Escalón, cajón y triángulo}
+\[u(t)=\begin{cases}1&t>0\\0&t<0\end{cases}\qquad\cajon(t)=\begin{cases}1&\abs t<\frac12\\0&\abs t>\frac12\end{cases}\qquad\tri(t)=\begin{cases}1-\abs t&\abs t\le1\\0&\abs t>1\end{cases}\]
+\begin{center}\begin{tikzpicture}
+\begin{axis}[senal,width=5.6cm,height=3.5cm,xmin=-1.6,xmax=1.9,ymin=0,ymax=1.35,ytick={1},title={escalón $u(t)$}]\addplot[traza]coordinates{(-1.5,0)(0,0)(0,1)(1.7,1)};\end{axis}
+\begin{axis}[senal,at={(5.6cm,0)},width=5.6cm,height=3.5cm,xmin=-1.6,xmax=1.9,ymin=0,ymax=1.35,ytick={1},xtick={-.5,.5},xticklabels={$-\frac12$,$\frac12$},title={cajón $\cajon(t)$}]\addplot[traza]coordinates{(-1.5,0)(-.5,0)(-.5,1)(.5,1)(.5,0)(1.7,0)};\end{axis}
+\begin{axis}[senal,at={(11.2cm,0)},width=5.6cm,height=3.5cm,xmin=-1.6,xmax=1.9,ymin=0,ymax=1.35,ytick={1},title={triángulo $\tri(t)$}]\addplot[traza]coordinates{(-1.5,0)(-1,0)(0,1)(1,0)(1.7,0)};\end{axis}
+\end{tikzpicture}\end{center}
+El cajón tiene \textbf{ancho 1}; el triángulo, \textbf{ancho 2}. Los dos tienen altura 1 y área 1. El valor en el salto no importa para las integrales. El escalón sirve para \textbf{prender} señales: $f(t)\,u(t)$ vale $f$ desde $t=0$ y nada antes. Con dos escalones se arma una ventana: $\cajon(t)=u(t+\frac12)-u(t-\frac12)$.
+
+\subsection*{Exponenciales}
+$e^{ct}$ con $c$ complejo es la familia más importante de la materia. Con $c=\sigma+j\omega$,
+\[e^{ct}=e^{\sigma t}\,e^{j\omega t}=e^{\sigma t}\big(\cos\omega t+j\sen\omega t\big)\]
+$\sigma$ decide si crece ($\sigma>0$), se apaga ($\sigma<0$) o se mantiene; $\omega$ decide qué tan rápido gira. En discreto, $e^{cn}=a^n$ con $a=e^c$: crece si $\abs a>1$ y se apaga si $\abs a<1$.
+
+\subsection*{sinc y sind}
+\[\operatorname{sinc}(t)=\frac{\sen(\pi t)}{\pi t}\qquad\qquad\operatorname{sind}_N(t)=\frac{\sen(\pi Nt)}{\sen(\pi t)}\]
+\begin{center}\begin{tikzpicture}
+\begin{axis}[senal,width=5.9cm,height=4cm,xmin=-4.3,xmax=4.6,ymin=-.35,ymax=1.25,title={sinc$(t)$},ytick={1}]\addplot[traza,domain=-4.201:4.2,samples=200]{sin(deg(pi*x))/(pi*x)};\end{axis}
+\begin{axis}[senal,at={(5.5cm,0)},width=5.9cm,height=4cm,xmin=-1.7,xmax=1.9,ymin=-2,ymax=6.4,title={sind$_5(t)$: período 1},ytick={5}]\addplot[traza,domain=-1.603:1.6,samples=280]{sin(deg(5*pi*x))/sin(deg(pi*x))};\end{axis}
+\begin{axis}[senal,at={(11cm,0)},width=5.9cm,height=4cm,xmin=-1.7,xmax=1.9,ymin=-7,ymax=7.5,title={sind$_6(t)$: período 2},ytick={-6,6}]\addplot[traza,domain=-1.603:1.6,samples=280]{sin(deg(6*pi*x))/sin(deg(pi*x))};\end{axis}
+\end{tikzpicture}\end{center}
+\textbf{sinc en los enteros.} En $t=0$ queda $\frac00$: como $\sen\theta\approx\theta$ cuando $\theta\to0$, el límite es $\frac{\pi t}{\pi t}=1$. En cualquier otro entero el numerador es $\sen(\pi k)=0$ y el denominador no: vale 0. Entonces $\operatorname{sinc}(n)=\delta[n]$. Su envolvente decae como $\frac1{\pi\abs t}$. El cuadrado, $\operatorname{sinc}^2$, tiene los mismos ceros, no es negativo y decae más rápido.
+
+\textbf{sind es periódica}, y el período depende de la paridad de $N$.
+\begin{demo}Se suma 1 a $t$ y se usa $\sen(\theta+\pi N)=(-1)^N\sen\theta$:
+\[\operatorname{sind}_N(t+1)=\frac{\sen(\pi Nt+\pi N)}{\sen(\pi t+\pi)}=\frac{(-1)^N\sen(\pi Nt)}{-\sen(\pi t)}=(-1)^{N-1}\operatorname{sind}_N(t)\]
+Si $N$ es \textbf{impar}, el signo es $+$: período 1. Si $N$ es \textbf{par}, cada unidad cambia de signo: período 2. Es lo que muestran las figuras. En $t=0$ el mismo límite de antes da $\operatorname{sind}_N(0)=N$.\end{demo}
+\textbf{¿De dónde sale una función así?} De sumar exponenciales. Para $N$ impar,
+\[\sum_{k=-(N-1)/2}^{(N-1)/2}e^{j2\pi kt}=\operatorname{sind}_N(t)\]
+Es una suma geométrica, y va a aparecer sola al transformar un cajón discreto en el tema 5.
+
+\subsection*{Las versiones discretas}
+$u[n]$ vale 1 si $n\ge0$; acá el cero \textbf{sí está incluido}. $\cajon_N[n]$ tiene $N$ muestras iguales a 1 centradas en 0, y por eso $N$ tiene que ser impar. $\tri_N[n]=N-\abs n$ para $\abs n<N$: tiene $2N-1$ muestras y su altura en el centro es $N$, no 1. Por ejemplo, $\tri_3=\{1,2,3,2,1\}$.
+\begin{ojo}La altura $N$ no es un capricho: $\cajon_N*\cajon_N=\tri_N$, como se ve en el capítulo~\ref{cap:lineales}. En continuo, $\cajon*\cajon=\tri$.\end{ojo}
+
+\section{Deltas}\label{sec:deltas}\diapos{43 a 47}
+\subsection*{Qué problema resuelven}
+Un martillazo dura muy poco y transmite una cantidad de movimiento finita. La carga inicial de un capacitor aparece «de golpe». Para modelarlos hace falta una señal de duración nula y efecto no nulo. Ninguna función común puede: si vale 0 salvo en un punto, su integral es 0.
+
+Se la construye con pulsos $p_\epsilon(t)$ de ancho $\epsilon$ y altura $\frac1\epsilon$, siempre de área 1. Al achicar $\epsilon$ hay que tener cuidado con el orden:
+\[\int\lim_{\epsilon\to0}p_\epsilon(\tau)\,\dd\tau=0\qquad\text{pero}\qquad\lim_{\epsilon\to0}\int p_\epsilon(\tau)\,\dd\tau=1\]
+\textbf{La delta es la segunda cuenta}: primero se integra, después se toma el límite. No es una función, es una \emph{distribución} o función generalizada.
+\begin{definicion}$\delta(t)$ es el objeto que, dentro de una integral, actúa así sobre toda función $f$ continua en 0:
+$\displaystyle\int_a^bf(t)\,\delta(t)\,\dd t=f(0)$ si $a<0<b$.\end{definicion}
+\begin{demo}\textbf{(extracción)} Con el pulso, $\int f\,p_\epsilon\,\dd t=\frac1\epsilon\int_0^\epsilon f(t)\,\dd t$, que es el \emph{promedio} de $f$ en $[0,\epsilon]$. Por el teorema del valor medio para integrales, ese promedio es $f(c)$ con $0\le c\le\epsilon$. Cuando $\epsilon\to0$, $c$ queda apretado contra 0 y, como $f$ es continua, $f(c)\to f(0)$.\end{demo}
+\textbf{La forma del pulso no importa.} También sirven un triángulo $a\tri(at)$, $\frac{\sen(\pi ax)}{\pi x}$ con $a\to\infty$ o una gaussiana con $\sigma\to0$. Todas tienen área 1 y se concentran en 0.
+\begin{ojo}La diapositiva 44 escribe el triángulo como $2a\tri(ax)$. Con la definición de $\tri$ de la sección~\ref{sec:especiales}, base total 2, el área de $\tri(ax)$ es $\frac1a$, y para que el total sea 1 el factor debe ser $a$. Con $2a$ el área da 2. Conviene consultarlo en clase.\end{ojo}
+
+\subsection*{Propiedades, con su demostración}
+Dos expresiones con deltas son \textbf{iguales en sentido distribucional} si dan la misma integral contra toda función que se porte bien. Así se demuestra todo lo que sigue.
+
+\textbf{1. Extracción en $t_0$}: $\displaystyle\int_a^bf(t)\,\delta(t-t_0)\,\dd t=f(t_0)$ si $a<t_0<b$, y 0 si $t_0$ queda afuera. Sale de la definición con el cambio $\tau=t-t_0$. Como consecuencia,
+\[f(t)\,\delta(t-t_0)=f(t_0)\,\delta(t-t_0)\]
+porque los dos lados extraen lo mismo.
+
+\textbf{2. Escala}: $\delta(ct)=\dfrac1{\abs c}\,\delta(t)$, con $c\neq0$.
+\begin{demo}Se integra contra $f$ y se hace $x=ct$, $\dd x=c\,\dd t$. Si $c>0$, los límites no cambian:
+\[\int_{-\infty}^\infty f(t)\,\delta(ct)\,\dd t=\frac1c\int_{-\infty}^\infty f\big(\tfrac xc\big)\,\delta(x)\,\dd x=\frac1c\,f(0).\]
+Si $c<0$, los límites se \textbf{invierten}; al ordenarlos aparece un signo menos, y queda $-\frac1cf(0)=\frac1{\abs c}f(0)$. En los dos casos coincide con integrar $\frac1{\abs c}\delta(t)$.\end{demo}
+Intuición: comprimir un pulso a la mitad le deja la mitad del área, y el área es lo único que la delta tiene.
+
+\textbf{3. Derivada}: $\displaystyle\int_a^bf(t)\,\delta^{(n)}(t)\,\dd t=(-1)^nf^{(n)}(0)$, con $a<0<b$.
+\begin{demo}Para $n=1$, por partes: $\int_a^bf\,\delta'\,\dd t=\big[f\,\delta\big]_a^b-\int_a^bf'\,\delta\,\dd t$. El corchete es 0, porque la delta vale 0 en $a$ y en $b$. Queda $-f'(0)$. Cada derivada más repite el paso y agrega otro signo.\end{demo}
+
+\textbf{4. Es la derivada del escalón}: $\displaystyle\int_{-\infty}^t\delta(\tau)\,\dd\tau=u(t)$, porque si $t<0$ la delta queda fuera del intervalo y si $t>0$ queda adentro. Derivando, $\frac{\dd u}{\dd t}=\delta(t)$. Regla práctica: \textbf{un salto de altura $A$ en $t_0$ produce, al derivar, $A\,\delta(t-t_0)$}.
+
+\textbf{5. El producto de dos deltas no está definido.} Si se intenta con pulsos, $p_\epsilon^2$ tiene altura $\frac1{\epsilon^2}$ y ancho $\epsilon$: área $\frac1\epsilon\to\infty$. Por eso $\delta^2(t)$ no tiene sentido.
+
+$A\,\delta(t)$ tiene área $A$. Se dibuja como una flecha y el número al lado es el área, no la altura.
+\begin{ejemplo}$\displaystyle\int_0^{10}t^2\,\delta(2t-6)\,\dd t$. \emph{Uno}: llevarla a la forma $k\,\delta(t-t_0)$: $\delta(2(t-3))=\frac12\delta(t-3)$. \emph{Dos}: ¿3 está entre 0 y 10? Sí. \emph{Tres}: evaluar. Resultado: $\frac12\cdot3^2=\frac92$.\end{ejemplo}
+\begin{error}Leer $\delta(2t-6)$ como una delta en 6, o en 3 pero de área 1. Siempre se saca factor común primero.\end{error}
+
+\subsection*{La delta de Kronecker}
+En discreto no hace falta nada de lo anterior: $\delta[n]=1$ si $n=0$ y 0 si no. Es una señal común.
+\[\sum_nx[n]\,\delta[n-n_0]=x[n_0]\qquad u[n]=\sum_{k=-\infty}^n\delta[k]\qquad\delta[n]=u[n]-u[n-1]\]
+Las tres son las versiones discretas de extraer, integrar y derivar. No hay propiedad de escala: $\delta[2n]=\delta[n]$, porque $2n=0$ solo si $n=0$.
+\ver{1}{delta}{Delta de Dirac}{Achicá el pulso y mirá cómo la integral tiende al valor de la función en ese punto.}
+
+\section{Transformar la variable independiente}\label{sec:transformar}\diapos{48 a 58}
+\begin{idea}Estas operaciones cambian \textbf{el argumento}, no los valores. El método que nunca falla es seguir \textbf{puntos notables}: si algo pasaba cuando el argumento valía 3, buscá qué $t$ hace que el argumento \emph{nuevo} valga 3.\end{idea}
+\textbf{Reflexión}, $x(-t)$. Lo que estaba en $a$ pasa a $-a$. Un audio reflejado es el audio pasado al revés.
+
+\textbf{Traslación}, $x(t-t_0)$. Lo que pasaba en $a$ ahora pasa en $a+t_0$: si $t_0>0$, hacia la \textbf{derecha}, más tarde. Con una traslación y una suma se modela un eco: $y(t)=x(t)+\alpha\,x(t-t_0)$; la cátedra lo hace sonar con $t_0=$ \un{0{,}3}{s} y $\alpha=0{,}7$. En discreto, $x[n-n_0]$ solo tiene sentido con $n_0$ \textbf{entero}.
+
+\textbf{Cambio de escala}, $x(at)$ con $a>0$. Lo que pasaba en $t_1$ ahora pasa en $\frac{t_1}a$: si $a>1$ \textbf{comprime}; si $0<a<1$, \textbf{expande}. Un audio comprimido dura menos y suena más agudo, porque cada oscilación dura menos.
+
+\subsection*{La escala en discreto: se pierde o se inventa}
+\textbf{Contraer}, $y[n]=x[Mn]$: queda una de cada $M$ muestras. Se llama \textbf{diezmado} y las demás \emph{se pierden}.
+\begin{center}\small\begin{tabular}{lccccccccc}$n$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\\midrule
+$x[n]$ & \textbf 5 & 7 & \textbf 2 & 9 & \textbf 4 & 1 & \textbf 6 & 3 & \textbf 8\\
+$x[2n]$ & 5 & 2 & 4 & 6 & 8 &&&&\end{tabular}\end{center}
+La cátedra pregunta: si las muestras estaban cada $T_s$ y se quiere que la señal \emph{dure lo mismo}, ¿qué hay que hacer? Como hay $M$ veces menos, hay que separarlas $M$ veces más: cada $M\,T_s$. En el audio de la cátedra se hizo eso: el original tiene 44\,100 muestras por segundo y el diezmado con $M=4$, 11\,025. Si en cambio se reprodujeran al ritmo original, duraría $M$ veces menos.
+
+\textbf{Expandir}, $x[n/M]$: no existe cuando $n/M$ no es entero. Hay que \emph{agregar} algo, y lo más simple son ceros:
+\[y[m]=\begin{cases}x[n]&\text{si }m=nM\\0&\text{si no}\end{cases}\]
+Con una imagen se ve una rejilla negra. Si después cada cero se reemplaza por un promedio de sus vecinos se obtiene una \textbf{interpolación}: la imagen se agranda y se ve bien, pero los píxeles nuevos son estimados.
+\begin{ojo}Diezmar y después expandir no devuelve la señal original. Expandir y después diezmar, sí: los ceros que se descartan son justo los que se agregaron.\end{ojo}
+
+\subsection*{Traslación y escala juntas}
+En $y(t)=x(at+b)$ el orden importa. Hay dos caminos correctos:
+\[\underbrace{x\big(a(t+\tfrac ba)\big)}_{\text{1) escalar por }a\text{; 2) correr }\frac ba}\qquad\qquad\underbrace{x(at+b)}_{\text{1) correr }b\text{; 2) escalar por }a}\]
+\begin{ejemplo}Una señal con puntos notables en $-3$, $3$ y $5$. Se pide $x(2t-4)$.\\
+\emph{Primero la escala}: se divide por 2, $-1{,}5;\ 1{,}5;\ 2{,}5$. Como $2t-4=2(t-2)$, se corre \textbf{2}: $0{,}5;\ 3{,}5;\ 4{,}5$.\\
+\emph{Primero el corrimiento}: se corre 4, $1;\ 7;\ 9$, y se divide por 2: $0{,}5;\ 3{,}5;\ 4{,}5$. Coinciden.\\
+\emph{Puntos notables}: $2t-4=-3\Rightarrow t=0{,}5$. Más corto, y sirve de control.\end{ejemplo}
+Conviene el primer camino, porque el centro y el ancho quedan a la vista: $\cajon\big(\frac t2-3\big)=\cajon\big(\frac{t-6}2\big)$ es un cajón de ancho 2 centrado en 6.
+\begin{error}Escalar primero y después correr $b$ en vez de $\frac ba$. En el ejemplo del cajón, daría centro 3.\end{error}
+
+\subsection*{Cambios no lineales}
+$y(t)=x(t^2)$ no corre ni estira parejo. Hay que preguntarse qué valores toma el argumento. Sea $x(\tau)=1$ en $(-2,0)$ y $x(\tau)=1-\tau$ en $(0,1)$. Como $t^2\ge0$, el tramo $(-2,0)$ \textbf{nunca se lee}. Si $\abs t<1$, el argumento cae en $(0,1)$ e $y(t)=1-t^2$; si no, 0. De un escalón y una rampa salió una parábola.
+\begin{center}\begin{tikzpicture}
+\begin{axis}[senal,width=7cm,height=3.7cm,xmin=-2.7,xmax=2.2,ymin=0,ymax=1.4,ytick={1},title={$x(\tau)$},xlabel=$\tau$]\addplot[base]coordinates{(-2.6,0)(-2,0)(-2,1)(0,1)};\addplot[traza]coordinates{(0,1)(1,0)(2,0)};\end{axis}
+\begin{axis}[senal,at={(8cm,0)},width=7cm,height=3.7cm,xmin=-2.7,xmax=2.7,ymin=0,ymax=1.4,ytick={1},title={$y(t)=x(t^2)$},xlabel=$t$]\addplot[traza,domain=-1:1]{1-x^2};\addplot[traza]coordinates{(-2.5,0)(-1,0)};\addplot[traza]coordinates{(1,0)(2.5,0)};\end{axis}
+\end{tikzpicture}\end{center}
+\ver{1}{continuas}{Señales continuas}{Combiná corrimiento y escala y comprobá que el orden importa. En «Señales discretas» se ve qué muestras se pierden al diezmar.}
+
+\section{Partes par e impar}\label{sec:parimpar}\diapos{59 a 62}
+\begin{definicion}$x$ es \textbf{par} si $x(-t)=x(t)$ e \textbf{impar} (o «non») si $x(-t)=-x(t)$, para todo $t$. Las partes par e impar de una señal cualquiera son
+\[x_P(t)=\frac{x(t)+x(-t)}2\qquad x_N(t)=\frac{x(t)-x(-t)}2\]\end{definicion}
+\begin{demo}\textbf{(siempre existe la descomposición, y es única)} \emph{Suman $x$}: los $x(-t)$ se cancelan. \emph{Son par e impar}: al cambiar $t$ por $-t$, $x_P$ queda igual y $x_N$ cambia de signo. \emph{Única}: si $x=p+q$ con $p$ par y $q$ impar, entonces $x(-t)=p(t)-q(t)$. Sumando y restando las dos igualdades se despejan $p=x_P$ y $q=x_N$.\end{demo}
+Vale para cualquier señal, periódica o no, y en discreto las fórmulas son las mismas.
+\begin{ejemplo}$x[n]=\{1,2,3\}$ en $n=0,1,2$.
+\begin{center}\small\begin{tabular}{lccccc}$n$ & $-2$ & $-1$ & 0 & 1 & 2\\\midrule$x[n]$ & 0 & 0 & 1 & 2 & 3\\$x[-n]$ & 3 & 2 & 1 & 0 & 0\\$x_P[n]$ & 1,5 & 1 & 1 & 1 & 1,5\\$x_N[n]$ & $-1{,}5$ & $-1$ & 0 & 1 & 1,5\end{tabular}\end{center}\end{ejemplo}
+Toda señal impar cumple $x(0)=0$, porque $x(0)=-x(0)$. Por eso la función signo se define con $\operatorname{sgn}(0)=0$. Con ella, $u(t)=\frac12+\frac12\operatorname{sgn}(t)$: la parte par del escalón es una constante.
+
+\textbf{Para qué sirve}: la integral de una impar en un intervalo simétrico es 0 y la de una par es el doble de la mitad. Ahorra media cuenta, sobre todo en Fourier.
+
+\section{Señales periódicas}\label{sec:periodicas}\diapos{63 a 67}
+\begin{definicion}$x(t)$ es \textbf{periódica} si existe $T>0$ tal que $x(t+T)=x(t)$ \textbf{para todo} $t$. El menor $T$ es el \textbf{período fundamental}. En discreto, $x[n+N]=x[n]$ para todo $n$, con $N$ \textbf{natural}.\end{definicion}
+Si $T$ sirve, también sirven $2T$, $3T$\dots{} Una constante se repite con cualquier $T$: en continuo no tiene un período \emph{mínimo}; en discreto, sí, $N=1$.
+
+\subsection*{Frecuencia: algo que gira}
+Para una senoide, $f$ cuenta oscilaciones por segundo (Hz) y $\omega=2\pi f$, radianes por segundo. La imagen más útil es un punto que gira. Para ubicarlo hacen falta dos números, sus proyecciones, y conviene juntarlos en un complejo:
+\[x(t)=A\big[\cos(\omega t+\phi)+j\sen(\omega t+\phi)\big]=A\,e^{j(\omega t+\phi)}=A'\,e^{j\omega t},\qquad A'=A\,e^{j\phi}\]
+\begin{recordar}{Mate D: fórmula de Euler}$e^{j\theta}=\cos\theta+j\sen\theta$ tiene módulo 1 y ángulo $\theta$. Despejando, $\cos\theta=\frac{e^{j\theta}+e^{-j\theta}}2$ y $\sen\theta=\frac{e^{j\theta}-e^{-j\theta}}{2j}$.\end{recordar}
+\textbf{Frecuencias negativas.} Oscilar $-50$ veces por segundo no tiene sentido; \emph{girar} al revés, sí. $e^{-j\omega t}$ gira en sentido horario. La fórmula $\cos\omega t=\frac12e^{j\omega t}+\frac12e^{-j\omega t}$ dice que un coseno son dos puntos que giran en sentidos opuestos: sus partes imaginarias se cancelan. Por eso en el espectro de una señal real siempre aparecen frecuencias de los dos signos.
+
+\textbf{Exponencial amortiguada.} La cátedra escribe $c=\omega+j\alpha$ y entonces
+\[e^{jct}=e^{j\omega t+j^2\alpha t}=\underbrace{e^{-\alpha t}}_{\text{amortiguación}}\ \underbrace{e^{j\omega t}}_{\text{periódica}}\]
+Solo es periódica si $\alpha=0$: con amortiguación, cada vuelta es más chica que la anterior.
+
+\subsection*{En continuo, $e^{j\omega t}$ siempre es periódica}
+\begin{demo}Se pide $e^{j2\pi f(t+T)}=e^{j2\pi ft}$ para todo $t$. Se cancela $e^{j2\pi ft}$, que nunca es 0: queda $e^{j2\pi fT}=1$. Un ángulo da 1 solo si es una cantidad entera de vueltas: $2\pi fT=2\pi k$, es decir, $fT=k$. El menor $T$ positivo es con $k=1$ (si $f>0$): $T=\frac1f=\frac{2\pi}\omega$. Siempre existe, porque $T$ puede ser \textbf{cualquier real}.\end{demo}
+Consecuencias: a mayor $\omega$, más oscilaciones por segundo, sin límite. Los \textbf{armónicos} de $\omega_0$ son $e^{jk\omega_0t}$, con $k$ entero: son infinitos, todos distintos, y todos se repiten cada $T_0=\frac{2\pi}{\omega_0}$.
+
+\section{Periodicidad en discreto: lo que cambia}\label{sec:periodicasvid}\diapos{68 a 71}
+\begin{demo}\textbf{(condición)} La misma cuenta con $e^{j\Omega n}$: $e^{j\Omega(n+N)}=e^{j\Omega n}$ exige $e^{j\Omega N}=1$, o sea $\Omega N=2\pi m$ con $m$ entero:
+\[f=\frac\Omega{2\pi}=\frac mN\]
+Ahora $N$ tiene que ser \textbf{natural}. Si $f$ es irracional, ningún $N$ sirve. Si $f$ es racional, se simplifica la fracción, y el $N$ que queda es el período fundamental.\end{demo}
+\[\resultado{e^{j\Omega n}\text{ es periódica}\iff\frac\Omega{2\pi}\in\mathbb Q}\]
+El punto avanza \emph{de a saltos} de ángulo $\Omega$. Es periódica si después de $N$ saltos cae justo donde empezó, habiendo dado $m$ vueltas. Con saltos irracionales nunca vuelve a pisar el mismo lugar.
+\begin{ejemplo}$\cos\big(\frac{3\pi}5n\big)$: $f=\frac{3\pi/5}{2\pi}=\frac3{10}$, irreducible. $N=10$, con 3 vueltas.\\$\cos(2n)$: $f=\frac1\pi$, irracional: no es periódica.\\$\cos\big(2\pi\sqrt{1/110}\;n\big)$, de la cátedra: $\sqrt{1/110}$ es irracional: tampoco, aunque el gráfico engañe.\end{ejemplo}
+\begin{error}Usar $N=2\pi/\Omega$ y listo. En el primer ejemplo da $\frac{10}3$, que no es un período posible. El período es el menor \textbf{múltiplo entero} de ese número.\end{error}
+
+\subsection*{Las frecuencias se repiten}
+\[e^{j(\Omega+2\pi k)n}=e^{j\Omega n}\,\underbrace{e^{j2\pi kn}}_{=1\text{, porque }kn\in\mathbb Z}=e^{j\Omega n}\]
+\textbf{$\Omega$ y $\Omega+2\pi$ son exactamente la misma secuencia.} Un salto de una vuelta y un poquito no se distingue de un salto de solo el poquito. En continuo el factor $e^{j2\pi kt}$ no vale 1, y por eso ahí no pasa.
+\begin{center}\begin{tikzpicture}\begin{axis}[senal,width=14cm,height=4cm,xmin=-.4,xmax=10.8,ymin=-1.3,ymax=1.4,xlabel=$n$,xtick={0,2,...,10},ytick={-1,1}]
+\addplot[rojo!60,thin,domain=0:10.2,samples=400]{cos(deg(2*pi*.9*x))};\addplot[azul!50,thick,domain=0:10.2,samples=100]{cos(deg(2*pi*.1*x))};
+\addplot[only marks,mark=*,azul,mark size=2.2pt,domain=0:10,samples=11]{cos(deg(2*pi*.1*x))};\end{axis}\end{tikzpicture}
+
+{\small $\cos(2\pi\,0{,}9\,t)$ en rojo, $\cos(2\pi\,0{,}1\,t)$ en azul. En los enteros coinciden: muestreadas, son indistinguibles.}\end{center}
+Entonces, en discreto hay una \textbf{frecuencia máxima}: $\Omega=\pi$, que es $(-1)^n$, una muestra arriba y otra abajo. No se puede oscilar más rápido. Entre $\pi$ y $2\pi$ la señal vuelve a verse cada vez más lenta.
+
+\textbf{Armónicos.} Con período fundamental $N$, los armónicos son $f_k=\frac kN$. Pero $k$ y $k+N$ dan la misma señal, así que solo hay \textbf{$N$ distintos}, $k=0,1,\dots,N-1$. (La diapositiva 69 dice «$N-1$ armónicos»: cuenta los que no son la constante, $k=0$.)
+
+\textbf{Aumentar $\Omega$ no siempre achica el período.} Con $f_k=\frac k{10}$:
+\begin{center}\small\begin{tabular}{lccccccccc}\toprule$k$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\\midrule
+$f$ simplificada & $\frac1{10}$ & $\frac15$ & $\frac3{10}$ & $\frac25$ & $\frac12$ & $\frac35$ & $\frac7{10}$ & $\frac45$ & $\frac9{10}$\\
+Período $N$ & 10 & 5 & 10 & 5 & 2 & 5 & 10 & 5 & 10\\\bottomrule\end{tabular}\end{center}
+
+\subsection*{Sumas de periódicas}
+Si $x_1$ tiene período $T_1$ y $x_2$, $T_2$, la suma se repite cuando las dos completan ciclos enteros a la vez: $T=k_1T_1=k_2T_2$. Eso exige $\frac{T_1}{T_2}=\frac{k_2}{k_1}\in\mathbb Q$, y el período es el menor $T$ común (salvo cancelaciones). En discreto los períodos son naturales y \textbf{siempre} hay un múltiplo común.
+\ver{1}{periodo}{Periodicidad}{Cambiá $\Omega$ y mirá si el punto vuelve a pisar una marca ya visitada.}
+
+\section{Energía y potencia}\label{sec:energia}\diapos{72 a 75}
+Si $x$ es una tensión sobre \un{1}{\Omega}, la potencia instantánea es $\abs{x}^2$. Acumularla en todo el tiempo da la energía; promediarla, la potencia media. El módulo permite usar las mismas fórmulas con señales complejas.
+\begin{center}\small\renewcommand{\arraystretch}{2}\begin{tabular}{lll}\toprule
+ & \textbf{SVIC} & \textbf{SVID}\\\midrule
+Energía & $\displaystyle E_x=\int_{-\infty}^\infty\abs{x(t)}^2\dd t$ & $\displaystyle E_x=\sum_{n=-\infty}^\infty\abs{x[n]}^2$\\
+Potencia media & $\displaystyle P_x=\lim_{T\to\infty}\frac1{2T}\int_{-T}^T\abs{x(t)}^2\dd t$ & $\displaystyle P_x=\lim_{N\to\infty}\frac1{2N+1}\sum_{n=-N}^N\abs{x[n]}^2$\\
+Potencia, si es periódica & $\displaystyle P_x=\frac1T\int_0^T\abs{x(t)}^2\dd t$ & $\displaystyle P_x=\frac1N\sum_{n=0}^{N-1}\abs{x[n]}^2$\\\bottomrule\end{tabular}\end{center}
+\begin{definicion}$x$ es \textbf{de energía} si $E_x<\infty$, y \textbf{de potencia} si $P_x<\infty$.\end{definicion}
+El divisor es $2N+1$ y no $2N$ porque entre $-N$ y $N$ está también el 0.
+
+\subsection*{Dos hechos que hay que poder demostrar}
+\textbf{Energía finita implica potencia nula.}
+\begin{demo}Para todo $T$, la integral en $[-T,T]$ no supera a la total, porque el integrando no es negativo:
+\[0\le\frac1{2T}\int_{-T}^T\abs{x(t)}^2\dd t\le\frac{E_x}{2T}\xrightarrow[T\to\infty]{}0\]
+Apretada entre dos ceros, $P_x=0$. En particular, \textbf{toda señal de energía es de potencia}. En discreto es igual, con $\frac{E_x}{2N+1}$.\end{demo}
+\textbf{En una periódica alcanza con un período.}
+\begin{demo}Sea $E_T$ la energía de un período $T$. Cualquier tramo de largo $kT$ tiene energía $kE_T$, empiece donde empiece. La ventana $[-L,L]$ mide entre $kT$ y $(k+1)T$, con $k$ la parte entera de $\frac{2L}T$. Entonces
+\[\frac{k\,E_T}{2L}\le\frac1{2L}\int_{-L}^L\abs x^2\,\dd t\le\frac{(k+1)E_T}{2L}\]
+Cuando $L\to\infty$, $\frac k{2L}\to\frac1T$ y el 1 suelto no pesa: los dos extremos tienden a $\frac{E_T}T$.\end{demo}
+De paso: una periódica no nula tiene \textbf{energía infinita}, porque suma $E_T>0$ infinitas veces.
+
+\subsection*{Los ejemplos de la cátedra, resueltos}
+\begin{itemize}
+\item $\cajon(t)$: $E=\int_{-1/2}^{1/2}1\,\dd t=1$. \quad$e^{-t}u(t)$: $E=\int_0^\infty e^{-2t}\,\dd t=\frac12$. \quad$\big(\frac12\big)^nu[n]$: $E=\sum_{n\ge0}\big(\frac14\big)^n=\frac1{1-1/4}=\frac43$.
+\item $\cos(2\pi f_0t)$ no es de energía: es periódica. $e^tu(t)$ tampoco: crece. \textbf{$\big(\frac12\big)^nu[-n]$ tampoco}: solo vive en $n\le0$, y ahí vale $2^{\abs n}$.
+\item \textbf{Potencia de $u[n]$}: entre $-N$ y $N$ hay $N+1$ unos. $P=\lim\frac{N+1}{2N+1}=\frac12$.
+\item \textbf{Potencia de $A\sen(2\pi f_0t+\phi)$}: con $\sen^2\theta=\frac{1-\cos2\theta}2$,
+\[P=\frac1T\int_0^T\frac{A^2}2\big(1-\cos(4\pi f_0t+2\phi)\big)\dd t=\frac{A^2}2\]
+porque el coseno completa dos ciclos en $T$ y su integral es 0. No depende de $f_0$ ni de $\phi$. Es el $\frac{A^2}2$ del valor eficaz $\frac A{\sqrt2}$.
+\end{itemize}
+\begin{center}\begin{tikzpicture}[font=\small]
+\draw[thick,black!50,rounded corners=4pt](-5.4,-1.7)rectangle(6.2,1.7);\draw[azul,thick,fill=azul!7](-.6,0)ellipse(4.3 and 1.45);\draw[verde,thick,fill=verde!12](-2.3,0)ellipse(2.1 and .95);
+\node[align=center]at(-2.3,0){\textbf{De energía} ($P=0$)\\$\cajon(t)$,\ $e^{-t}u(t)$};\node[align=center]at(1.75,0){\textbf{De potencia}\\$u[n]$,\ $\cos\omega t$,\\constantes};\node[align=center]at(4.95,0){\textbf{Ninguna}\\$e^tu(t)$,\ $t\,u(t)$};
+\end{tikzpicture}\end{center}
+\textbf{¿Hay periódicas de potencia infinita?} La cátedra lo deja para pensar. Sí: si en un período la energía ya es infinita. Por ejemplo, $x(t)=\frac1{\sqrt t}$ en $0<t<1$, repetida con período 1: $\int_0^1\frac1t\,\dd t$ diverge.
+
+\begin{ojo}$E$ y $P$ son \textbf{cuadráticas}: si la señal se duplica, la energía se cuadruplica. Y con el cambio $\tau=at$ sale que la energía de $x(at)$ es $\frac{E_x}{\abs a}$: comprimir la señal le quita energía.\end{ojo}
+
+\section{Valor medio}\label{sec:medio}\diapos{76}
+El promedio \textbf{local} mira una ventana alrededor de cada instante y el resultado es otra señal:
+\[\langle x\rangle_T(t)=\frac1{2T}\int_{t-T}^{t+T}x(\tau)\,\dd\tau\qquad\langle x\rangle_N[n]=\frac1{2N+1}\sum_{k=n-N}^{n+N}x[k]\]
+Es el promedio móvil de la práctica 3. El promedio \textbf{global} agranda la ventana sin límite. Es un número, no depende del instante, y es el que usa la materia:
+\[\langle x\rangle=\lim_{T\to\infty}\frac1{2T}\int_{-T}^Tx(\tau)\,\dd\tau\qquad\langle x\rangle=\lim_{N\to\infty}\frac1{2N+1}\sum_{k=-N}^Nx[k]\]
+\begin{ejemplo}Para $u(t)$ el global es $\frac12$. El local es 0 si $t<-T$, es 1 si $t>T$ y en el medio sube en línea recta, $\frac{t+T}{2T}$: promediar convirtió el salto en una rampa, igual que en la fila de la imagen.\end{ejemplo}
+\textbf{Relación con la potencia.} Para una señal real, al restarle la media queda la parte alterna, $\tilde x=x-\langle x\rangle$. Desarrollando el cuadrado y promediando término a término,
+\[P_{\tilde x}=\langle x^2\rangle-2\langle x\rangle\langle x\rangle+\langle x\rangle^2\quad\Rightarrow\quad\resultado{P_x=\langle x\rangle^2+P_{\tilde x}}\]
+potencia total igual a la de continua más la de alterna (cuando los promedios existen).
+\ver{1}{energia}{Energía y potencia}{Agrandá la ventana: la energía de una periódica crece sin parar y su potencia se estabiliza.}
+
+%======================================================================
+\resumen
+\textbf{Las ideas}
+\begin{itemize}
+\item Muestrear recorta el tiempo; cuantizar recorta los valores. Digital es las dos cosas.
+\item Una SVID no está definida entre muestras: índices enteros. De ahí salen todas las diferencias con el continuo.
+\item La delta no es una función: es lo que hace dentro de una integral. Tiene posición y área, nada más.
+\item En discreto, las frecuencias se repiten cada $2\pi$, la máxima es $\pi$ y hay exponenciales no periódicas.
+\end{itemize}
+\textbf{Las fórmulas, con sus condiciones}
+\begin{center}\small\renewcommand{\arraystretch}{1.55}\begin{tabular}{lll}\toprule
+Extraer & $\int_a^bf(t)\,\delta(t-t_0)\,\dd t=f(t_0)$ & $a<t_0<b$; $f$ continua en $t_0$\\
+Escalar la delta & $\delta(ct)=\delta(t)/\abs c$ & $c\ne0$; no vale en discreto\\
+Derivada de la delta & $\int f\,\delta^{(n)}=(-1)^nf^{(n)}(0)$ & 0 dentro del intervalo\\
+Salto & $\frac{\dd}{\dd t}u=\delta(t)$,\quad$\delta[n]=u[n]-u[n-1]$ &\\
+Corrimiento y escala & $x(at+b)=x\big(a(t+\frac ba)\big)$ & sacar factor común\\
+Par e impar & $\frac12\big(x(t)\pm x(-t)\big)$ & siempre existen y son únicas\\
+Período, VIC & $T=2\pi/\abs\omega$ & siempre, si $\omega\ne0$\\
+Período, VID & $\frac\Omega{2\pi}=\frac mN$ & racional e irreducible\\
+Potencia & $C^2$;\quad$\frac{A^2}2$;\quad$\frac12$ & constante; senoide; escalón\\
+Descomposición & $P_x=\langle x\rangle^2+P_{\tilde x}$ & señal real\\\bottomrule\end{tabular}\end{center}
+\textbf{Si ves esto, probá esto}
+\begin{center}\small\renewcommand{\arraystretch}{1.3}\begin{tabular}{ll}\toprule
+$\delta(at-b)$ & Llevarla a $\frac1{\abs a}\delta(t-\frac ba)$ y ver si $\frac ba$ cae entre los límites\\
+$x(at+b)$ para graficar & Igualar el argumento a cada punto notable y despejar $t$\\
+«¿Es periódica?» con $n$ & Calcular $\Omega/2\pi$ y preguntar si es racional\\
+Producto o cuadrado de senos & Pasar a suma antes de buscar el período\\
+«Calcule energía y potencia» & Clasificar primero: ¿decae?, ¿es periódica?, ¿crece?\\\bottomrule\end{tabular}\end{center}
+\textbf{Errores que cuestan puntos}: olvidar $\frac1{\abs c}$; dar $N=\frac{2\pi}\Omega$ no entero; correr $b$ en lugar de $\frac ba$; decir que $x[n]$ vale 0 entre muestras; integrar la energía de una periódica.
+\practica{1}{Los ejercicios 1 a 3 usan las secciones \ref{sec:deltas} y \ref{sec:transformar}; el 4, las \ref{sec:periodicas} y \ref{sec:periodicasvid}; el 5, la \ref{sec:energia}.}
+
+\preguntas
+\begin{enumerate}[label=\textbf{1.\arabic*}]
+\item ¿Dónde está centrado y qué ancho tiene $\cajon(3t+6)$?
+\item Calculá $\int_{-1}^{1}e^{t}\,\delta(4t-8)\,\dd t$ y $\int_{-\infty}^\infty t^3\,\delta'(t-1)\,\dd t$.
+\item ¿Cuál es el período de $\cos\big(\frac{4\pi}7n\big)$? ¿Y el de $\cos\big(\frac{4\pi}7t\big)$?
+\item ¿Son la misma secuencia $\cos(0{,}3\pi n)$ y $\cos(1{,}7\pi n)$? ¿Por qué?
+\item Clasificá en energía o potencia $\big(\frac13\big)^nu[n]$ y $3+4\cos(5t)$, y calculá el valor que corresponda.
+\item ¿Puede una señal impar tener $x(0)=1$?
+\item Un conversor de 8 bits mide de 0 a \un{2{,}56}{V}. ¿Cuál es el error máximo al redondear?
+\item Demostrá que $\delta(-t)=\delta(t)$.
+\item Un audio muestreado cada \un{0{,}1}{ms} se diezma con $M=4$. ¿Cada cuánto hay que reproducir las muestras para que dure lo mismo?
+\item ¿Por qué $\operatorname{sind}_4$ tiene período 2 y $\operatorname{sind}_5$, período 1?
+\end{enumerate}

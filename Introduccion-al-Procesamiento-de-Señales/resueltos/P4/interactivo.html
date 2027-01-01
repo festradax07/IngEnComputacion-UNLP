@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Laboratorio de Fourier</title>
+<meta name="claude:search" content="Laboratorio interactivo de Fourier, práctica 4 de Introducción al Procesamiento de Señales. Se compara una señal con oscilaciones para ver de dónde sale su transformada, se prueban corrimiento, escala y modulación, se reconstruye una señal periódica con K armónicos y se la hace pasar por filtros. Incluye un desafío. Parece la pantalla de un osciloscopio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8e4da,#1d1b18);--ink:light-dark(#1f1d1a,#efeae0);--soft:light-dark(#5b564c,#b5ad9f);
+--key:light-dark(#fbf9f4,#2b2824);--line:light-dark(#bdb6a7,#4a453d);--hot:light-dark(#b8371a,#ff8a66);--on:light-dark(#fff,#1d1b18);
+--scr:#0f3d44;--grat:#2a5c63;--tr:#ffb199;--ref:#9cc7cb;--lab:#d8ecec;--ok:#c9f2a0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+main,header{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+header{padding-top:22px}
+h1{font:700 clamp(32px,5vw,44px)/1.05 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 14px}
+h2{font:700 27px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+nav a{flex:none;padding:10px 16px;min-height:44px;border-radius:6px;background:var(--key);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+nav a[aria-current=page]{background:var(--hot);border-color:var(--hot);color:var(--on)}
+section{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px 28px;padding:12px 0 48px}
+section[hidden]{display:none}
+section>.top{grid-column:1/-1}
+.scr{background:var(--scr);border-radius:14px;padding:12px;color:var(--lab)}
+.scr svg{display:block;width:100%;height:330px}
+.scr svg.s{height:230px}
+.scr h3{font:600 16px/1.3 Barlow,sans-serif;margin:4px 6px}
+.f{font:600 clamp(19px,2.6vw,25px)/1.3 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--tr);margin:4px 6px 8px;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}
+label{display:block;font-weight:600;margin-bottom:10px}
+label output{float:right;color:var(--hot)}
+input[type=range]{width:100%;height:36px;accent-color:var(--hot);display:block;margin:0}
+select{font:inherit;font-size:16px;width:100%;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--key);color:var(--ink);padding:0 10px;margin-top:4px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--hot)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+button{font:600 16px Barlow,sans-serif;min-height:44px;min-width:44px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--key);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+table{border-collapse:collapse;width:100%;margin:0 0 14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--soft)}
+.say{font-size:18px;border-top:2px solid var(--ink);padding-top:10px;margin-top:4px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px}
+.big b{display:block;font:700 clamp(22px,3vw,32px)/1.1 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--tr)}
+.big span{font-size:14px}
+footer{max-width:1240px;margin:auto;padding:0 max(16px,3vw) 32px;color:var(--soft);font-size:15px}
+@media(max-width:640px){section{grid-template-columns:minmax(0,1fr)}.scr svg{height:260px}.scr svg.s{height:190px}}
+details{border-top:1px solid var(--line);padding:10px 0;max-width:72ch}summary{cursor:pointer;font-weight:600;min-height:32px}details p{margin:6px 0 4px}
+.dudas{grid-column:1/-1}.v{font-weight:600;border-radius:8px;padding:10px 12px;border:2px solid var(--line);margin:0 0 12px}.v.no{border-color:var(--hot)}.v.si{border-color:light-dark(#2e7d4f,#8fd6a5)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px}.chips span{padding:6px 10px;border-radius:6px;background:var(--grat);color:var(--lab);font-variant-numeric:tabular-nums}.chips span.m{background:var(--tr);color:#1f1d1a;font-weight:700}
+.ley{font-size:15px;margin:4px 6px}.ley b{color:var(--tr)}.ley i{color:var(--ok);font-style:normal;font-weight:600}
+.num{display:block;font:inherit;width:100%;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--key);color:var(--ink);padding:0 10px;margin-top:4px}button:disabled{opacity:.45;cursor:default}
+</style></head><body>
+<header><h1>Laboratorio de Fourier</h1>
+<nav aria-label="Temas" id="nav"><a href="#parecido">Parecido</a><a href="#propiedades">Propiedades</a><a href="#serie">Serie</a><a href="#filtro">Filtro</a><a href="#desafio">Desafío</a></nav></header>
+<main>
+<section id="v-parecido">
+ <div class="scr"><h3>La señal x(t) y la oscilación de prueba, en naranja</h3><svg class="s" id="aX" role="img" aria-label="Señal y oscilación de prueba"></svg>
+  <h3>El producto: lo pintado suma hacia arriba y resta hacia abajo</h3><svg class="s" id="aP" role="img" aria-label="Producto"></svg>
+  <div class="f" id="aF"></div><svg class="s" id="aY" role="img" aria-label="Transformada"></svg></div>
+ <div>
+  <label>Señal<select id="as"></select></label>
+  <label>Frecuencia f <output id="af-v"></output><input type="range" id="af" min="-5" max="5" step="0.05"></label>
+  <div class="keys" id="aK" role="group" aria-label="Oscilación de prueba"><button data-p="c">Con coseno: parte real</button><button data-p="s">Con −seno: parte imaginaria</button></div>
+  <table><tbody id="aB"></tbody></table>
+  <p class="say" id="aT"></p>
+ </div>
+ <div class="dudas"><h2>Dudas frecuentes</h2>
+  <details><summary>¿Por qué hacen falta dos pruebas, coseno y seno?</summary><p>Porque una señal puede tener una frecuencia y estar corrida. El coseno solo detecta la parte par; el seno, la impar. Juntas forman el número complejo X(f): el módulo dice cuánto hay y la fase, dónde está ubicada.</p></details>
+  <details><summary>¿Qué significa una frecuencia negativa?</summary><p>Que la exponencial gira al revés. Con una señal real, la parte real en −f es igual que en f y la imaginaria cambia de signo. Probalo con el exponencial cortado del 1b.</p></details>
+ </div>
+</section>
+
+<section id="v-propiedades" hidden>
+ <div class="scr"><h3>x(t): en celeste la base, en naranja la modificada</h3><svg class="s" id="bX" role="img" aria-label="Señal en el tiempo"></svg>
+  <h3>Módulo de X(f)</h3><svg class="s" id="bM" role="img" aria-label="Módulo"></svg>
+  <h3>Fase de X(f), en múltiplos de π</h3><svg class="s" id="bA" role="img" aria-label="Fase"></svg></div>
+ <div>
+  <label>Señal base<select id="bs"></select></label>
+  <label>Corrimiento t₀ <output id="bt-v"></output><input type="range" id="bt" min="-2" max="2" step="0.1"></label>
+  <label>Ancho: 1/a <output id="bw-v"></output><input type="range" id="bw" min="0.4" max="3" step="0.1"></label>
+  <label>Modulación cos(2πf₀t), f₀ <output id="bm-v"></output><input type="range" id="bm" min="0" max="4" step="0.25"></label>
+  <table><tbody id="bB"></tbody></table>
+  <p class="say" id="bT"></p>
+ </div>
+ <div class="dudas"><h2>Dudas frecuentes</h2>
+  <details><summary>¿Por qué correr la señal no cambia el módulo?</summary><p>Porque la señal tiene las mismas oscilaciones, solo que empiezan en otro momento. Cada una se atrasa t₀ segundos, y eso es un ángulo de −2πft₀: una recta en la fase.</p></details>
+  <details><summary>¿Por qué angosta en el tiempo es ancha en frecuencia?</summary><p>Para cambiar rápido hacen falta oscilaciones rápidas. Achicá el ancho: el espectro se estira y también baja, porque X(0) es el área de la señal y el área se achicó.</p></details>
+ </div>
+</section>
+
+<section id="v-serie" hidden>
+ <div class="scr"><h3>Un período repetido, y la suma de los armónicos hasta K</h3><svg id="cX" role="img" aria-label="Señal periódica y serie truncada"></svg>
+  <h3>Coeficientes c[n] en f = n/T. Punteada: Q(f)/T</h3><svg id="cC" role="img" aria-label="Coeficientes de la serie"></svg></div>
+ <div>
+  <label>Molde q(t), de ancho 4<select id="cq"><option value="caj">Cajón ⊓(t/4)</option><option value="tri">Triángulo ∧(t/4), ancho 8</option><option value="cor">Cajón corrido ⊓(t/4 − 1)</option></select></label>
+  <label>Período T <output id="cT-v"></output><input type="range" id="cT" min="8" max="24" step="1"></label>
+  <label>Armónicos K <output id="cK-v"></output><input type="range" id="cK" min="0" max="60" step="1"></label>
+  <div class="big" id="cG" style="margin:0 0 12px"></div>
+  <p class="say" id="cS"></p>
+ </div>
+ <div class="dudas"><h2>Dudas frecuentes</h2>
+  <details><summary>¿El pico junto al salto desaparece con K grande?</summary><p>No: se corre hacia el salto y se hace más angosto, pero su altura queda cerca del 9 % del salto. Es el fenómeno de Gibbs. Con el triángulo, que no salta, no aparece.</p></details>
+  <details><summary>¿Por qué las líneas se juntan si T crece?</summary><p>Están en n/T. Con T muy grande quedan tan juntas que dibujan la curva Q(f)/T completa. Así se pasa de la serie a la transformada.</p></details>
+  <details><summary>¿Cuánta potencia me llevo con K armónicos?</summary><p>La suma de |c[n]|² hasta K, que se compara con la potencia total. En el cajón con T = 8, la continua y el primer armónico ya juntan el 91 %.</p></details>
+ </div>
+</section>
+
+<section id="v-filtro" hidden>
+ <div class="scr"><h3>Entrada, en celeste, y salida, en naranja</h3><svg class="s" id="dX" role="img" aria-label="Entrada y salida"></svg>
+  <h3>|c[n]| de la entrada, con |H(f)| punteada</h3><svg class="s" id="dC" role="img" aria-label="Espectro de entrada"></svg>
+  <h3>|d[n]| de la salida</h3><svg class="s" id="dD" role="img" aria-label="Espectro de salida"></svg></div>
+ <div>
+  <div class="keys" id="dK"><button data-x="x1" data-h="ven">5b: x₁</button><button data-x="x2" data-h="ven">5b: x₂</button><button data-x="q" data-h="pb">6e</button></div>
+  <label>Entrada periódica<select id="dx"></select></label>
+  <label>Sistema<select id="dh"></select></label>
+  <label id="dfl">Frecuencia de corte f_c <output id="df-v"></output><input type="range" id="df" min="0.05" max="4" step="0.05"></label>
+  <h2>Armónico por armónico</h2>
+  <table><thead><tr><th>f</th><th>|c|</th><th>|H|</th><th>∠H</th><th>|d|</th></tr></thead><tbody id="dB"></tbody></table>
+  <p class="say" id="dT"></p>
+ </div>
+ <div class="dudas"><h2>Dudas frecuentes</h2>
+  <details><summary>¿Puede aparecer una línea nueva a la salida?</summary><p>En un sistema lineal e invariante, no: cada línea se multiplica por H en su lugar. Si aparece una frecuencia nueva, el sistema no es lineal o no es invariante. Elegí «Elevar al cuadrado» y mirá.</p></details>
+  <details><summary>¿Por qué x₁ sale con la mitad del período?</summary><p>El sistema borra la línea de 2,5 Hz y queda solo la de 1 Hz. El período baja de 2 a 1.</p></details>
+ </div>
+</section>
+
+<section id="v-desafio" hidden>
+ <div><h2>Desafío: leer X(f) sin integrar</h2><div class="scr"><div class="f" id="qF"></div><svg class="s" id="qX" role="img" aria-label="Señal"></svg><div id="qYb" hidden><h3>Solución: |X(f)|</h3><svg class="s" id="qY" role="img" aria-label="Módulo de la transformada"></svg></div></div></div>
+ <div>
+  <label>¿Cuánto vale X(0)? <input class="num" type="text" id="q0" inputmode="decimal"></label>
+  <label>¿Cuánto vale ∫X(f) df? <input class="num" type="text" id="q1" inputmode="decimal"></label>
+  <label>¿Cuánto vale ∫|X(f)|² df? <input class="num" type="text" id="q2" inputmode="decimal"></label>
+  <label><span id="q3l"></span> <input class="num" type="text" id="q3" inputmode="decimal"></label>
+  <div class="keys"><button id="qC">Corregir</button><button id="qN">Otra señal</button><button id="qV">Ver la solución</button></div>
+  <p class="say" id="qM" role="status"></p>
+ </div>
+ <div class="dudas"><h2>Un orden que ayuda</h2><details open><summary>Las tres primeras se contestan mirando el dibujo</summary><p>1. X(0) es el área de x(t).</p><p>2. ∫X(f)df es x(0).</p><p>3. ∫|X|²df es la energía: armá la señal por tramos y recién después elevá al cuadrado.</p><p>4. Repetida cada T, c[0] es el área dividida por T.</p></details></div>
+</section>
+</main>
+<footer>Acompaña la guía resuelta de la práctica 4 de Introducción al Procesamiento de Señales (UNLP). Material hecho por alumnos, no por la cátedra.</footer>
+<script>
+{
+const $=i=>document.getElementById(i),PI=Math.PI;
+const num=(x,d=2)=>{const r=+x.toFixed(d);return String(r===0?0:r).replace('.',',').replace('-','−')};
+// ---- gráficos ----
+const el=(t,a)=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}`;
+function plot(id,o){ // o: x0,x1,y0,y1,items(X,Y)->string
+  const v=$(id),W=v.clientWidth,H=v.clientHeight;if(!W)return;
+  const m={l:14,r:14,t:16,b:24};
+  let{x0,x1,y0,y1}=o;
+  if(o.square){const s=Math.min(W-28,H-40)/2,q=(W-28)/2/s,r=(H-40)/2/s;x0=-1.25*q;x1=1.25*q;y0=-1.25*r;y1=1.25*r}
+  const X=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>H-m.b-(y-y0)/(y1-y0)*(H-m.t-m.b);
+  const st=(a,n)=>{const r=a/n,p=10**Math.floor(Math.log10(r)),q=r/p;return p*(q<=1?1:q<=2?2:q<=5?5:10)};
+  let g='';const dx=o.int?Math.max(1,st(x1-x0,W/60)):st(x1-x0,W/60),dy=st(y1-y0,H/55);
+  const ax=Math.min(H-m.b,Math.max(m.t,Y(0))),ay=Math.min(W-m.r,Math.max(m.l,X(0)));
+  if(!o.bare){
+  for(let i=Math.ceil(x0/dx);i*dx<=x1;i++){const x=i*dx;g+=el('path',{d:`M${X(x)} ${m.t}V${H-m.b}`,stroke:'var(--grat)'})+'/>';g+=el('text',{x:X(x),y:H-7,'text-anchor':'middle'})+`>${num(x)}</text>`}
+  for(let i=Math.ceil(y0/dy);i*dy<=y1;i++){const y=i*dy;g+=el('path',{d:`M${m.l} ${Y(y)}H${W-m.r}`,stroke:'var(--grat)'})+'/>';if(i)g+=el('text',{x:ay+(ay>W-50?-5:5),y:Y(y)-3,'text-anchor':ay>W-50?'end':'start'})+`>${num(y)}</text>`}}
+  g+=el('path',{d:`M${m.l} ${ax}H${W-m.r}M${ay} ${m.t}V${H-m.b}`,stroke:'var(--ref)','stroke-width':1.5})+'/>';
+  v.innerHTML=`<g fill="var(--lab)" font-size="13" font-family="Barlow,sans-serif">${g}${o.items(X,Y,W,H,ax)}</g>`;
+}
+const curve=(f,X,Y,x0,x1,col,w=3,dash='',n=1200)=>{let d='',p=null;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=f(x);d+=(p===null?'M':'L')+X(x).toFixed(1)+' '+Y(y).toFixed(1);p=y}
+  return el('path',{d,fill:'none',stroke:col,'stroke-width':w,'stroke-dasharray':dash,'stroke-linejoin':'round'})+'/>'};
+const stem=(n,y,X,Y,col,r=5)=>el('path',{d:`M${X(n)} ${Y(0)}V${Y(y)}`,stroke:col,'stroke-width':3})+'/>'+el('circle',{cx:X(n),cy:Y(y),r,fill:col})+'/>';
+const S={as:'tri',af:.5,ap:'c',bs:'caj',bt:0,bw:1,bm:0,cq:'caj',cT:8,cK:5,dx:'x1',dh:'ven',df:1,q:null,qa:{},qv:false};
+const ctr=['as','af','bs','bt','bw','bm','cq','cT','cK','dx','dh','df'],fmt={},on={};
+const sinc=t=>Math.abs(t)<1e-9?1:Math.sin(PI*t)/(PI*t),caj=t=>Math.abs(t)<.5?1:0,tri=t=>Math.max(0,1-Math.abs(t));
+// ---- complejos [re, im] ----
+const C=(a,b=0)=>[a,b],mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],div=(a,b)=>{const d=b[0]**2+b[1]**2;return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]},ej=w=>[Math.cos(w),Math.sin(w)],ab=a=>Math.hypot(...a),an=a=>ab(a)<1e-9?0:Math.atan2(a[1],a[0]),esc=(k,a)=>[k*a[0],k*a[1]];
+const lim=vs=>{const lo=Math.min(0,...vs),hi=Math.max(0,...vs),d=Math.max(hi-lo,.2);return[lo-(lo<0?.16*d:.04*d),hi+.2*d]};
+const rango=(a,b,n)=>[...Array(n+1)].map((_,i)=>a+(b-a)*i/n);
+const area2=(f,X,Y,a,b)=>[['var(--ok)',1],['var(--tr)',-1]].map(([c,s])=>{let d=`M${X(a)} ${Y(0)}`;for(let i=0;i<=900;i++){const x=a+(b-a)*i/900;d+=`L${X(x).toFixed(1)} ${Y(s*Math.max(0,s*f(x))).toFixed(1)}`}return el('path',{d:d+`L${X(b)} ${Y(0)}Z`,fill:c,'fill-opacity':.55})+'/>'}).join('');
+
+// ---- señales base: x(t), X(f), dónde viven ----
+const B={
+ caj:{n:'Cajón ⊓(t)',x:caj,X:f=>C(sinc(f)),a:-.5,b:.5},
+ tri:{n:'Triángulo ∧(t), ejercicio 1a',x:tri,X:f=>C(sinc(f)**2),a:-1,b:1},
+ gau:{n:'Gaussiana e^(−πt²)',x:t=>Math.exp(-PI*t*t),X:f=>C(Math.exp(-PI*f*f)),a:-3,b:3},
+ cor:{n:'Exponencial cortado, ejercicio 1b',x:t=>t>=0&&t<1?Math.exp(-t):0,X:f=>div(add(C(1),esc(-Math.exp(-1),ej(-2*PI*f))),[1,2*PI*f]),a:0,b:1},
+ ex:{n:'Exponencial e^(−2t)u(t)',x:t=>t>=0?Math.exp(-2*t):0,X:f=>div(C(1),[2,2*PI*f]),a:0,b:12},
+ cos:{n:'cos(πt)⊓(t/2), ejercicio 2a x',x:t=>Math.abs(t)<1?Math.cos(PI*t):0,X:f=>C(sinc(2*f+1)+sinc(2*f-1)),a:-1,b:1},
+ sen:{n:'sen(πt)⊓(t/2), ejercicio 2a ix',x:t=>Math.abs(t)<1?Math.sin(PI*t):0,X:f=>C(0,sinc(2*f+1)-sinc(2*f-1)),a:-1,b:1}};
+for(const i of['as','bs'])$(i).innerHTML=Object.keys(B).map(k=>`<option value="${k}">${B[k].n}</option>`).join('');
+
+function dr1(){
+  const b=B[S.as],f=S.af,c=S.ap==='c',w=t=>c?Math.cos(2*PI*f*t):-Math.sin(2*PI*f*t),p=t=>b.x(t)*w(t),x0=-2.6,x1=2.6,X=b.X(f),v=X[c?0:1];
+  for(const k of $('aK').children)k.setAttribute('aria-pressed',k.dataset.p===S.ap);
+  const o={x0,x1,y0:-1.15,y1:1.3};
+  plot('aX',{...o,items:(X,Y)=>curve(w,X,Y,x0,x1,'var(--tr)',1.5,'',1500)+curve(b.x,X,Y,x0,x1,'var(--ref)',3)});
+  plot('aP',{...o,items:(X,Y)=>area2(p,X,Y,x0,x1)+curve(p,X,Y,x0,x1,'var(--lab)',1.5,'',1500)});
+  const g=q=>b.X(q)[c?0:1],[l,h]=lim(rango(-5,5,400).map(g));
+  plot('aY',{x0:-5,x1:5,y0:l,y1:h,items:(X,Y)=>curve(g,X,Y,-5,5,'var(--ref)',2.5)+el('path',{d:`M${X(f)} ${Y(0)}V${Y(v)}`,stroke:'var(--ok)','stroke-width':3})+'/>'+el('circle',{cx:X(f),cy:Y(v),r:7,fill:'var(--ok)'})+'/>'});
+  $('aF').textContent=`${c?'Re':'Im'}{X(${num(f)})} = área neta = ${num(v,3)}`;
+  $('aB').innerHTML=`<tr><th>X(${num(f)})</th><td>${num(X[0],3)} ${X[1]<-5e-4?'−':'+'} j ${num(Math.abs(X[1]),3)}</td></tr><tr><th>Módulo</th><td>${num(ab(X),3)}</td></tr><tr><th>Fase</th><td>${ab(X)<1e-3?'sin sentido: módulo 0':num(an(X)/PI,2)+' π'}</td></tr>`;
+  $('aT').textContent=f===0?(c?'Con f = 0 la prueba es la constante 1: X(0) es el área de la señal.':'Con f = 0 el seno es 0: una señal real no tiene parte imaginaria ahí.'):Math.abs(v)<5e-4?'Lo que suma y lo que resta se cancelan: no hay parecido con esta prueba.':Math.abs(v)>.3?'Una parte domina sobre la otra: la señal se parece a esta oscilación.':'Casi todo se cancela. Queda un resto chico.';
+}
+$('aK').onclick=e=>{const p=e.target.dataset.p;if(p){S.ap=p;draw()}};
+
+// ---- 2. propiedades: y(t) = x((t−t0)/w)·cos(2πf0 t) ----
+const yT=t=>B[S.bs].x((t-S.bt)/S.bw)*Math.cos(2*PI*S.bm*t);
+const yB=f=>mul(esc(S.bw,B[S.bs].X(f*S.bw)),ej(-2*PI*f*S.bt)),yF=f=>S.bm?esc(.5,add(yB(f-S.bm),yB(f+S.bm))):yB(f);
+function dr2(){
+  const b=B[S.bs];
+  plot('bX',{x0:-5,x1:5,y0:-1.15,y1:1.3,items:(X,Y)=>curve(b.x,X,Y,-5,5,'var(--ref)',2,'6 5')+curve(yT,X,Y,-5,5,'var(--tr)',3,'',1800)});
+  const m=f=>ab(yF(f)),[,h]=lim([...rango(-6,6,600).map(m),ab(b.X(0))]);
+  plot('bM',{x0:-6,x1:6,y0:0,y1:h,items:(X,Y)=>curve(f=>ab(b.X(f)),X,Y,-6,6,'var(--ref)',2,'6 5')+curve(m,X,Y,-6,6,'var(--tr)',3)});
+  const mx=Math.max(...rango(-6,6,600).map(m));
+  plot('bA',{x0:-6,x1:6,y0:-1.25,y1:1.25,items:(X,Y)=>rango(-6,6,360).filter(f=>m(f)>.02*mx).map(f=>el('circle',{cx:X(f).toFixed(1),cy:Y(an(yF(f))/PI).toFixed(1),r:2.4,fill:'var(--tr)'})+'/>').join('')});
+  const z=yF(0),k=[];
+  $('bB').innerHTML=`<tr><th>Área = X(0)</th><td>${num(z[0],3)}</td></tr><tr><th>x(0) = ∫X df</th><td>${num(yT(0),3)}</td></tr><tr><th>Cálculo</th><td>${S.bw!==1?num(S.bw)+'·X('+num(S.bw)+'f)':'X(f)'}${S.bt?' · e^(−j2πf·'+(S.bt<0?'('+num(S.bt)+')':num(S.bt))+')':''}${S.bm?', en ±'+num(S.bm)+' y por ½':''}</td></tr>`;
+  if(S.bt)k.push('Correr solo agrega una recta a la fase'+(S.bm?'. Con modulación, las dos copias se suman y donde se pisan el módulo también puede cambiar.':'; el módulo no se entera.'));
+  if(S.bw!==1)k.push(S.bw>1?'Más ancha en el tiempo: espectro más angosto y más alto.':'Más angosta en el tiempo: espectro más ancho y más bajo.');
+  if(S.bm)k.push(`Multiplicar por el coseno hace dos copias de altura mitad, en ±${num(S.bm)} Hz.`);
+  $('bT').textContent=k.join(' ')||'Sin cambios. Mové un control por vez.';
+}
+
+// ---- 3. serie: molde q, período T ----
+const QS={caj:{q:t=>caj(t/4),Q:f=>C(4*sinc(4*f)),E:4},cor:{q:t=>caj(t/4-1),Q:f=>mul(C(4*sinc(4*f)),ej(-8*PI*f)),E:4},tri:{q:t=>tri(t/4),Q:f=>C(4*sinc(4*f)**2),E:8/3}};
+const cn=(n,q=S.cq,T=S.cT)=>esc(1/T,QS[q].Q(n/T));
+const sint=(c,T,K)=>t=>{let s=c(0)[0];for(let n=1;n<=K;n++){const z=c(n),w=2*PI*n*t/T;s+=2*(z[0]*Math.cos(w)-z[1]*Math.sin(w))}return s};
+function dr3(){
+  const q=QS[S.cq],T=S.cT,K=S.cK,p=t=>{let s=0;for(let m=-4;m<=4;m++)s+=q.q(t-m*T);return s},y=sint(n=>cn(n),T,K),x0=-.75*T,x1=.9*T;
+  const ys=rango(x0,x1,1600).map(y);
+  plot('cX',{x0,x1,y0:-.25,y1:1.35,items:(X,Y)=>curve(p,X,Y,x0,x1,'var(--ref)',2,'6 5',1600)+curve(y,X,Y,x0,x1,'var(--tr)',3,'',1600)});
+  const N=Math.floor(1.1*T),ns=rango(-N,N,2*N),re=f=>ab(q.Q(f))/T;
+  const cor=S.cq==='cor',g=f=>cor?ab(q.Q(f))/T:q.Q(f)[0]/T,[l,h]=lim(rango(-1.1,1.1,400).map(g));
+  plot('cC',{x0:-1.12,x1:1.12,y0:l,y1:h,items:(X,Y)=>curve(g,X,Y,-1.1,1.1,'var(--ref)',1.5,'5 5')+ns.map(n=>stem(n/T,g(n/T),X,Y,Math.abs(n)<=K?'var(--tr)':'var(--ref)',4)).join('')});
+  let P=0;for(let n=-K;n<=K;n++)P+=ab(cn(n))**2;const Pt=q.E/T,mx=Math.max(...ys);
+  $('cG').innerHTML=`<div><b style="color:var(--hot)">${num(cn(0)[0],3)}</b><span>c[0], valor medio</span></div><div><b style="color:var(--hot)">${num(100*P/Pt,1)} %</b><span>potencia hasta K</span></div><div><b style="color:var(--hot)">${num(mx,3)}</b><span>máximo de la suma</span></div>`;
+  $('cS').textContent=(K===0?'Con K = 0 queda solo el valor medio. ':'')+(S.cq==='tri'?'Sin saltos, los coeficientes caen como 1/n² y pocos armónicos alcanzan.':K>=5?`El máximo pasa de 1 junto al salto: es Gibbs, y no se va con más armónicos.`:'Subí K: los flancos se empinan.')+(cor?' Se dibuja el módulo: es igual al del cajón centrado, lo que cambia es la fase.':'')+` Las líneas están cada 1/T = ${num(1/T,3)} Hz.`;
+}
+
+// ---- 4. filtro. Entradas: c(n), T ----
+const XS={
+ x1:{n:'5b: cos(2πt) + cos(5πt)',T:2,c:n=>C([2,5].includes(Math.abs(n))?.5:0),x:t=>Math.cos(2*PI*t)+Math.cos(5*PI*t)},
+ x2:{n:'5b: pulsos de 0,4 cada 0,8',T:.8,c:n=>C(.5*sinc(n/2)),x:t=>caj(2.5*(t-.8*Math.round(t/.8)))},
+ cos:{n:'5c y 5d: cos(2πt)',T:1,c:n=>C(Math.abs(n)===1?.5:0),x:t=>Math.cos(2*PI*t)},
+ q:{n:'6e: cajón de 4 cada 8',T:8,c:n=>C(.5*sinc(n/2)),x:t=>caj((t-8*Math.round(t/8))/4)}};
+const HS={
+ ven:{n:'5b: integra los últimos 0,4 s',H:f=>mul(C(.4*sinc(.4*f)),ej(-.4*PI*f)),h:t=>t>=0&&t<.4?1:0},
+ rc:{n:'Pasabajos RC con corte f_c',H:f=>div(C(1),[1,f/S.df])},
+ pa:{n:'Pasaaltos con corte f_c',H:f=>div([0,f/S.df],[1,f/S.df])},
+ pb:{n:'6e: j2πf/(1 + j2πf)²',H:f=>div([0,2*PI*f],mul([1,2*PI*f],[1,2*PI*f]))},
+ mod:{n:'5c: multiplicar por cos(πt)',no:'lineal, pero variante'},
+ cua:{n:'5d: elevar al cuadrado',no:'invariante, pero no lineal'}};
+$('dx').innerHTML=Object.keys(XS).map(k=>`<option value="${k}">${XS[k].n}</option>`).join('');$('dh').innerHTML=Object.keys(HS).map(k=>`<option value="${k}">${HS[k].n}</option>`).join('');
+const KN=150;
+function salida(){const e=XS[S.dx],s=HS[S.dh];
+  if(!s.no){const d=n=>mul(e.c(n),s.H(n/e.T));return{T:e.T,d,y:sint(d,e.T,KN)}}
+  const y=S.dh==='mod'?t=>e.x(t)*Math.cos(PI*t):t=>e.x(t)**2,T=S.dh==='cua'?e.T:{x1:2,x2:4,cos:2,q:8}[S.dx],M=6000;
+  const d=n=>{let a=0,b=0;for(let i=0;i<M;i++){const t=(i+.5)*T/M,v=y(t),w=-2*PI*n*t/T;a+=v*Math.cos(w);b+=v*Math.sin(w)}return[a/M,b/M]};return{T,d,y}}
+function dr4(){
+  const e=XS[S.dx],s=HS[S.dh],o=salida(),F={x1:4.4,x2:6.6,cos:3.4,q:1.1}[S.dx],W={x1:2.2,x2:1.4,cos:1.6,q:9}[S.dx];
+  $('dfl').hidden=!['rc','pa'].includes(S.dh);
+  const ys=rango(-W,W,1500),yy=ys.map(o.y),[l,h]=lim([...ys.map(e.x),...yy]);
+  const mapa=new Map(ys.map((t,i)=>[i,yy[i]]));
+  plot('dX',{x0:-W,x1:W,y0:l,y1:h,items:(X,Y)=>curve(e.x,X,Y,-W,W,'var(--ref)',2,'',1500)+el('path',{d:yy.map((v,i)=>(i?'L':'M')+X(ys[i]).toFixed(1)+' '+Y(v).toFixed(1)).join(''),fill:'none',stroke:'var(--tr)','stroke-width':3})+'/>'});
+  const lin=(T,c)=>{const N=Math.floor(F*T+1e-9);return rango(-N,N,2*N).map(n=>[n/T,ab(c(Math.round(n)))])},a=lin(e.T,e.c),b=lin(o.T,o.d),top=Math.max(...a.map(z=>z[1]),...b.map(z=>z[1]))*1.25;
+  const hm=s.no?0:Math.max(...rango(-F,F,300).map(f=>ab(s.H(f))));
+  const pl=(id,z,c,H)=>plot(id,{x0:-F,x1:F,y0:0,y1:top,items:(X,Y)=>(H?curve(f=>ab(s.H(f))/hm*top*.85,X,Y,-F,F,'var(--ok)',1.5,'5 5'):'')+z.filter(q=>q[1]>1e-4).map(q=>stem(q[0],q[1],X,Y,c,5)).join('')});
+  pl('dC',a,'var(--ref)',!s.no);pl('dD',b,'var(--tr)');
+  const fs=[...new Set([...a,...b].filter(z=>z[0]>-1e-9&&z[1]>1e-4).map(z=>+z[0].toFixed(4)))].sort((p,q)=>p-q).slice(0,7),en=(z,f)=>(z.find(q=>Math.abs(q[0]-f)<1e-3)||[0,0])[1];
+  $('dB').innerHTML=fs.map(f=>{const H=s.no?null:s.H(f);return`<tr><td>${num(f)}</td><td>${num(en(a,f),3)}</td><td>${H?num(ab(H),3):'—'}</td><td>${H?(ab(H)<1e-6?'—':num(an(H)*180/PI,0)+'°'):'—'}</td><td>${num(en(b,f),3)}</td></tr>`}).join('');
+  const nuevas=fs.filter(f=>en(a,f)<1e-4&&en(b,f)>1e-4),mu=fs.filter(f=>en(a,f)>1e-4&&en(b,f)<1e-4);
+  $('dT').textContent=s.no?`Este sistema es ${s.no}: no tiene H(f).${nuevas.length?' Aparecieron frecuencias que no entraron: '+nuevas.map(f=>num(f)).join('; ')+' Hz.':''}`:mu.length?`El sistema borra ${mu.map(f=>num(f)).join('; ')} Hz: ahí H vale 0.`:'Cada línea sale multiplicada por |H| y girada ∠H. La curva de H está dibujada en otra escala, para ver su forma.';
+}
+$('dK').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.dx=b.dataset.x;S.dh=b.dataset.h;draw()};
+
+// ---- 5. desafío: suma de dos cajones con bordes enteros ----
+const ent=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function nueva(){let a,b,c,d,A,D;do{a=ent(-4,0);b=a+ent(3,6);c=ent(a+1,b-1);d=ent(c+1,b);A=ent(1,3);D=ent(-2,2)}while(!D||A+D===0||[a,b,c,d].includes(0)||a>0||b<0);S.q={a,b,c,d,A,D,T:b-a+ent(1,5)};S.qa={};S.qv=false}
+const qx=t=>{const q=S.q;return(t>q.a&&t<q.b?q.A:0)+(t>q.c&&t<q.d?q.D:0)};
+const sol=()=>{const q=S.q,L=q.b-q.a,l=q.d-q.c,X=q.A*L+q.D*l;return[X,qx(0),q.A**2*(L-l)+(q.A+q.D)**2*l,X/q.T]};
+const qX=f=>{const q=S.q,g=(A,a,b)=>mul(C(A*(b-a)*sinc((b-a)*f)),ej(-PI*f*(a+b)));return add(g(q.A,q.a,q.b),g(q.D,q.c,q.d))};
+const leer=s=>{s=String(s??'').trim().replace(',','.').replace('−','-');if(!s)return NaN;const m=s.match(/^(-?[\d.]+)\/([\d.]+)$/);return m?m[1]/m[2]:+s};
+function dr5(){
+  if(!S.q)nueva();const q=S.q,x0=q.a-1.5,x1=q.b+1.5,[l,h]=lim([q.A,q.A+q.D]);
+  $('qF').textContent=`x(t): altura ${num(q.A)} entre ${num(q.a)} y ${num(q.b)}, salvo entre ${num(q.c)} y ${num(q.d)}, donde vale ${num(q.A+q.D)}`;$('q3l').textContent=`Si x(t) se repite cada T = ${q.T}, ¿cuánto vale c[0]? (Sirve la fracción.)`;
+  plot('qX',{x0,x1,y0:l,y1:h,int:1,items:(X,Y)=>curve(qx,X,Y,x0,x1,'var(--tr)',3)});
+  $('qYb').hidden=!S.qv;if(S.qv){const g=f=>ab(qX(f)),[,m]=lim(rango(-2,2,400).map(g));plot('qY',{x0:-2,x1:2,y0:0,y1:m,items:(X,Y)=>curve(g,X,Y,-2,2,'var(--tr)')});const s=sol();$('qM').textContent=`X(0) = ${num(s[0])}; ∫X = ${num(s[1])}; energía = ${num(s[2])}; c[0] = ${num(s[3],3)}.`}
+  for(let i=0;i<4;i++)if(document.activeElement!==$('q'+i))$('q'+i).value=S.qa[i]??'';
+}
+for(let i=0;i<4;i++)$('q'+i).oninput=e=>{S.qa[i]=e.target.value};
+$('qC').onclick=()=>{const s=sol(),p=['X(0): es el área, con signo','∫X df: es x(0)','∫|X|² df: altura al cuadrado por ancho, tramo por tramo','c[0]: área sobre T'],m=s.map((v,i)=>Math.abs(leer(S.qa[i])-v)<6e-3);$('qM').textContent=m.every(Boolean)?'Las cuatro bien.':`${m.filter(Boolean).length} de 4. Revisá ${p.filter((_,i)=>!m[i]).join('; ')}.`};
+$('qN').onclick=()=>{nueva();$('qM').textContent='';draw()};$('qV').onclick=()=>{S.qv=true;draw()};
+const dr={parecido:dr1,propiedades:dr2,serie:dr3,filtro:dr4,desafio:dr5},pruebas={B,QS,XS,HS,cn,sint,salida,yT,yF,sol,qx,qX,leer,nueva,ab};
+
+// ---- común ----
+const views=Object.keys(dr),cur=()=>views.includes(location.hash.slice(1))?location.hash.slice(1):views[0];
+function draw(){for(const k of ctr){const e=$(k);if(e.type==='checkbox')e.checked=S[k];else e.value=S[k];const o=$(k+'-v');if(o)o.textContent=(fmt[k]||num)(S[k])}dr[cur()]()}
+function route(){const c=cur();for(const v of views)$('v-'+v).hidden=v!==c;for(const a of $('nav').children)a.hash==='#'+c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');draw()}
+document.addEventListener('input',e=>{const k=e.target.id;if(!ctr.includes(k))return;S[k]=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value;(on[k]||(()=>{}))();draw()});
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const ro=new ResizeObserver(()=>dr[cur()]());
+window.claude?.hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&typeof d==='object')Object.assign(S,d);route();ro.observe($('nav'))};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+window.__lab={S,draw,...(typeof pruebas!=='undefined'?pruebas:{})}; // para las pruebas
+}
+</script></body></html>

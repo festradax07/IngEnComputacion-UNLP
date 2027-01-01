@@ -1,0 +1,277 @@
+\chapter{Análisis en frecuencia de señales continuas}\label{cap:fourier}
+\begin{idea}Hasta acá una señal era un valor en cada instante. En este capítulo se la escribe de otra forma: cuánto tiene de cada oscilación. La ganancia es enorme, porque a una oscilación un SLIT solo puede cambiarle la amplitud y la fase. La convolución del capítulo~\ref{cap:lineales} se vuelve una multiplicación.\end{idea}
+
+\section{Por qué exponenciales}\label{sec:porque}\diapos{2 a 4}
+En el capítulo~\ref{cap:lineales} las piezas eran deltas: sirven para armar cualquier señal, pero la respuesta a cada una es $h$ entera. ¿Hay piezas a las que el sistema casi no les haga nada? Se prueba con $x(t)=e^{j2\pi f_0t}$:
+\begin{pasos}
+\item Convolucionar, dejando fija $h$: $\displaystyle y(t)=\int_{-\infty}^\infty h(\tau)\,e^{j2\pi f_0(t-\tau)}\dd\tau$.
+\item $e^{a-b}=e^ae^{-b}$, y el factor con $t$ no depende de $\tau$: sale de la integral.
+\item Lo que queda adentro no depende de $t$: es \textbf{un número}, y se lo llama $H(f_0)$.
+\end{pasos}
+\[\resultado{e^{j2\pi f_0t}\;\longrightarrow\;H(f_0)\,e^{j2\pi f_0t}}\qquad H(f_0)=\int_{-\infty}^\infty h(\tau)\,e^{-j2\pi f_0\tau}\dd\tau\]
+Entra una exponencial y sale \textbf{la misma}, multiplicada por un número complejo. El módulo cambia la amplitud; el ángulo, la fase. La frecuencia no cambia nunca.
+\begin{recordar}{Álgebra lineal: autovectores}Un autovector de $A$ cumple $Av=\lambda v$: la matriz no lo gira, solo lo escala. Las exponenciales son las \textbf{autofunciones} de todo SLIT, y $H(f_0)$ es el autovalor. Escribir una entrada en esa base es diagonalizar el sistema.\end{recordar}
+\textbf{¿Y si entra un coseno?}, pregunta la cátedra. Es media exponencial en $f_0$ y media en $-f_0$. Si $h$ es real, $H(-f_0)=H^*(f_0)$, y los dos términos de la salida son conjugados; su suma es el doble de la parte real:
+\[\resultado{A\cos(2\pi f_0t+\theta)\;\longrightarrow\;A\,\abs{H(f_0)}\cos\big(2\pi f_0t+\theta+\angle H(f_0)\big)}\]
+Falta la otra mitad: saber descomponer una señal cualquiera en exponenciales. Hay cuatro casos, según la señal. Este capítulo cubre la columna izquierda; el tema 5, la derecha.
+\begin{center}\small\renewcommand{\arraystretch}{1.3}\begin{tabular}{lll}\toprule & \textbf{Tiempo continuo} & \textbf{Tiempo discreto}\\\midrule
+\textbf{No periódica} & Transformada de Fourier (TF) & Transformada de Fourier de tiempo discreto (TFTD)\\
+\textbf{Periódica} & Serie de Fourier (SF) y TF & Serie discreta de Fourier (SDF) y TFTD\\\bottomrule\end{tabular}\end{center}
+
+\section{La transformada de Fourier}\label{sec:tf}\diapos{5 y 6}
+\begin{definicion}\textbf{Directa o de análisis}: $\displaystyle X(f)=\int_{-\infty}^\infty x(t)\,e^{-j2\pi ft}\,\dd t$.\quad \textbf{Inversa o de síntesis}: $\displaystyle x(t)=\int_{-\infty}^\infty X(f)\,e^{j2\pi ft}\,\dd f$.\\ Se escribe $x(t)\TF X(f)$.\end{definicion}
+La segunda dice que $x$ es una suma (integral) de exponenciales, y que $X(f)\,\dd f$ es cuánto hay de cada una. La primera dice cómo averiguarlo.
+
+\textbf{Interpretación: medir parecido.} Separando $e^{-j2\pi ft}=\cos(2\pi ft)-j\sen(2\pi ft)$, para cada $f$ se multiplica la señal por una oscilación de prueba y se mira el área. Si suben y bajan juntas, el producto es positivo casi siempre y el área es grande. Si no, lo positivo y lo negativo se cancelan.
+\begin{center}\begin{tikzpicture}
+\foreach \i/\g/\tit in {0/.35/{más lenta: se cancela},1/1/{igual: todo suma},2/3/{más rápida: se cancela}}{\edef\todo{\noexpand\begin{axis}[senal,at={(\i*5.6cm,0)},width=6cm,height=3.7cm,xmin=-2.3,xmax=2.5,ymin=-1.1,ymax=1.3,ytick=\noexpand\empty,title={\tit}]
+\noexpand\addplot[draw=none,fill=verde,fill opacity=.3,domain=-2.2:2.2,samples=241]{max(0,cos(360*\g*x)*cos(360*x)*exp(-.35*x*x))}\noexpand\closedcycle;
+\noexpand\addplot[draw=none,fill=rojo,fill opacity=.3,domain=-2.2:2.2,samples=241]{min(0,cos(360*\g*x)*cos(360*x)*exp(-.35*x*x))}\noexpand\closedcycle;
+\noexpand\addplot[traza,thick,domain=-2.2:2.2,samples=241]{cos(360*\g*x)*cos(360*x)*exp(-.35*x*x)};\noexpand\end{axis}}\todo}\end{tikzpicture}
+
+{\small Producto de tres señales (oscilaciones que se apagan) por la misma prueba, $\cos(2\pi t)$. En verde, lo que suma; en rojo, lo que resta.}\end{center}
+\textbf{Por qué hacen falta un coseno y un seno.} Un seno puro no se parece en nada al coseno de su misma frecuencia: $\int\sen\cdot\cos$ se cancela. Con las dos pruebas se detecta la oscilación esté donde esté corrida. Por eso $X(f)$ es un \textbf{número complejo}: $\abs{X(f)}$ dice cuánto hay de esa frecuencia y $\angle X(f)$, cómo está ubicada.
+
+\textbf{El ejemplo básico: el cajón.}
+\[\int_{-1/2}^{1/2}e^{-j2\pi ft}\dd t=\left[\frac{e^{-j2\pi ft}}{-j2\pi f}\right]_{-1/2}^{1/2}=\frac{e^{j\pi f}-e^{-j\pi f}}{j2\pi f}=\frac{\sen(\pi f)}{\pi f}\qquad\Rightarrow\qquad\resultado{\cajon(t)\TF\sinc(f)}\]
+Se anula en $f=\pm1,\pm2,\dots$: ahí entra una cantidad entera de ciclos en el cajón, y el área es 0.
+
+\textbf{Dos lecturas gratis.} Poniendo $f=0$ en una y $t=0$ en la otra:
+\[X(0)=\int x(t)\,\dd t\;\text{, el área de }x\qquad\qquad x(0)=\int X(f)\,\dd f\;\text{, el área de }X\]
+\ver{4}{parecido}{Parecido}{Mové la frecuencia de la prueba y mirá cómo el área pintada es la altura del espectro.}
+
+\section{Cuándo existe}\label{sec:existencia}\diapos{7 y 8}
+Alcanza con que se cumplan a la vez las \textbf{condiciones de Dirichlet}:
+\begin{itemize}
+\item $x$ es absolutamente integrable: $\int\abs x\,\dd t<\infty$;
+\item tiene finitos máximos y mínimos en cualquier intervalo finito;
+\item tiene finitas discontinuidades, y de salto finito, en cualquier intervalo finito.
+\end{itemize}
+La primera es la importante: asegura $\abs{X(f)}\le\int\abs{x(t)}\,\dd t$, por la desigualdad triangular y $\abs{e^{-j2\pi ft}}=1$. Las otras dos las cumple cualquier señal que uno dibuje.
+
+\textbf{En un salto}, ir y volver no devuelve $x(t_0)$ sino \textbf{el promedio de los dos lados}:
+\[\hat x(t_0)=\tfrac12\big(x(t_0^+)+x(t_0^-)\big)\]
+\begin{ojo}Son condiciones \textbf{suficientes, no necesarias}. $\sinc(t)$ no es absolutamente integrable y tiene TF. Las constantes, los senos y el escalón tampoco cumplen, y se transforman usando deltas (sección~\ref{sec:pares}).\end{ojo}
+
+\section{Simetrías}\label{sec:simetrias}\diapos{9}
+Toda señal se separa en par e impar, y cada parte en real e imaginaria: $x=p_R+jp_I+n_R+jn_I$. Al multiplicar por $\cos-j\sen$ e integrar, todo producto de par por impar da 0. Sobreviven el coseno con las pares y el seno con las impares:
+\begin{center}\small\renewcommand{\arraystretch}{1.3}\begin{tabular}{lll}\toprule Si $x$ es… & $X$ es… & Por ejemplo\\\midrule
+real y par & real y par & $\cajon(t)\TF\sinc(f)$\\
+real e impar & \textbf{imaginaria} e impar & $\sgn(t)\TF\frac1{j\pi f}$\\
+imaginaria y par & imaginaria y par & $j\cajon(t)\TF j\sinc(f)$\\
+imaginaria e impar & \textbf{real} e impar & $j\sgn(t)\TF\frac1{\pi f}$\\\bottomrule\end{tabular}\end{center}
+La paridad se conserva siempre. El $-j$ del seno intercambia real e imaginaria solo en las impares.
+
+\textbf{La que más se usa}: $x$ es real $\iff X$ es \textbf{hermítica}, $X(-f)=X^*(f)$.
+\begin{demo}Ida: $X^*(f)=\int x^*(t)\,e^{j2\pi ft}\dd t=\int x(t)\,e^{-j2\pi(-f)t}\dd t=X(-f)$. Vuelta: conjugando la síntesis, $x^*(t)=\int X^*(f)e^{-j2\pi ft}\dd f=\int X(-f)e^{-j2\pi ft}\dd f$, y con $g=-f$ queda $\int X(g)e^{j2\pi gt}\dd g=x(t)$.\end{demo}
+Consecuencias para $x$ real: $\Re\{X\}$ y $\abs X$ son pares; $\operatorname{Im}\{X\}$ y $\angle X$, impares. Alcanza con dibujar $f\ge0$.
+
+\section{Propiedades}\label{sec:proptf}\diapos{10 a 14, 19 y 20}
+Cada una ahorra integrales. Conviene saber la demostración de las primeras: son un cambio de variable.
+
+\textbf{Linealidad}: $\alpha x+\beta y\TF\alpha X+\beta Y$, porque la integral es lineal.
+
+\textbf{Traslación en el tiempo}: $x(t-t_0)\TF X(f)\,e^{-j2\pi ft_0}$.
+\begin{demo}Con $\lambda=t-t_0$: $\int x(t-t_0)e^{-j2\pi ft}\dd t=\int x(\lambda)e^{-j2\pi f(\lambda+t_0)}\dd\lambda=e^{-j2\pi ft_0}X(f)$.\end{demo}
+El módulo \textbf{no cambia}: la señal tiene las mismas oscilaciones, atrasadas. Un mismo atraso es más ángulo para las rápidas, y por eso la fase es una recta en $f$.
+
+\textbf{Similaridad}: $x(at)\TF\dfrac1{\abs a}\,X\Big(\dfrac fa\Big)$, con $a\neq0$.
+\begin{demo}Con $\lambda=at$, $\dd t=\frac{\dd\lambda}a$. Si $a>0$: $\frac1a\int x(\lambda)e^{-j2\pi\frac fa\lambda}\dd\lambda$. Si $a<0$ los límites se invierten y el signo convierte $\frac1a$ en $\frac1{\abs a}$, igual que con $\delta(ct)$.\end{demo}
+\textbf{Angosta en un dominio es ancha en el otro.} $\cajon\big(\frac tT\big)\TF T\sinc(fT)$: su primer cero está en $\frac1T$. Un pulso de \un{1}{\mu s} ocupa del orden de \un{1}{MHz}; por eso transmitir más rápido pide más ancho de banda.
+\begin{center}\begin{tikzpicture}
+\begin{axis}[senal,width=7.4cm,height=4cm,xmin=-3.2,xmax=3.5,ymin=0,ymax=1.35,xlabel=$t$,ytick={1},title={$\cajon(t/T)$}]
+\addplot[traza]coordinates{(-3,0)(-.5,0)(-.5,1)(.5,1)(.5,0)(3,0)};\addplot[rojo,thick]coordinates{(-3,0)(-2,0)(-2,1)(2,1)(2,0)(3,0)};\end{axis}
+\begin{axis}[senal,at={(8.4cm,0)},width=7.4cm,height=4cm,xmin=-3.2,xmax=3.5,ymin=-1.1,ymax=4.6,xlabel=$f$,ytick={1,4},title={$T\sinc(fT)$}]
+\addplot[rojo,thick,domain=-3.101:3.1,samples=400]{sin(deg(4*pi*x))/(pi*x)};\addplot[traza,domain=-3.101:3.1,samples=150]{sin(deg(pi*x))/(pi*x)};\end{axis}\end{tikzpicture}
+
+{\small Azul, $T=1$; rojo, $T=4$. Más ancho en el tiempo: más alto y más angosto en frecuencia.}\end{center}
+\textbf{Las dos juntas}: $x(at-b)=x\big(a(t-\frac ba)\big)\TF\frac1{\abs a}X\big(\frac fa\big)\,e^{-j2\pi f\frac ba}$. Primero factor común, como en el capítulo~\ref{cap:senales}.
+
+\textbf{Dualidad}: $X(-t)\TF x(f)$. Cada par de la tabla vale por dos.
+\begin{demo}La síntesis dice $x(t)=\int X(\lambda)e^{j2\pi\lambda t}\dd\lambda$. Llamando $f$ a $t$ y cambiando $\lambda=-\tau$: $x(f)=\int X(-\tau)e^{-j2\pi f\tau}\dd\tau$, que es la TF de $X(-t)$.\end{demo}
+Si $x$ es par, el signo no importa: $\sinc(t)\TF\cajon(f)$. También se demuestran cambiando variables: $x^*(t)\TF X^*(-f)$ y $x(-t)\TF X(-f)$.
+
+\textbf{Traslación en frecuencia}: $x(t)\,e^{j2\pi f_0t}\TF X(f-f_0)$. Se ve juntando los exponentes: \[\int x(t)\,e^{j2\pi f_0t}\,e^{-j2\pi ft}\,\dd t=\int x(t)\,e^{-j2\pi(f-f_0)t}\,\dd t\] Con Euler da la \textbf{modulación}:
+\[x(t)\cos(2\pi f_0t)\TF\tfrac12\big[X(f+f_0)+X(f-f_0)\big]\qquad x(t)\sen(2\pi f_0t)\TF\tfrac j2\big[X(f+f_0)-X(f-f_0)\big]\]
+\begin{center}\begin{tikzpicture}
+\begin{axis}[senal,width=7.4cm,height=3.7cm,xmin=-2.4,xmax=2.7,ymin=-1.15,ymax=1.35,xlabel=$t$,ytick=\empty,title={$x(t)\cos(4\pi t)$}]
+\addplot[base,domain=-2.3:2.3]{exp(-.8*x*x)};\addplot[base,domain=-2.3:2.3]{-exp(-.8*x*x)};\addplot[traza,thick,domain=-2.3:2.3,samples=300]{exp(-.8*x*x)*cos(720*x)};\end{axis}
+\begin{axis}[senal,at={(8.4cm,0)},width=7.4cm,height=3.7cm,xmin=-3.3,xmax=3.6,ymin=0,ymax=2.3,xlabel=$f$,ytick=\empty,xtick={-2,2},title={dos copias de $X$, a mitad de altura}]
+\addplot[base,domain=-3.2:3.2,samples=150]{1.98*exp(-12.3*x*x)};\addplot[traza,domain=-3.2:3.2,samples=250]{.99*(exp(-12.3*(x-2)^2)+exp(-12.3*(x+2)^2))};\end{axis}\end{tikzpicture}\end{center}
+Así funciona la radio AM: cada emisora multiplica su audio por un coseno de otra frecuencia, y viajan todas a la vez sin pisarse. La versión dual es un eco simétrico: $\frac12[x(t+t_0)+x(t-t_0)]\TF X(f)\cos(2\pi ft_0)$.
+\ver{4}{propiedades}{Propiedades}{Corré, ensanchá y modulá una señal. Mirá qué le pasa al módulo y qué a la fase.}
+
+\textbf{Derivación}: $\dot x(t)\TF j2\pi f\,X(f)$, \ y su dual, $-j2\pi t\,x(t)\TF X'(f)$.
+\begin{demo}Se deriva la síntesis respecto de $t$, que solo aparece en la exponencial: $\dot x(t)=\int j2\pi f\,X(f)\,e^{j2\pi ft}\dd f$. Lo que acompaña a la exponencial es la TF de $\dot x$. La dual sale derivando el análisis respecto de $f$.\end{demo}
+Multiplicar por $f$ \textbf{realza las frecuencias altas}: derivar amplifica el ruido, como se adelantó al realizar sistemas con integradores. Y como una ecuación diferencial se vuelve algebraica, es la propiedad más útil para sistemas.
+
+\textbf{Integración}: $\displaystyle\int_{-\infty}^tx(\lambda)\,\dd\lambda\TF\frac{X(f)}{j2\pi f}+\tfrac12X(0)\,\delta(f)$.
+\begin{demo}La integral es $x*u$. Por la propiedad de convolución, es $X(f)\,U(f)$ con $U(f)=\frac12\delta(f)+\frac1{j2\pi f}$ (sección~\ref{sec:pares}), y $X(f)\delta(f)=X(0)\delta(f)$.\end{demo}
+\emph{¿Qué representa $X(0)$?} El área de $x$: es el valor en el que termina la integral. Si no es 0, queda un escalón, con valor medio $\frac12X(0)$. \emph{¿Cuándo tiene sentido?} Cuando $X(0)$ es un número finito. Si $x$ tiene valor medio no nulo, $X$ trae una delta en 0 y la integral crece sin límite.
+
+\textbf{Convolución y multiplicación}:
+\[\resultado{\{x*y\}(t)\TF X(f)\,Y(f)}\qquad\qquad\resultado{x(t)\,y(t)\TF\{X*Y\}(f)}\]
+\begin{demo}$\displaystyle\int\Big[\int x(\tau)\,y(t-\tau)\,\dd\tau\Big]e^{-j2\pi ft}\dd t=\int x(\tau)\Big[\int y(t-\tau)e^{-j2\pi ft}\dd t\Big]\dd\tau$. El corchete es la TF de $y$ corrida $\tau$: $Y(f)e^{-j2\pi f\tau}$. Queda $Y(f)\int x(\tau)e^{-j2\pi f\tau}\dd\tau=X(f)Y(f)$. La otra es la misma cuenta con la transformada inversa.\end{demo}
+\begin{error}Transformar un producto como producto. $\sinc(t)\cdot\sinc(t)$ no da $\cajon\cdot\cajon$, sino $\cajon*\cajon=\tri$. Producto en un dominio, convolución en el otro.\end{error}
+
+\section{Los pares que hay que saber}\label{sec:pares}\diapos{15 a 18}
+\textbf{Exponenciales}, con $\alpha>0$. $\displaystyle\int_0^\infty e^{-(\alpha+j2\pi f)t}\dd t=\frac1{\alpha+j2\pi f}$: en infinito $e^{-\alpha t}$ se anula y en 0 vale 1. La bilateral es esa más su reflejada, y son conjugadas:
+\[\resultado{e^{-\alpha t}u(t)\TF\frac1{\alpha+j2\pi f}}\qquad e^{-\alpha\abs t}\TF\frac1{\alpha+j2\pi f}+\frac1{\alpha-j2\pi f}=\resultado{\frac{2\alpha}{\alpha^2+4\pi^2f^2}}\]
+\textbf{Delta y constante.} Por extracción, $\int\delta(t)e^{-j2\pi ft}\dd t=1$. Por dualidad, $1\TF\delta(f)$. Un impulso tiene todas las frecuencias por igual; una constante, solo $f=0$.
+\begin{demo}\textbf{(que $1\TF\delta(f)$ no es magia)} Se integra hasta un borde finito: $\int_{-L}^Le^{-j2\pi ft}\dd t=\frac{\sen(2\pi Lf)}{\pi f}$. Es una de las familias que tienden a la delta (sección~\ref{sec:deltas}, con $a=2L$): área 1, cada vez más concentrada en 0.\end{demo}
+\textbf{Oscilaciones.} Corriendo el anterior en frecuencia, $e^{j2\pi f_0t}\TF\delta(f-f_0)$, y por Euler:
+\[\cos(2\pi f_0t)\TF\tfrac12\big[\delta(f+f_0)+\delta(f-f_0)\big]\qquad\sen(2\pi f_0t)\TF\tfrac j2\big[\delta(f+f_0)-\delta(f-f_0)\big]\]
+\begin{center}\begin{tikzpicture}
+\begin{axis}[senal,width=6.6cm,height=3.5cm,xmin=-2,xmax=2.3,ymin=-.8,ymax=.85,xtick={-1,1},xticklabels={$-f_0$,$f_0$},ytick=\empty,xlabel=$f$,title={coseno: parte real}]\flecha{-1}{.5}{$\frac12$}\flecha{1}{.5}{$\frac12$}\end{axis}
+\begin{axis}[senal,at={(8cm,0)},width=6.6cm,height=3.5cm,xmin=-2,xmax=2.3,ymin=-.8,ymax=.85,xtick={-1,1},xticklabels={$-f_0$,$f_0$},ytick=\empty,xlabel=$f$,title={seno: parte imaginaria}]\flecha[rojo]{-1}{.5}{$\frac12$}\flecha[rojo]{1}{-.5}{$-\frac12$}\end{axis}\end{tikzpicture}\end{center}
+\textbf{Signo.} Se lo aproxima por algo integrable, $\sgn(t)\,e^{-\alpha\abs t}$, y se hace $\alpha\to0$:
+\[\frac1{\alpha+j2\pi f}-\frac1{\alpha-j2\pi f}=\frac{-j4\pi f}{\alpha^2+4\pi^2f^2}\;\xrightarrow[\alpha\to0]{}\;\frac{-j}{\pi f}\qquad\Rightarrow\qquad\resultado{\sgn(t)\TF\frac1{j\pi f}}\]
+\textbf{Escalón.} $u(t)=\frac12+\frac12\sgn(t)$: $\;\resultado{u(t)\TF\tfrac12\,\delta(f)+\dfrac1{j2\pi f}}$. La delta es el valor medio, $\frac12$.
+\begin{error}Usar solo $\frac1{j2\pi f}$, que es la TF de $\frac12\sgn(t)$. Sale de derivar el escalón y dividir: al derivar se perdió la constante.\end{error}
+\begin{ojo}La diapositiva 16 agrega $\frac1{j\pi t}\TF\sgn(f)$. Aplicando la dualidad $X(-t)\TF x(f)$ hay que \emph{reflejar}: $\frac1{j\pi(-t)}\TF\sgn(f)$, es decir, $\frac{j}{\pi t}\TF\sgn(f)$. Falta un signo. Se comprueba antitransformando: $\int\sgn(f)e^{j2\pi ft}\dd f=2j\int_0^\infty\sen(2\pi ft)\,\dd f=\frac j{\pi t}$.\end{ojo}
+\textbf{Triángulo.} $\tri=\cajon*\cajon\TF\sinc^2(f)$.
+
+\textbf{Gaussiana}: $e^{-\pi t^2}\TF e^{-\pi f^2}$. Es su propia transformada.
+\begin{demo}$x=e^{-\pi t^2}$ cumple $\dot x=-2\pi t\,x$. Se transforman los dos lados: $j2\pi f\,X(f)$ y, por la dual de la derivación, $\frac1jX'(f)=-jX'(f)$. Queda $X'(f)=-2\pi f\,X(f)$, \emph{la misma ecuación}. Su solución es $X(f)=X(0)e^{-\pi f^2}$, y $X(0)=\int e^{-\pi t^2}\dd t=1$.\end{demo}
+
+\section{Transformar sin integrar}\label{sec:metodotf}
+\begin{pasos}
+\item \textbf{Reconocer} las piezas: suma, producto, convolución, periódica.
+\item \textbf{Ordenar} cada argumento sacando factor común: centro y ancho a la vista.
+\item \textbf{Aplicar} tabla, después escala, después corrimiento.
+\item \textbf{Controlar} con $X(0)$, $x(0)$ y la simetría.
+\end{pasos}
+\textbf{Ejemplo A.} $x(t)=3\cajon\big(\frac{t-2}4\big)$. Tabla y escala: $12\sinc(4f)$. Corrimiento: $X(f)=12\sinc(4f)\,e^{-j4\pi f}$. Control: $X(0)=12=3\cdot4$, el área.
+
+\textbf{Ejemplo B, derivando.} Una señal hecha de rectas se deriva hasta que queden cajones y deltas. Trapecio con subida en $(-2,-1)$, meseta 1 y bajada en $(1,2)$: $\dot x=\cajon(t+\frac32)-\cajon(t-\frac32)$, así que $j2\pi f\,X=\sinc(f)\,(e^{j3\pi f}-e^{-j3\pi f})=2j\sen(3\pi f)\sinc(f)$, y
+\[X(f)=\frac{\sen(3\pi f)}{\pi f}\sinc(f)=3\sinc(3f)\sinc(f)\]
+Control: $X(0)=3$, el área. No hay delta porque $\dot x$ tiene área 0. Y el resultado avisa que el trapecio es un cajón de ancho 3 convolucionado con uno de ancho 1.
+
+\textbf{Ejemplo C, al revés.} $X(f)=\frac1{(1+j2\pi f)(3+j2\pi f)}$. Con $s=j2\pi f$, fracciones simples: $\frac12\big[\frac1{s+1}-\frac1{s+3}\big]$. Entonces $x(t)=\frac12(e^{-t}-e^{-3t})u(t)$. Si las raíces son iguales, $\frac1{(\alpha+j2\pi f)^2}$ viene de $t\,e^{-\alpha t}u(t)$.
+
+\section{Serie de Fourier}\label{sec:sf}\diapos{21}
+Una señal periódica de período $T$ solo puede contener oscilaciones que también se repitan cada $T$: las de frecuencia $\frac kT$. Entonces no hace falta una integral, alcanza con una suma.
+\begin{definicion}Si $x$ es periódica de período $T$ y cumple Dirichlet en un período,
+\[x(t)=\sum_{k=-\infty}^\infty c_k\,e^{j2\pi kt/T}\qquad\qquad c_k=\frac1T\int_Tx(t)\,e^{-j2\pi kt/T}\,\dd t\]
+La integral se hace sobre \emph{cualquier} tramo de largo $T$. (La práctica escribe $c[n]$.)\end{definicion}
+\begin{demo}\textbf{(de dónde sale $c_k$)} Se multiplica la serie por $e^{-j2\pi mt/T}$ y se integra en un período. Cada término da $\int_Te^{j2\pi(k-m)t/T}\dd t$: si $k\neq m$ son vueltas enteras y da 0; si $k=m$ se integra 1 y da $T$. De toda la suma sobrevive $c_m\,T$.\end{demo}
+Es la misma cuenta que hallar una coordenada en una base ortogonal: proyectar. $c_0$ es el \textbf{valor medio}. Si $x$ es real, $c_{-k}=c_k^*$, y juntando cada par queda la forma con cosenos:
+\[x(t)=c_0+\sum_{k\ge1}2\abs{c_k}\cos\Big(\frac{2\pi kt}T+\angle c_k\Big)\]
+\textbf{El atajo.} Si $q(t)$ es un período de $x$ (y 0 afuera), la integral de $c_k$ es la TF de $q$ en $f=\frac kT$:
+\[\resultado{c_k=\frac1T\,Q\Big(\frac kT\Big)}\]
+Los coeficientes son \textbf{muestras de la TF del molde}. Si cambia $T$, la curva $Q$ es la misma; solo cambia dónde se la mira.
+\begin{ejemplo}Un cajón de ancho 4 repetido cada 8. $Q(f)=4\sinc(4f)$, y $c_k=\frac12\sinc\big(\frac k2\big)$: $c_0=\frac12$, $c_{\pm1}=\frac1\pi$, $c_{\pm2}=0$, $c_{\pm3}=-\frac1{3\pi}$. Es decir, $x(t)=\frac12+\frac2\pi\cos\big(\frac{\pi t}4\big)-\frac2{3\pi}\cos\big(\frac{3\pi t}4\big)+\dots$\end{ejemplo}
+\textbf{Truncar la serie.} En la práctica se usan armónicos hasta $K$. Si la señal tiene un salto, al lado aparece un sobrepico del 9\,\% del salto que \textbf{no se achica} al aumentar $K$: solo se angosta. Es el fenómeno de Gibbs. Una señal con saltos tiene coeficientes que caen como $\frac1k$; una continua con quiebres, como $\frac1{k^2}$, y no lo presenta.
+\begin{center}\begin{tikzpicture}\foreach \i/\K in {0/5,1/19}{\edef\todo{\noexpand\begin{axis}[senal,at={(\i*8.2cm,0)},width=7.8cm,height=3.7cm,xmin=-4.2,xmax=4.5,ymin=-.2,ymax=1.4,xlabel=$t$,ytick={1},title={hasta $K=\K$}]\noexpand\addplot[base]coordinates{(-4,0)(-2,0)(-2,1)(2,1)(2,0)(4,0)};\noexpand\addplot[traza,thick]table{../resueltos/P4/gibbs-\K.dat};\noexpand\end{axis}}\todo}\end{tikzpicture}\end{center}
+\ver{4}{serie}{Serie}{Sumá armónicos de a uno y alargá el período: las líneas se juntan hasta dibujar la TF.}
+
+\clearpage
+\section{El peine y las señales periódicas}\label{sec:peine}\diapos{22 a 25}
+\begin{definicion}El \textbf{peine} es $\displaystyle\peine(t)=\sum_{i=-\infty}^\infty\delta(t-i)$: una delta de área 1 en cada entero.\end{definicion}
+\begin{pasos}
+\item \textbf{Su serie.} Tiene período 1, y en $(-\frac12,\frac12)$ hay una sola delta: $c_k=\int_{-1/2}^{1/2}\delta(t)e^{-j2\pi kt}\dd t=1$ para todo $k$. Todos los armónicos pesan igual.
+\item \textbf{Igualdad de Poisson.} Escribiendo la serie, $\displaystyle\sum_i\delta(t-i)=\sum_ke^{j2\pi kt}$. La suma de la derecha no converge en el sentido usual: la igualdad es distribucional. En los enteros todos los términos valen 1 y se acumulan; en el resto, giran y se cancelan.
+\item \textbf{Su transformada.} Transformando delta por delta, $\sum_ie^{-j2\pi if}$; como $i$ recorre todos los enteros, el signo no importa, y por Poisson es un peine en $f$:
+\end{pasos}
+\[\resultado{\peine(t)\TF\peine(f)}\]
+\textbf{Para qué sirve.} Con la escala, $\sum_k\delta(t-kT)\TF\frac1T\sum_n\delta\big(f-\frac nT\big)$: deltas separadas $T$ en el tiempo, separadas $\frac1T$ en frecuencia. Repetir un molde es convolucionarlo con ese peine; en frecuencia, es multiplicar $Q(f)$ por un peine. Otra vez $c_k=\frac1TQ\big(\frac kT\big)$. Este par es también la base del teorema del muestreo.
+
+\textbf{TF de una periódica cualquiera.} Se transforma la serie término a término, con $e^{j2\pi f_0t}\TF\delta(f-f_0)$:
+\[\resultado{X(f)=\sum_{k=-\infty}^\infty c_k\,\delta\Big(f-\frac kT\Big)}\]
+\textbf{Espectro de líneas}: las periódicas tienen deltas, separadas $\frac1T$. Mayor período, líneas más juntas.
+\begin{ojo}Puede faltar la línea de la fundamental. $\cos(2\pi t)+\cos(5\pi t)$ tiene líneas en 1 y 2,5 Hz; su período es 2, porque $\frac12$ es el máximo divisor común de las dos, aunque en $f=\frac12$ no haya nada.\end{ojo}
+
+\section{Respuesta en frecuencia}\label{sec:respfrec}\diapos{26 a 30}
+Dejando variar $f$ en la primera sección, $H(f)$ es \textbf{la TF de la respuesta impulsional}. Y como $y=x*h$, la propiedad de convolución da la ecuación central del tema:
+\[\resultado{Y(f)=H(f)\,X(f)}\qquad\abs Y=\abs H\,\abs X\qquad\angle Y=\angle H+\angle X\]
+Cada frecuencia va por su cuenta. Ninguna crea otra: si en la salida aparece una frecuencia que no entró, el sistema no es SLIT.
+
+\textbf{¿Siempre existe $H(f)$?} No. Alcanza con que $h$ sea absolutamente integrable, es decir, que el sistema sea \textbf{estable EA/SA}. Con $h=e^tu(t)$ la integral diverge para todo $f$. El integrador es un caso límite: no es estable, y su $H$ existe solo con una delta. Para los inestables se usa Laplace (tema 8).
+
+\textbf{Desde la ecuación diferencial.} Cada derivada es un factor $j2\pi f$:
+\[\sum_ia_i\frac{\dd^iy}{\dd t^i}=\sum_jb_j\frac{\dd^jx}{\dd t^j}\qquad\Rightarrow\qquad H(f)=\frac{\sum_jb_j(j2\pi f)^j}{\sum_ia_i(j2\pi f)^i}\]
+(En los exponentes, $j$ es el índice de la suma; adentro del paréntesis, la unidad imaginaria.)
+
+\subsection*{El circuito RC, completo}
+Con $R=\un{10}{k\Omega}$ y $C=\un{10}{\mu F}$: $RC=\un{0{,}1}{s}$. De $y+RC\,\dot y=x$:
+\[\resultado{H(f)=\frac1{1+j2\pi fRC}}\qquad h(t)=\frac1{RC}e^{-t/RC}u(t)\]\[\abs H=\frac1{\sqrt{1+(2\pi fRC)^2}}\qquad\qquad\angle H=-\operatorname{tg}^{-1}(2\pi fRC)\]
+$h$ sale de la tabla, con $\alpha=\frac1{RC}$: $\frac1{1+j2\pi fRC}=\frac\alpha{\alpha+j2\pi f}$. Es la misma que en el capítulo~\ref{cap:lineales} costó resolver una ecuación.
+\begin{center}\begin{tikzpicture}
+\begin{axis}[senal,width=7.6cm,height=4.1cm,xmin=-10.5,xmax=11.5,ymin=0,ymax=1.25,xlabel=$f$,ytick={1},title={módulo}]\addplot[traza,domain=-10:10,samples=150]{1/sqrt(1+(.62832*x)^2)};\addplot[only marks,mark=*,rojo]coordinates{(1.59,.707)};\node[rojo,font=\scriptsize,right]at(axis cs:1.8,.76){$f_c\approx1{,}59$; 0,707};\end{axis}
+\begin{axis}[senal,at={(8.4cm,0)},width=7.6cm,height=4.1cm,xmin=-10.5,xmax=11.5,ymin=-100,ymax=110,xlabel=$f$,ytick={-90,-45,45,90},title={fase, en grados}]\addplot[traza,domain=-10:10,samples=150]{-atan(.62832*x)};\addplot[only marks,mark=*,rojo]coordinates{(1.59,-45)};\end{axis}\end{tikzpicture}\end{center}
+\begin{itemize}
+\item \textbf{$f$ baja}: $H\approx1$. El capacitor tiene tiempo de seguir a la fuente.
+\item \textbf{$f$ alta}: $\abs H\approx\frac1{2\pi fRC}$ y la fase va a $-90^\circ$. Antes de cargarse, la fuente ya cambió de signo.
+\item \textbf{Frecuencia de corte}, $f_c=\frac1{2\pi RC}\approx$ \un{1{,}59}{Hz}: $\abs H=\frac1{\sqrt2}$. La potencia es la mitad y la fase, $-45^\circ$.
+\end{itemize}
+Es un \textbf{pasabajos}. Si deja pasar las altas es un pasaaltos; si deja una franja, un pasabanda.
+\begin{ejemplo}Entra $x(t)=2+3\cos(20\pi t)$, es decir, $f=0$ y $f=10$. $H(0)=1$. $\abs{H(10)}=\frac1{\sqrt{1+4\pi^2}}\approx0{,}157$, con fase $-\operatorname{tg}^{-1}(2\pi)\approx-81^\circ$. Sale $y(t)\approx2+0{,}47\cos(20\pi t-81^\circ)$: la continua pasa entera y la oscilación queda en un sexto. Así se filtra la salida de una fuente de alimentación.\end{ejemplo}
+
+\section{Teoremas de Rayleigh y de Parseval}\label{sec:parseval}\diapos{31}
+\[\text{Rayleigh: }\int x(t)\,y^*(t)\,\dd t=\int X(f)\,Y^*(f)\,\dd f\qquad\qquad\text{Parseval: }\resultado{\int\abs{x(t)}^2\dd t=\int\abs{X(f)}^2\dd f}\]
+\begin{demo}Se reemplaza $y^*$ por su síntesis conjugada y se cambia el orden: $\int x(t)\int Y^*(f)\,e^{-j2\pi ft}\dd f\,\dd t=\int Y^*(f)\Big[\int x(t)\,e^{-j2\pi ft}\dd t\Big]\dd f=\int Y^*(f)\,X(f)\,\dd f$. Con $y=x$ queda Parseval.\end{demo}
+\textbf{La energía es la misma en los dos dominios}, y $\abs{X(f)}^2$ dice cómo está repartida entre las frecuencias: es una \emph{densidad espectral de energía}. También sirve para integrar: $\int\sinc^2(t)\,\dd t=\int\cajon^2(f)\,\dd f=1$, sin ninguna primitiva.
+
+Para una \textbf{periódica}, con la misma demostración en un período, la potencia se reparte entre las líneas:
+\[\resultado{P=\frac1T\int_T\abs{x(t)}^2\dd t=\sum_{k=-\infty}^\infty\abs{c_k}^2}\]
+\begin{ejemplo}El cajón de 4 cada 8 vale 1 la mitad del tiempo: $P=\frac12$. $c_0^2+2c_1^2=\frac14+\frac2{\pi^2}\approx0{,}453$: la continua y el primer armónico ya tienen el 91\,\% de la potencia.\end{ejemplo}
+
+\section{SLIT con entrada periódica}\label{sec:slitper}\diapos{32}
+Se juntan la serie y la primera sección. La entrada es $\sum c_ke^{j2\pi kt/T}$; por superposición, cada término sale multiplicado por $H$ en \emph{su} frecuencia:
+\[\resultado{y(t)=\sum_{k=-\infty}^\infty c_k\,H\Big(\frac kT\Big)\,e^{j2\pi\frac kTt}}\]
+\textbf{¿Es periódica la salida?} Sí, porque todos los términos se repiten cada $T$. \textbf{¿Cuáles son sus coeficientes?} $d_k=c_k\,H\big(\frac kT\big)$. El período fundamental puede achicarse si $H$ anula justo las líneas que lo sostenían.
+\begin{ejemplo}El cajón de 4 cada 8 entra al RC de antes. Las líneas están en $0;\ 0{,}125;\ 0{,}375;\dots$ Hz, las importantes muy por debajo de $f_c=1{,}59$: la salida es casi igual, con los flancos redondeados. Si el mismo tren fuera mil veces más rápido, la primera línea estaría en \un{125}{Hz}, donde $\abs H\approx0{,}013$: de la señal quedaría casi solo el valor medio, $\frac12$.\end{ejemplo}
+Ese último caso es la modulación por ancho de pulso, PWM: un microcontrolador que solo sabe poner 0 o 1 genera una tensión intermedia con un pasabajos y un tren de pulsos rápido.
+\ver{4}{filtro}{Filtro}{Pasá una señal periódica por distintos sistemas y seguí cada línea del espectro. Probá también los que no son SLIT.}
+
+%======================================================================
+\resumen
+\textbf{Las ideas}
+\begin{itemize}
+\item Una exponencial atraviesa un SLIT sin cambiar de frecuencia: solo se multiplica por $H(f)$.
+\item $X(f)$ mide cuánto se parece $x$ a la oscilación de frecuencia $f$. Módulo: cuánto hay. Fase: dónde está.
+\item Angosta en $t$, ancha en $f$. Producto en uno, convolución en el otro.
+\item Periódica en el tiempo $\iff$ líneas en frecuencia, separadas $\frac1T$. Sus áreas son los $c_k$.
+\item Una delta en $f=0$ es valor medio.
+\end{itemize}
+\begin{center}\footnotesize\renewcommand{\arraystretch}{1.5}\begin{tabular}{@{}ll@{\hskip 7mm}ll@{}}\toprule
+\multicolumn{2}{@{}l}{\textbf{Propiedades}} & \multicolumn{2}{l}{\textbf{Pares}}\\\midrule
+$x(t-t_0)$ & $X(f)\,e^{-j2\pi ft_0}$ & $\cajon(t)$;\ \ $\tri(t)$ & $\sinc(f)$;\ \ $\sinc^2(f)$\\
+$x(t)e^{j2\pi f_0t}$ & $X(f-f_0)$ & $e^{-\pi t^2}$ & $e^{-\pi f^2}$\\
+$x(at)$ & $\frac1{\abs a}X(\frac fa)$ & $e^{-\alpha t}u(t)$, $\alpha>0$ & $\frac1{\alpha+j2\pi f}$\\
+$X(-t)$ & $x(f)$ & $t\,e^{-\alpha t}u(t)$, $\alpha>0$ & $\frac1{(\alpha+j2\pi f)^2}$\\
+$\dot x(t)$ & $j2\pi fX(f)$ & $e^{-\alpha\abs t}$, $\alpha>0$ & $\frac{2\alpha}{\alpha^2+4\pi^2f^2}$\\
+$-j2\pi t\,x(t)$ & $X'(f)$ & $\delta(t)$;\ \ $1$ & $1$;\ \ $\delta(f)$\\
+$\int_{-\infty}^tx$ & $\frac{X(f)}{j2\pi f}+\frac12X(0)\delta(f)$ & $\cos2\pi f_0t$ & $\frac12[\delta(f+f_0)+\delta(f-f_0)]$\\
+$x*y$ & $X\,Y$ & $\sen2\pi f_0t$ & $\frac j2[\delta(f+f_0)-\delta(f-f_0)]$\\
+$x\,y$ & $X*Y$ & $\sgn(t)$ & $\frac1{j\pi f}$\\
+$x$ real & $X(-f)=X^*(f)$ & $u(t)$ & $\frac12\delta(f)+\frac1{j2\pi f}$\\
+Parseval & $\int\abs x^2=\int\abs X^2$ & $\peine(t)$ & $\peine(f)$\\\bottomrule\end{tabular}\end{center}
+\textbf{Serie y sistemas}: $\;c_k=\frac1TQ\big(\frac kT\big)$;\quad$X=\sum c_k\,\delta\big(f-\frac kT\big)$;\quad$P=\sum\abs{c_k}^2$;\quad$Y=HX$;\quad$d_k=c_kH\big(\frac kT\big)$.
+
+\textbf{Si ves esto, probá esto}
+\begin{center}\small\renewcommand{\arraystretch}{1.2}\begin{tabular}{ll}\toprule
+Señal de rectas o con saltos & Derivar hasta llegar a cajones y deltas\\
+Producto por seno o coseno & Modulación: dos copias a mitad de altura\\
+Producto de dos sinc & Convolucionar cajones en $f$\\
+Cociente de polinomios en $j2\pi f$ & Fracciones simples y tabla\\
+Entrada senoidal a un SLIT & $\abs H$ y $\angle H$ en esa frecuencia, sin transformar nada\\
+Señal repetida & Transformar un período, evaluar en $\frac kT$, dividir por $T$\\\bottomrule\end{tabular}\end{center}
+\textbf{Errores que cuestan puntos}: olvidar $\frac1{\abs a}$ o $\frac1T$; olvidar la delta del escalón; transformar un producto como producto; evaluar $H$ en $\omega$ cuando la fórmula está en $f$; decir que correr cambia el módulo.
+\practica{4}{Los ejercicios 1 y 2 usan las secciones \ref{sec:simetrias} a \ref{sec:metodotf}; el 3, la \ref{sec:respfrec}; el 4, las \ref{sec:sf} y \ref{sec:peine}; el 5, la \ref{sec:slitper}.}
+
+\preguntas
+\begin{enumerate}[label=\textbf{4.\arabic*}]
+\item Hallá la TF de $\cajon\big(\frac{t-3}2\big)$.
+\item Sea $x(t)=3\tri\big(\frac t2\big)$. Sin transformar: ¿cuánto valen $X(0)$ e $\int X(f)\,\dd f$?
+\item Una señal real tiene $X(2)=1+3j$. ¿Cuánto vale $X(-2)$?
+\item ¿Qué señal tiene $X(f)=\delta(f-3)+\delta(f+3)$?
+\item ¿Cuál es la energía de $\sinc(t)$?
+\item Hallá la TF de $e^{-2\abs t}$ y controlala con el área.
+\item Hallá la SF de $1+2\cos(4\pi t)+\sen(6\pi t)$: período, coeficientes y potencia.
+\item Una señal tiene período \un{0{,}5}{s}. ¿Puede tener una línea en \un{3}{Hz}?
+\item A un RC con $f_c=\un{10}{Hz}$ le entra $\cos(20\pi t)$. ¿Qué sale?
+\item A un sistema le entra $\cos(2\pi t)$ y sale $\cos(6\pi t)$. ¿Puede ser SLIT?
+\item ¿Por qué el espectro del triángulo cae más rápido que el del cajón?
+\item ¿Cuál es $H(f)$ de un retardo de $t_0$ segundos? ¿Qué frecuencias atenúa?
+\end{enumerate}

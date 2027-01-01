@@ -14,8 +14,9 @@
 
 ## 🧭 **Estudiar con este repo**
 
-**Prácticas resueltas paso a paso.** Están en la carpeta `resueltos/` de cada materia. La primera es
-[Introducción al Procesamiento de Señales](Introduccion-al-Procesamiento-de-Señales/resueltos/README.md), práctica 1.
+**Prácticas resueltas paso a paso.** Están en la carpeta `resueltos/` de cada materia. La más avanzada es
+[Introducción al Procesamiento de Señales](Introduccion-al-Procesamiento-de-Señales/resueltos/README.md): prácticas 1 a 4, cada
+una con su laboratorio interactivo, y [un libro](Introduccion-al-Procesamiento-de-Señales/libro/README.md) con la teoría por tema.
 
 **Skill `ingenieria` para [Claude Code](https://claude.com/claude-code).** Cloná el repo, abrí Claude Code en la carpeta y
 pedile lo que necesites, o escribí `/ingenieria`:

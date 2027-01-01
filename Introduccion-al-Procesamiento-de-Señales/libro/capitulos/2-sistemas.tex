@@ -1,0 +1,192 @@
+\chapter{Sistemas}\label{cap:sistemas}
+\begin{idea}Un sistema transforma una señal en otra. Hay infinitos, así que en vez de estudiarlos de a uno se los clasifica con cinco preguntas: ¿tiene memoria?, ¿es lineal?, ¿es invariante?, ¿es causal?, ¿es estable? Las respuestas dicen qué herramientas se pueden usar. Cuando es lineal e invariante, todo el resto de la materia se le puede aplicar.\end{idea}
+
+\section{El sistema como operador}\label{sec:operador}\diapos{2 y 3}
+La evolución de las magnitudes de un sistema son señales. El estímulo que se aplica es la \textbf{entrada}; la respuesta, la \textbf{salida}. La acción se describe con un \textbf{operador}, que toma una señal de una clase de entradas admisibles $\mathcal C_e$ y devuelve otra:
+\[\mathcal H:\mathcal C_e\to\mathcal C_s\qquad\begin{cases}y(t)=\HH{x(\cdot)}(t)&\text{VIC}\\y[n]=\HH{x[\cdot]}[n]&\text{VID}\end{cases}\]
+\textbf{La notación dice algo importante.} No se escribe $\mathcal H(x(t))$, porque el sistema no recibe un número: recibe \textbf{la señal entera}, y el punto es el lugar de esa señal. Lo que va al final, $(t)$, es el instante en que se mira la salida. Un integrador lo muestra: para saber cuánto vale $y$ en $t=5$ no alcanza con conocer $x(5)$.
+
+\textbf{Cantidad de entradas y salidas.} Con una y una, \textbf{SISO}; con varias, \textbf{MIMO}. En una ducha entran tres señales (temperatura y caudal del agua fría, caudal de gas) y sale una, la temperatura en la flor. En Wi-Fi 802.11n, un router con varias antenas habla con un equipo de dos: el aire entre ellos es un sistema con varias entradas y varias salidas. En esta materia, todo es SISO.
+
+\section{Memoria}\label{sec:memoria}\diapos{4}
+\begin{definicion}\textbf{Sin memoria}: la salida en cada instante depende solo de la entrada en \textbf{ese mismo} instante. \textbf{Con memoria}: depende también de la entrada en otros instantes, anteriores o futuros.\end{definicion}
+\textbf{Ejemplo 1: divisor resistivo.} $y(t)=\frac{R_2}{R_1+R_2}\,x(t)$. Sin memoria.
+
+\textbf{Ejemplo 2: circuito RC.} Es el que acompaña todo el libro, así que vale la pena obtenerlo completo.
+\begin{center}\begin{circuitikz}[scale=.85,transform shape]\draw(0,0)to[V,l=$x(t)$,invert](0,2)to[R,l=$R$](3.2,2)to[C,l_=$C$](3.2,0)--(0,0);\draw(3.2,2)to[short,-o](4.6,2);\draw(3.2,0)to[short,-o](4.6,0);\node at(4.6,1){$y(t)$};\node at(4.6,1.6){$+$};\node at(4.6,.4){$-$};\end{circuitikz}\end{center}
+\begin{pasos}
+\item \textbf{Ecuación.} Malla: $x=Ri+y$. Capacitor: $i=C\dot y$. Entonces $RC\,\dot y+y=x$, o, con $a=\frac1{RC}$: $\;\dot y+a\,y=a\,x$.
+\item \textbf{Factor integrante.} Se multiplica por $e^{at}$, y el lado izquierdo se vuelve la derivada de un producto: $\dfrac{\dd}{\dd t}\big(e^{at}y\big)=a\,e^{at}x$.
+\item \textbf{Integrar de 0 a $t$}: $e^{at}y(t)-y(0)=a\int_0^te^{a\sigma}x(\sigma)\,\dd\sigma$. Se despeja $y$, con $y(0)=v_C(0)$:
+\end{pasos}
+\[\resultado{y(t)=v_C(0)\,e^{-t/RC}+\frac1{RC}\int_0^te^{-(t-\sigma)/RC}\,x(\sigma)\,\dd\sigma}\]
+Con memoria: usa \emph{toda} la entrada entre 0 y $t$. El peso $e^{-(t-\sigma)/RC}$ dice \textbf{cuánto se acuerda}: lo reciente pesa mucho; lo que pasó hace más de unas pocas constantes de tiempo, casi nada.
+
+\textbf{Ejemplo 3: amplificador logarítmico}, usado en radar para comprimir ecos muy dispares. $y(t)=K\log x(t)+C$. Sin memoria, aunque la cuenta sea complicada: lo que importa es \emph{qué instantes} usa. Su clase de entradas es $x(t)>0$.
+
+\section{Linealidad}\label{sec:linealidad}\diapos{5 a 7}
+\begin{definicion}$\mathcal H$ es \textbf{lineal} si cumple las dos:\\
+\textbf{Homogeneidad}: $\HH{c\,x}=c\,\HH{x}$ para todo $c$ y toda $x$.\\
+\textbf{Aditividad}: $\HH{x_1+x_2}=\HH{x_1}+\HH{x_2}$ para todo par de entradas.\end{definicion}
+Las dos juntas equivalen a una sola, el \textbf{principio de superposición}: $\HH{a\,x_1+b\,x_2}=a\,y_1+b\,y_2$.
+\begin{demo}($\Rightarrow$) Por aditividad, $\HH{ax_1+bx_2}=\HH{ax_1}+\HH{bx_2}$; por homogeneidad, $=a\HH{x_1}+b\HH{x_2}$. ($\Leftarrow$) Con $b=0$ sale la homogeneidad; con $a=b=1$, la aditividad. Aplicándolo varias veces vale para $N$ términos: $\HH{\sum_ka_kx_k}=\sum_ka_ky_k$.\end{demo}
+Gráficamente: da lo mismo \textbf{combinar y después pasar por el sistema} que \textbf{pasar cada una y después combinar}.
+\begin{center}\begin{tikzpicture}[font=\small,>=stealth]
+\node(x1)at(0,.5){$x_1$};\node(x2)at(0,-.5){$x_2$};\node[caja](a)at(1.1,.5){$a$};\node[caja](b)at(1.1,-.5){$b$};\node[sumador](s)at(2.2,0){$+$};\node[caja](h)at(3.3,0){$\mathcal H$};\draw[hilo,->](x1)--(a);\draw[hilo,->](x2)--(b);\draw[hilo,->](a)-|(s);\draw[hilo,->](b)-|(s);\draw[hilo,->](s)--(h);\draw[hilo,->](h)--(4.4,0)node[right]{$y$};
+\node at(5.9,0){$\Longleftrightarrow$};
+\begin{scope}[xshift=7.2cm]\node(x1)at(0,.5){$x_1$};\node(x2)at(0,-.5){$x_2$};\node[caja](h1)at(1.1,.5){$\mathcal H$};\node[caja](h2)at(1.1,-.5){$\mathcal H$};\node[caja](a)at(2.3,.5){$a$};\node[caja](b)at(2.3,-.5){$b$};\node[sumador](s)at(3.4,0){$+$};
+\draw[hilo,->](x1)--(h1);\draw[hilo,->](x2)--(h2);\draw[hilo,->](h1)--(a);\draw[hilo,->](h2)--(b);\draw[hilo,->](a)-|(s);\draw[hilo,->](b)-|(s);\draw[hilo,->](s)--(4.5,0)node[right]{$y$};\end{scope}
+\end{tikzpicture}\end{center}
+\textbf{Consecuencia: entrada nula da salida nula.} Es la homogeneidad con $c=0$. Si con $x=0$ la salida no es 0, el sistema no es lineal, y no hace falta seguir.
+
+\subsection*{Los ejemplos de la cátedra}
+\textbf{$y=x^2$, ¿por qué no es lineal?} Al duplicar la entrada, la salida se cuadruplica: falla la homogeneidad. También falla la aditividad: $(x_1+x_2)^2=x_1^2+x_2^2+\mathbf{2x_1x_2}$. El término cruzado dice que las entradas \emph{interactúan}, justo lo que un sistema lineal no permite.
+
+\textbf{Un circuito $R$, $L$, $C$ ideal con condiciones iniciales nulas es lineal.} Las leyes de sus componentes ($v=Ri$, $v=L\,\frac{\dd i}{\dd t}$, $i=C\,\frac{\dd v}{\dd t}$) y las de Kirchhoff solo suman, derivan y multiplican por constantes. Cada palabra importa: si $R$ dependiera de la corriente, habría un producto de señales; con carga inicial, habría salida sin entrada.
+
+\textbf{Un inductor con núcleo de hierro casi seguro no es lineal}: el hierro se satura, y a partir de cierto punto más corriente no da proporcionalmente más flujo. Con amplitudes chicas se trabaja en la parte recta de la curva y se lo puede \emph{tratar} como lineal. Casi toda linealidad real es así: vale en un rango.
+\begin{ojo}Homogéneo no implica aditivo. $y[n]=\dfrac{x^2[n]}{x[n-1]}$ (y 0 si $x[n-1]=0$) es homogéneo: al multiplicar la entrada por $c$, queda $\frac{c^2}c=c$. Pero no es aditivo. Hay que verificar las dos.\end{ojo}
+
+\section{Sistemas incrementalmente lineales}\label{sec:incremental}\diapos{8 y 9}
+Volvamos al RC. Si $v_C(0)\neq0$, con $x=0$ la salida es $v_C(0)e^{-t/RC}\neq0$: \textbf{no es lineal}, aunque la ecuación lo parezca. El culpable es el término de la condición inicial, que no depende de la entrada.
+\begin{definicion}Un sistema es \textbf{incrementalmente lineal} si la diferencia entre las salidas correspondientes a dos entradas cualesquiera es una función lineal de la diferencia entre esas entradas. Equivale a $y(t)=\mathcal L\{x\}(t)+y_0(t)$, con $\mathcal L$ lineal e $y_0$ independiente de $x$.\end{definicion}
+\begin{demo}\textbf{(la equivalencia)} Si $y=\mathcal L\{x\}+y_0$, al restar dos salidas $y_0$ se cancela: $y_1-y_2=\mathcal L\{x_1\}-\mathcal L\{x_2\}=\mathcal L\{x_1-x_2\}$. Al revés, se elige $x_2=0$ y se llama $y_0=\HH{0}$: entonces $\HH{x}-y_0$ depende linealmente de $x-0=x$.\end{demo}
+\begin{center}\begin{tikzpicture}[font=\small,>=stealth]\node[caja,minimum width=2.6cm,minimum height=.8cm](l)at(2.3,0){sistema lineal};\node[sumador](s)at(5,0){$+$};\draw[hilo,->](0,0)node[left]{$x(t)$}--(l);\draw[hilo,->](l)--node[above]{$y'(t)$}(s);\draw[hilo,->](5,.9)node[above]{$y_0(t)$}--(s);\draw[hilo,->](s)--(6.4,0)node[right]{$y(t)$};\end{tikzpicture}\end{center}
+En el RC, $y_0=v_C(0)e^{-t/RC}$. Otro ejemplo es $y=ax+b$, con $y_0=b$: su gráfico es una recta, pero como no pasa por el origen no es lineal.
+
+\textbf{En la práctica}, se analiza la parte lineal por un lado y se suma $y_0$ al final. Por eso, de acá en adelante, los circuitos y las ecuaciones parten \textbf{del reposo}, con condiciones iniciales nulas.
+
+\section{Invarianza}\label{sec:invarianza}\diapos{10 a 13}
+\begin{definicion}Un sistema es \textbf{invariante} (en el tiempo, o al desplazamiento en VID) si, cuando la entrada se corre, la salida es la misma y se corre igual: si $x\to y$, entonces $x(t-t_0)\to y(t-t_0)$, para toda $x$ y todo $t_0$.\end{definicion}
+Dicho de otro modo, el sistema responde siempre igual, sin importar \emph{cuándo} se aplique la señal. Un sistema lineal e invariante se abrevia \textbf{SLIT} en continuo y \textbf{SLID} en discreto.
+
+\textbf{Cómo se comprueba.} Se escriben por separado dos expresiones y se comparan:
+\begin{itemize}
+\item \textbf{A, correr y después el sistema}: se reemplaza $x(\cdot)$ por $x(\cdot-t_0)$. Cambia solo lo que está \emph{adentro} de $x$.
+\item \textbf{B, el sistema y después correr}: en la fórmula final de $y(t)$ se reemplaza \emph{toda} $t$ por $t-t_0$.
+\end{itemize}
+\textbf{Ejemplo 1: el integrador}, $y(t)=\int_{-\infty}^tx(\lambda)\,\dd\lambda$.
+\[\text{A: }\int_{-\infty}^tx(\lambda-t_0)\,\dd\lambda\qquad\qquad\text{B: }y(t-t_0)=\int_{-\infty}^{t-t_0}x(\lambda)\,\dd\lambda\]
+No se ven iguales, pero en B se puede cambiar $\lambda=\alpha-t_0$. Cuando $\lambda=t-t_0$, $\alpha=t$; $-\infty$ queda igual, y B se vuelve $\int_{-\infty}^tx(\alpha-t_0)\,\dd\alpha$, que es A. \textbf{Invariante.}
+
+\textbf{Ejemplo 2: divisor resistivo con termistor.} La resistencia depende de la temperatura, que cambia con el tiempo: $y(t)=k(t)\,x(t)$.
+\[\text{A: }k(t)\,x(t-t_0)\qquad\qquad\text{B: }k(t-t_0)\,x(t-t_0)\]
+Son distintos si $k$ no es constante. \textbf{Variante}, pero \textbf{lineal}: $k(t)(ax_1+bx_2)=ay_1+by_2$.
+\begin{error}Confundir «variante» con «no lineal». Son preguntas independientes: el termistor es lineal y variante; $y=x^2$ es invariante y no lineal.\end{error}
+
+\subsection*{Cuando el sistema es variante}
+El operador cambia según el instante $k$ en que se aplica la entrada, y hay que anotarlo: $y[n]=\mathcal H_k\{x[\cdot]\}[n]$, «se aplicó en $k$, se mira en $n$». Dos ejemplos de la cátedra:
+\begin{itemize}
+\item \textbf{Un celular en movimiento}: el camino entre el teléfono y la antena cambia a medida que uno se desplaza, tanto en el enlace ascendente como en el descendente.
+\item \textbf{Un vehículo que consume combustible}: en $F=\frac{\dd(mv)}{\dd t}=m(t)\,\dot v+\dot m(t)\,v$ los coeficientes son funciones del tiempo. El mismo empuje produce más aceleración cuando queda menos masa.
+\end{itemize}
+\begin{ojo}Invariante no quiere decir «constante» ni «que la salida no cambia». La salida puede variar todo lo que quiera; lo que no cambia es \textbf{la regla}.\end{ojo}
+
+\section{Causalidad}\label{sec:causalidad}\diapos{14}
+\textbf{Intuición}: si cambia la entrada, la salida de un sistema causal solo puede enterarse \emph{después}.
+\begin{definicion}Un sistema es \textbf{causal} si $y[n_0]$ depende solo de $x[n]$ con $n\le n_0$, \textbf{para todo} $n_0$. Equivale a: si dos entradas son iguales hasta $n_0$, las salidas son iguales hasta $n_0$.\end{definicion}
+Los sistemas físicos que operan en el tiempo son causales. Pero si la variable no es el tiempo, «futuro» solo quiere decir «a la derecha», y mirar a la derecha es legítimo: en una imagen se promedia con los píxeles de ambos lados. Ahí se dice \emph{anticipativo} en vez de no causal. Con datos ya grabados pasa lo mismo.
+
+\textbf{Ejemplo.} $y[n]=x[n-1]+x[n]+x[n+1]$ no es causal: usa $x[n+1]$. En tiempo real se resuelve \textbf{esperando una muestra}: $w[n]=y[n-1]=x[n-2]+x[n-1]+x[n]$ sí es causal, y da lo mismo con un paso de atraso.
+
+\textbf{Ejemplo.} $y[n]=x[-n]$. En $n=1$ usa $x[-1]$, el pasado, y parece causal. En $n=-1$ usa $x[1]$, el futuro. \textbf{No causal}: alcanza con que falle en un $n$.
+\begin{ojo}Sin memoria implica causal: si solo usa el presente, no usa el futuro. Al revés no: un retardo es causal y tiene memoria.\end{ojo}
+
+\section{Estabilidad}\label{sec:estabilidad}\diapos{15 a 17}
+\textbf{Intuición}: un péndulo colgando, si se lo toca, vuelve; uno en equilibrio hacia arriba, con el menor soplido se cae y no vuelve. Hay varias definiciones (asintótica, exponencial, uniforme). Acá se usa la más simple.
+\begin{definicion}Una señal es \textbf{acotada} si existe $0<K<\infty$ con $\abs{x[n]}\le K$ para todo $n$. Un sistema es \textbf{estable EA/SA} (entrada acotada, salida acotada) si \textbf{toda} entrada acotada produce una salida acotada.\end{definicion}
+$\cos(2\pi f_0n+\phi)$ está acotada por 1. $e^n$ no: para cualquier $K$ hay un $n$ que lo supera.
+
+\textbf{Para demostrar que sí}: se supone $\abs x\le K_e$ y se busca una cota de $\abs y$ que no dependa del tiempo.
+\begin{recordar}{Análisis: desigualdad triangular}$\abs{p+q}\le\abs p+\abs q$, y para integrales $\big|\int f\big|\le\int\abs f$. Para aplicarlas, el módulo entra en la suma.\end{recordar}
+\begin{ejemplo}El RC desde el reposo, con $a=\frac1{RC}$: $\displaystyle\abs{y(t)}\le a\int_0^te^{-a(t-\sigma)}\abs{x(\sigma)}\,\dd\sigma\le K_e\,a\int_0^te^{-a(t-\sigma)}\dd\sigma=K_e\big(1-e^{-at}\big)\le K_e$. \textbf{Estable}: el capacitor nunca supera a la fuente.\end{ejemplo}
+\textbf{Para demostrar que no}: \emph{una} entrada acotada con salida que crece sin límite. Con el integrador, $x=u(t)$ da $y=t\,u(t)$.
+
+\textbf{La cuenta con interés.} $y[n]$ es el saldo, $\alpha>0$ la tasa diaria, $x[n]$ los depósitos: $y[n+1]=(1+\alpha)\,y[n]+x[n]$. Si se empieza con $y_0$ y no se deposita nada:
+\[y[1]=(1+\alpha)y_0,\qquad y[2]=(1+\alpha)y[1]=(1+\alpha)^2y_0,\qquad\dots\qquad y[n]=(1+\alpha)^ny_0\]
+¿Es estable? Partiendo del reposo, un único depósito de \$1 en $n=0$, entrada acotada, da $y[n]=(1+\alpha)^{n-1}$ para $n\ge1$, que supera cualquier cota. \textbf{Inestable.} Estable no es sinónimo de bueno.
+
+\section{Combinación de sistemas}\label{sec:combinacion}\diapos{18 y 19}
+\begin{center}\begin{tikzpicture}[font=\small,>=stealth]
+\node at(1.9,1){\textbf{Serie o cascada}};\node[caja](a)at(1.2,0){$\mathcal H_1$};\node[caja](b)at(2.7,0){$\mathcal H_2$};
+\draw[hilo,->](0,0)node[left]{$x$}--(a);\draw[hilo,->](a)--(b);\draw[hilo,->](b)--(3.9,0)node[right]{$y$};
+\begin{scope}[xshift=5.9cm]\node at(1.7,1){\textbf{Paralelo}};\node[caja](a)at(1.5,.4){$\mathcal H_1$};\node[caja](b)at(1.5,-.4){$\mathcal H_2$};\node[sumador](s)at(2.7,0){$+$};
+\draw[hilo](0,0)node[left]{$x$}--(.5,0);\draw[hilo,->](.5,0)|-(a);\draw[hilo,->](.5,0)|-(b);\draw[hilo,->](a)-|(s);\draw[hilo,->](b)-|(s);\draw[hilo,->](s)--(3.5,0)node[right]{$y$};\end{scope}
+\begin{scope}[xshift=11.4cm]\node at(1.8,1){\textbf{Realimentación}};\node[sumador](s)at(.7,0){$+$};\node[caja](a)at(1.9,0){$\mathcal H_1$};\node[caja](b)at(1.9,-.95){$\mathcal H_2$};\node[font=\scriptsize]at(.5,-.35){$-$};
+\draw[hilo,->](0,0)node[left]{$x$}--(s);\draw[hilo,->](s)--(a);\draw[hilo,->](a)--(3.7,0)node[right]{$y$};\draw[hilo,->](3,0)|-(b);\draw[hilo,->](b)-|(s);\end{scope}
+\end{tikzpicture}\end{center}
+\textbf{Serie}: micrófono, preamplificador, ecualizador y amplificador; cada uno recibe lo que entrega el anterior. \textbf{Paralelo}: un filtro de graves y uno de agudos reciben el mismo audio y se suman. \textbf{Realimentación}: un termostato compara la temperatura deseada con la medida y actúa sobre la diferencia.
+
+\subsection*{Qué se hereda en una cascada}
+Con $w=\mathcal H_1\{x\}$, $y=\mathcal H_2\{w\}$: \textbf{si los dos son lineales, invariantes, causales o estables, la cascada también lo es.}
+\begin{demo}\emph{Lineal}: entra $ax_1+bx_2$; por ser lineal el primero, en el medio hay $aw_1+bw_2$; por serlo el segundo, sale $ay_1+by_2$. \emph{Invariante}: entra $x[n-k]$, en el medio hay $w[n-k]$, sale $y[n-k]$. \emph{Causal}: $y[n]$ usa $w[m]$ con $m\le n$, y cada uno usa $x[l]$ con $l\le m\le n$. \emph{Estable}: $x$ acotada implica $w$ acotada, y eso implica $y$ acotada.\end{demo}
+En un \textbf{paralelo} pasa lo mismo, y se demuestra sumando las dos salidas; para la estabilidad, $\abs{y}\le K_1+K_2$.
+\begin{ojo}La recíproca es falsa: dos sistemas «malos» pueden dar uno bueno, porque el segundo puede deshacer al primero. Elevar al cubo y sacar raíz cúbica da $y=x$, lineal.\end{ojo}
+
+\subsection*{La realimentación es otra historia}
+Con dos ganancias constantes $G$ (directa) y $B$ (realimentada), $y=G(x-By)$, y despejando:
+\[y=\frac G{1+GB}\,x\]
+\textbf{Lo bueno}: si $GB$ es grande, $y\approx\frac xB$, casi sin importar $G$. Con $B=0{,}1$ y $G=1000$ la ganancia es $9{,}90$; si $G$ se duplica, pasa a $9{,}95$. Un amplificador impreciso se vuelve preciso.
+
+\textbf{Lo peligroso}: la realimentación \emph{no} hereda la estabilidad. Sean $\mathcal H_1$ la identidad y $\mathcal H_2$ un retardo con ganancia $K$, los dos estables. El lazo da $y[n]=x[n]-K\,y[n-1]$, y con $x=\delta[n]$ sale $y[n]=(-K)^n$: si $K>1$, explota. Es el acople de un micrófono frente a su parlante.
+\ver{2}{cascada}{Cascada}{Armá pares de sistemas y compará las propiedades de las partes con las del conjunto.}
+
+\section{El análisis completo de un sistema}\label{sec:metodo}
+\begin{ojo}Para el \textbf{no} alcanza \textbf{un} contraejemplo concreto. Para el \textbf{sí} hay que razonar con una señal cualquiera, en letras: mil ejemplos que funcionan no demuestran nada.\end{ojo}
+\begin{center}\small\renewcommand{\arraystretch}{1.35}\begin{tabular}{p{2.1cm}p{5.9cm}p{6.6cm}}\toprule
+ & \textbf{Para demostrar que sí} & \textbf{Qué hace sospechar que no}\\\midrule
+Sin memoria & Solo aparece $x[n]$ & $x[n-1]$, $x[-n]$, sumas, integrales, derivadas\\
+Causal & Todo índice de $x$ es $\le n$, para todo $n$ & $x[n+1]$, $x[-n]$, $x[2n]$, $x(t/2)$ con $t<0$\\
+Invariante & Caminos A y B iguales & $n$ o $t$ multiplicando, o transformado adentro de $x$\\
+Lineal & Reemplazar $ax_1+bx_2$ y reagrupar & $x^2$, $\abs x$, $x\cdot x$, constantes sumadas\\
+Estable & Acotar $\abs y$ con la triangular & Un factor $n$; acumular desde $-\infty$; derivar\\\bottomrule\end{tabular}\end{center}
+\textbf{Ejemplo A: $y[n]=x[2n]$.} \emph{Memoria}: sí, $y[1]=x[2]$. \emph{Causal}: no, por lo mismo. \emph{Invariante}: A da $x[2n-k]$; B da $x[2(n-k)]=x[2n-2k]$: no. \emph{Lineal}: $ax_1[2n]+bx_2[2n]=ay_1+by_2$: sí. \emph{Estable}: la salida son muestras de la entrada, $\abs y\le K_e$: sí.
+
+\textbf{Ejemplo B: promedio del último segundo, $y(t)=\int_{t-1}^tx(\tau)\,\dd\tau$.} \emph{Memoria}: sí. \emph{Causal}: sí, integra hasta $t$. \emph{Invariante}: A es $\int_{t-1}^tx(\tau-t_0)\dd\tau$, y con $\tau'=\tau-t_0$ queda $\int_{t-t_0-1}^{t-t_0}x(\tau')\dd\tau'$, que es B: sí. \emph{Lineal}: la integral separa: sí. \emph{Estable}: $\abs y\le K_e\cdot1$: sí. Comparalo con el integrador: lo que lo estabiliza es que \textbf{la ventana es finita}.
+
+\textbf{Ejemplo C: $y[n]=n\,x[n-1]$.} \emph{Memoria}: sí. \emph{Causal}: sí; el factor $n$ es parte de la regla, no de la entrada. \emph{Invariante}: A da $n\,x[n-1-k]$; B, $(n-k)\,x[n-1-k]$: no. \emph{Lineal}: sí. \emph{Estable}: con $x=1$ da $n$: no.
+\ver{2}{pruebas}{Pruebas}{Elegí un sistema y una propiedad: dibuja las dos cuentas y las compara. En «Clasificar» te toma examen sin ayuda.}
+
+%======================================================================
+\resumen
+\textbf{Las ideas}
+\begin{itemize}
+\item El operador recibe la señal entera. La salida en un instante puede depender de toda la entrada.
+\item Cinco preguntas casi independientes. La única implicación: sin memoria $\Rightarrow$ causal.
+\item Lineal $=$ homogéneo $+$ aditivo $=$ superposición. Con condiciones iniciales no nulas, es solo incrementalmente lineal.
+\item Invariante: la regla no mira el reloj. SLIT y SLID son los lineales e invariantes.
+\item En cascada y en paralelo se heredan las buenas propiedades. En un lazo, la estabilidad no.
+\end{itemize}
+\textbf{Las definiciones, listas para escribir}
+\begin{center}\small\renewcommand{\arraystretch}{1.5}\begin{tabular}{lp{11.6cm}}\toprule
+Lineal & $\HH{ax_1+bx_2}=a\,y_1+b\,y_2$ para todas $a,b,x_1,x_2$\\
+Invariante & $\HH{x[\cdot-k]}[n]=y[n-k]$ para toda $x$ y todo $k$\\
+Causal & $y[n_0]$ depende solo de $x[n]$ con $n\le n_0$, para todo $n_0$\\
+Estable EA/SA & $\abs{x}\le K_e<\infty\Rightarrow\abs y\le K_s<\infty$, para toda $x$ acotada\\
+Incremental & $y=\mathcal L\{x\}+y_0$, con $y_0$ independiente de $x$\\
+RC & $y=v_C(0)e^{-t/RC}+\frac1{RC}\int_0^te^{-(t-\sigma)/RC}x(\sigma)\dd\sigma$\\
+Lazo & $y=\frac G{1+GB}x$, con ganancias constantes y realimentación negativa\\\bottomrule\end{tabular}\end{center}
+\textbf{Un orden que ayuda}
+\begin{enumerate}[itemsep=1pt]
+\item \emph{Memoria}: ¿aparece $x$ en otro instante?
+\item \emph{Causalidad}: ¿alguno de esos instantes es posterior? Probá con tiempos negativos.
+\item \emph{Invarianza}: ¿aparece $n$ o $t$ suelto, o transformado adentro de $x$? Escribí A y B.
+\item \emph{Linealidad}: ¿entrada nula da salida nula? ¿$x$ aparece elevada, en módulo, multiplicada por $x$?
+\item \emph{Estabilidad}: ¿hay algo que crezca o acumule? Probá con el escalón.
+\end{enumerate}
+\textbf{Errores que cuestan puntos}: justificar un sí con un ejemplo; llamar no causal a un sistema porque aparece $\cos t$; en el camino A, correr también la $n$ de afuera; decir que $ax+b$ es lineal.
+\practica{2}{El ejercicio 2 tiene los sistemas con integrales, donde la causalidad y la invarianza se deciden en los límites. El 3 demuestra lo de la sección \ref{sec:combinacion}.}
+
+\preguntas
+\begin{enumerate}[label=\textbf{2.\arabic*}]
+\item Clasificá $y[n]=x[n]-x[n-1]$ con las cinco propiedades.
+\item Clasificá $y(t)=e^{x(t)}$.
+\item ¿Es estable el derivador, $y(t)=\dot x(t)$? Ayuda: probá con $x(t)=\sen(t^2)$.
+\item Un sistema responde a $x=0$ con $y=3$. ¿Qué podés asegurar?
+\item ¿Por qué un sistema sin memoria es siempre causal? ¿Vale la recíproca?
+\item Probaste un sistema con cien entradas al azar y siempre se cumplió la superposición. ¿Es lineal?
+\item El amplificador logarítmico $y=K\log x+C$, ¿es incrementalmente lineal?
+\item Demostrá que el paralelo de dos sistemas invariantes es invariante.
+\item En $y[n]=x[n]-K\,y[n-1]$, ¿qué pasa si $K=1$? ¿Es estable?
+\item Un RC con $v_C(0)=2$ recibe $x=0$. ¿Cuánto vale $y$ después de un tiempo $RC$?
+\end{enumerate}
